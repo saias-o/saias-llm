@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const catalogs = require('../src/catalog');
 const llama = require('../src/llama');
 const placement = require('../src/placement');
+const clients = require('../src/clients');
 
 const catalog = catalogs.bundled();
 const omni = catalog.profiles.omni.variants[0];
@@ -115,24 +116,61 @@ test('a smaller context is chosen only when it is clearly faster', () => {
   assert.equal(placement.pick([], false), -1);
 });
 
-test('the measured options can be switched, and back to the automatic choice', () => {
+test('each client gets its own option, which can be switched and set back to automatic', () => {
   const stored = {
-    signature: 's', date: '2026-11-28', auto: 1,
+    signature: 's', date: '2026-11-28', floors: clients.floors(), choice: {},
+    auto: { default: 0, hermes: 0, omni: 1 },
     options: [
-      { devices: ['Vulkan0'], fitTarget: [512], summary: 'Radeon', layers: 'all', measured: { promptTps: 196, genTps: 26.7 } },
-      { devices: ['Vulkan1'], fitTarget: [512], ctx: 32768, summary: 'MX450, 32,768-token context', layers: 'all', measured: { promptTps: 445, genTps: 50.6 } },
+      { devices: ['Vulkan0', 'Vulkan1'], fitTarget: [512, 512], summary: 'Radeon + MX450', layers: 'all', measured: { promptTps: 228, genTps: 29.7 } },
+      { devices: ['Vulkan1'], fitTarget: [512], ctx: 32768, summary: 'MX450, 32,768-token context', layers: 'all', measured: { promptTps: 423, genTps: 49.8 } },
     ],
   };
-  const auto = placement.select(stored, 'auto');
-  assert.equal(auto.ctx, 32768);
-  assert.equal(auto.choice, 'auto');
-  const manual = placement.select(auto, 0);
-  assert.equal(manual.ctx, undefined);
-  assert.deepEqual(manual.devices, ['Vulkan0']);
-  assert.equal(manual.choice, 0);
-  assert.equal(manual.options.length, 2);
-  assert.equal(placement.select(manual, 'auto').summary, 'MX450, 32,768-token context');
-  assert.throws(() => placement.select(manual, 5), /No option 5/);
+  assert.equal(placement.forClient(stored).option.ctx, undefined);
+  assert.equal(placement.forClient(stored, 'hermes').index, 0);
+  assert.equal(placement.forClient(stored, 'omni').option.ctx, 32768);
+  // A client the model cannot serve, or an unknown one, uses the default option.
+  assert.equal(placement.forClient({ ...stored, auto: { default: 0 } }, 'hermes').index, 0);
+  assert.equal(placement.forClient(stored, 'someone').index, 0);
+
+  const manual = placement.choose(stored, 'omni', 0);
+  assert.equal(placement.forClient(manual, 'omni').index, 0);
+  assert.equal(placement.forClient(manual).index, 0);
+  assert.deepEqual(stored.choice, {}, 'the stored placement is not changed in place');
+  assert.equal(placement.forClient(placement.choose(manual, 'omni', 'auto'), 'omni').index, 1);
+  assert.throws(() => placement.choose(stored, 'omni', 5), /No option 5/);
+
+  // Placements stored before the clients had their own option.
+  const old = { devices: ['Vulkan0'], fitTarget: [512], summary: 'Radeon', options: [], auto: 0 };
+  assert.equal(placement.forClient(old, 'hermes').option, old);
+  assert.deepEqual(placement.forClient(null), { index: null, option: null });
+});
+
+test('the clients have context floors; the others keep the full context', () => {
+  assert.equal(clients.floorFor('hermes', 262144), 200000);
+  assert.equal(clients.floorFor('omni', 32768), 20000);
+  assert.equal(clients.floorFor('hermes', 32768), null, 'a 32k model cannot serve Hermes');
+  assert.equal(clients.floorFor('default', 262144), 262144);
+  assert.deepEqual(clients.fromPath('/client/hermes/v1/chat/completions'), { client: 'hermes', path: '/v1/chat/completions' });
+  assert.deepEqual(clients.fromPath('/client/omni'), { client: 'omni', path: '/' });
+  assert.deepEqual(clients.fromPath('/v1/models'), { client: 'default', path: '/v1/models' });
+});
+
+test('each floor tries the largest smaller context that fits more layers', () => {
+  // An MX450-like GPU: every layer fits from 32,768 tokens down, 26 of 33 at 200,000.
+  const fitAt = ctx => (ctx <= 32768 ? { all: true, share: 1 } : { all: false, share: ctx <= 131072 ? 30 / 33 : 26 / 33 });
+  const found = placement.reducedContexts(fitAt, 262144, [200000, 20000]);
+  assert.deepEqual(found.map(f => f.ctx), [200000, 32768]);
+});
+
+test('a client never gets an option below its floor', () => {
+  const options = [
+    { m: { promptTps: 228, genTps: 29.7 } },
+    { ctx: 200000, m: { promptTps: 212, genTps: 31.4 } },
+    { ctx: 32768, m: { promptTps: 423, genTps: 49.8 } },
+  ];
+  assert.equal(placement.pick(options, false, 262144), 0, 'others: full context');
+  assert.equal(placement.pick(options, false, 200000), 0, 'Hermes: 200k is not clearly faster');
+  assert.equal(placement.pick(options, false, 20000), 2, 'Omni: 32k is much faster');
 });
 
 test('a placement with a smaller context passes it to llama-server', () => {
@@ -143,23 +181,23 @@ test('a placement with a smaller context passes it to llama-server', () => {
   assert.equal(args.filter(a => a === '--ctx-size').length, 1);
 });
 
-test('the catalog context floors are valid', () => {
-  // Flash is the Hermes model: never below 200,000 tokens. Omni: never below 20,000.
-  for (const variant of catalog.profiles.flash.variants) assert.equal(variant.contextFloor, 200000);
-  for (const variant of catalog.profiles.omni.variants) assert.equal(variant.contextFloor, 20000);
+test('context floors belong to the clients, not to the catalog', () => {
+  for (const profile of Object.values(catalog.profiles)) {
+    for (const variant of profile.variants) assert.equal(variant.contextFloor, undefined, variant.id);
+  }
   assert.deepEqual(placement.smallerContexts(262144, 200000), [200000]);
   assert.deepEqual(placement.smallerContexts(32768, 20000), [20000]);
-  const broken = structuredClone(catalog);
-  broken.profiles.flash.variants[0].contextFloor = 10 ** 9;
-  assert.throws(() => catalogs.validate(broken), /contextFloor/);
 });
 
-test('Hermes only gets the models with at least 200,000 tokens of context', () => {
+test('Hermes gets the models that can keep 200,000 tokens, with the context measured for it', () => {
   const hermes = require('../src/integrations/hermes');
-  const models = [{ id: 'saias-flash', context: 200000 }, { id: 'saias-omni', context: 32768 }, { id: 'saias-smart', context: 200000 }];
+  const models = [
+    { id: 'saias-flash', context: 262144, contexts: { hermes: 262144, omni: 32768 } },
+    { id: 'saias-omni', context: 32768, contexts: { hermes: null, omni: 32768 } },
+    { id: 'saias-smart', context: 200000, contexts: { hermes: 200000, omni: 200000 } },
+  ];
   assert.equal(hermes.MIN_CONTEXT, 200000);
-  assert.deepEqual(hermes.agentModels(models).map(m => m.id), ['saias-flash', 'saias-smart']);
-  assert.deepEqual(hermes.agentModels([{ id: 'saias-flash', context: 32768 }]), []);
+  assert.deepEqual(hermes.agentModels(models).map(m => [m.id, m.context]), [['saias-flash', 262144], ['saias-smart', 200000]]);
 });
 
 test('the test image is a valid PNG', () => {

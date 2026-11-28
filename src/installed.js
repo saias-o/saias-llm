@@ -4,11 +4,15 @@
 
 const catalogs = require('./catalog');
 const store = require('./store');
+const clients = require('./clients');
+const { forClient } = require('./placement');
 
 const HUB_PORT = Number(process.env.SAIAS_HUB_PORT || 8090);
 const HUB_URL = `http://127.0.0.1:${HUB_PORT}`;
 
-// [{ id: "saias-pro", profile: "pro", name, context, vision, reasoning }], most capable first.
+// [{ id: "saias-pro", profile: "pro", name, context, contexts, vision, reasoning }], most capable
+// first. context: the context of SAIAS Chat and the other tools; contexts: { hermes, omni }, the
+// context each client with a floor gets, or null when the model is too small for that client.
 function installedModels() {
   const catalog = catalogs.installed();
   const state = store.load();
@@ -26,7 +30,11 @@ function installedModels() {
       modelVersion: catalogs.modelVersion(entry),
       pinned: Boolean(entry.pinned),
       name: model.name,
-      context: entry.placement?.ctx || variant.server['ctx-size'] || model.context,
+      context: forClient(entry.placement).option?.ctx || variant.server['ctx-size'] || model.context,
+      contexts: Object.fromEntries(Object.keys(clients.CLIENTS).map(c => {
+        const full = variant.server['ctx-size'] || model.context;
+        return [c, clients.floorFor(c, full) === null ? null : forClient(entry.placement, c).option?.ctx || full];
+      })),
       vision: Boolean(model.vision),
       reasoning: levels.some(l => l !== 'none'),
       rank: catalog.profiles[id].rank,

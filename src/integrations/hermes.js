@@ -9,11 +9,13 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const paths = require('../paths');
 const ui = require('../ui');
 const { HUB_URL } = require('../installed');
+const clients = require('../clients');
 const { which, runShim } = require('./util');
 
-const HUB = `${HUB_URL}/v1`;
-// An agent turn carries tools, skills and history: Hermes only gets models with this much context.
-const MIN_CONTEXT = 200000;
+// Hermes calls the hub under its own path: the hub then runs each model with a context of at least
+// MIN_CONTEXT (clients.js).
+const HUB = `${HUB_URL}/client/hermes/v1`;
+const MIN_CONTEXT = clients.CLIENTS.hermes.contextFloor;
 
 const MERGE = String.raw`
 import datetime, json, os, shutil, sys
@@ -103,9 +105,10 @@ function installHermes() {
   }
 }
 
-// The installed models Hermes can use: those that keep at least MIN_CONTEXT tokens of context.
+// The installed models Hermes can use (a context of at least MIN_CONTEXT), with the context the
+// hub gives Hermes.
 function agentModels(models) {
-  return models.filter(m => m.context >= MIN_CONTEXT);
+  return models.filter(m => m.contexts?.hermes >= MIN_CONTEXT).map(m => ({ ...m, context: m.contexts.hermes }));
 }
 
 function detect() {

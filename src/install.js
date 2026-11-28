@@ -15,6 +15,7 @@ const { resolveProfile, resolveSelection, resolveAll, recommended, filesFor } = 
 const { modelVersion, installedVariant, modelVersions, variantsFor } = catalogs;
 const { hubRunning, HUB_URL } = require('./installed');
 const placement = require('./placement');
+const clients = require('./clients');
 const { setTimeout: delay } = require('node:timers/promises');
 
 // A getter: the setup can move the data folder after this module is loaded.
@@ -119,7 +120,17 @@ async function afterPlacement() {
   await require('./hub-client').ensureRunning();
 }
 
-const contextOf = entry => entry?.placement?.ctx ?? null;
+// The context of every client, to know when the connected tools need updating.
+const contextOf = entry => JSON.stringify([clients.DEFAULT, ...Object.keys(clients.CLIENTS)]
+  .map(c => placement.forClient(entry?.placement, c).option?.ctx ?? null));
+
+// "Radeon + MX450; for Omni: MX450, 32,768-token context"
+function summaryOf(p) {
+  const base = placement.forClient(p).option?.summary;
+  const others = Object.keys(clients.CLIENTS).map(c => [c, placement.forClient(p, c).option?.summary])
+    .filter(([, s]) => s && s !== base).map(([c, s]) => `for ${clients.clientName(c)}: ${s}`);
+  return [base, ...others].filter(Boolean).join('; ');
+}
 
 // Where a profile runs (placement.js). The measured placement is kept while the variant and the
 // GPUs are the same; force measures again. -> { placement } or {} when llama.cpp places it alone.
@@ -129,8 +140,8 @@ async function placeProfile(state, r, dir, previous, { force = false } = {}) {
   const exe = store.binaryPath(dir, r.runtime);
   const kept = previous?.placement;
   if (!force && kept && previous.variant === r.variant.id && kept.signature === placement.signature(llama.listDevices(exe))
-    && (kept.floor ?? null) === (r.variant.contextFloor ?? null)) {
-    ui.ok(`${name} runs on ${kept.summary}`);
+    && JSON.stringify(kept.floors) === JSON.stringify(clients.floors())) {
+    ui.ok(`${name} runs on ${summaryOf(kept)}`);
     return { placement: kept };
   }
   await pauseHub();
@@ -139,30 +150,36 @@ async function placeProfile(state, r, dir, previous, { force = false } = {}) {
     exe, alias: name, variant: r.variant, files, template: llama.templatePath(paths.ROOT, r.model),
     mmprojBytes: r.model.files.mmproj?.size || 0, logDir: paths.logs, ui,
   });
-  if (contextOf(previous) !== (chosen?.ctx ?? null)) contextChanged = true;
+  if (contextOf(previous) !== contextOf({ placement: chosen })) contextChanged = true;
   if (!chosen) { ui.ok(`${name}: llama.cpp places it on the available devices`); return {}; }
-  const m = chosen.measured;
-  ui.ok(`${name} runs on ${chosen.summary} (${m.genTps} tokens/s generation, ${m.promptTps} tokens/s prompt)`);
+  const m = placement.forClient(chosen).option.measured;
+  ui.ok(`${name} runs on ${summaryOf(chosen)} (${m.genTps} tokens/s generation, ${m.promptTps} tokens/s prompt)`);
   if (chosen.options.length > 1) ui.info(`  ${chosen.options.length} options were measured; "saias placement ${r.profile}" lists them.`);
   return { placement: chosen };
 }
 
+// One line per measured option, with the clients that use it ("*" when it is your choice).
 function printPlacement(id, entry) {
   const p = entry.placement;
   if (!p) { ui.info(`${profileName(id).padEnd(12)} placed by llama.cpp on the available devices`); return; }
-  ui.info(`${profileName(id)}: ${p.choice === 'auto' ? 'automatic choice' : 'your choice'} (measured ${p.date || 'earlier'})`);
-  const current = p.choice === undefined || p.choice === 'auto' ? p.auto ?? 0 : p.choice;
+  ui.info(`${profileName(id)} (measured ${p.date || 'earlier'})`);
+  const users = [clients.DEFAULT, ...Object.keys(clients.CLIENTS).filter(c => p.auto?.[c] !== undefined || p.choice?.[c] !== undefined)];
   (p.options || [p]).forEach((o, i) => {
-    const active = i === current;
     const m = o.measured;
     const image = m.imageSeconds !== undefined ? `, image ${m.imageSeconds} s` : '';
-    ui.info(`  ${active ? '>' : ' '} ${i}  ${o.summary}: ${m.genTps} tokens/s generation, ${m.promptTps} tokens/s prompt${image}${i === p.auto ? '  (automatic)' : ''}`);
+    const by = users.filter(c => placement.forClient(p, c).index === i)
+      .map(c => `${c === clients.DEFAULT ? 'others' : c}${p.choice?.[c] !== undefined ? '*' : ''}`);
+    ui.info(`  ${i}  ${o.summary}: ${m.genTps} tokens/s generation, ${m.promptTps} tokens/s prompt${image}${by.length ? `  <- ${by.join(', ')}` : ''}`);
   });
 }
 
-// saias placement [profile] [option|auto]: lists the measured options of each profile, or
-// switches one profile to another option (or back to SAIAS's automatic choice).
-async function choosePlacement(name, choice) {
+// saias placement [profile] [option|auto] [--for client]: lists the measured options of each
+// profile, or switches a client of one profile to another option (or back to SAIAS's automatic
+// choice). Without --for, the choice applies to SAIAS Chat and the tools without a floor.
+async function choosePlacement(name, choice, client = clients.DEFAULT) {
+  if (client !== clients.DEFAULT && !clients.CLIENTS[client]) {
+    throw new Error(`Unknown client "${client}". Use: ${Object.keys(clients.CLIENTS).join(', ')}, or leave --for out.`);
+  }
   const state = store.load();
   const id = name ? String(name).toLowerCase().replace(/^saias-/, '') : null;
   if (id && !state.profiles[id]) throw new Error(`${profileName(id)} is not installed.`);
@@ -170,18 +187,25 @@ async function choosePlacement(name, choice) {
   if (choice === undefined) {
     for (const [pid, entry] of Object.entries(state.profiles)) if (!id || pid === id) printPlacement(pid, entry);
     if (!id || state.profiles[id]?.placement?.options?.length > 1) {
-      ui.info('Switch with "saias placement <profile> <number>", or "saias placement <profile> auto".');
+      ui.info('Switch with "saias placement <profile> <number|auto> [--for hermes|omni]". "others": SAIAS Chat, OpenCode, Codex, Claude Code.');
     }
     return;
   }
-  if (!id) throw new Error('Name the profile: saias placement <profile> <number|auto>');
+  if (!id) throw new Error('Name the profile: saias placement <profile> <number|auto> [--for hermes|omni]');
   const entry = state.profiles[id];
   if (!entry.placement?.options) throw new Error(`${profileName(id)} has no measured options. Run "saias tune ${id}".`);
   const before = contextOf(entry);
-  entry.placement = placement.select(entry.placement, choice === 'auto' ? 'auto' : Number(choice));
+  const full = catalogs.installedVariant(catalogs.installed(), id, entry)?.server['ctx-size'];
+  const floor = client === clients.DEFAULT ? null : clients.floorFor(client, full);
+  const option = choice === 'auto' ? null : entry.placement.options[Number(choice)];
+  if (option?.ctx && floor !== null && option.ctx < floor) {
+    throw new Error(`Option ${choice} has a ${option.ctx.toLocaleString('en-US')}-token context; ${clients.clientName(client)} needs at least ${floor.toLocaleString('en-US')}.`);
+  }
+  entry.placement = placement.choose(entry.placement, client, choice);
   if (before !== contextOf(entry)) contextChanged = true;
   store.save(state);
-  ui.ok(`${profileName(id)} runs on ${entry.placement.summary}${entry.placement.choice === 'auto' ? ' (automatic choice)' : ''}`);
+  const now = placement.forClient(entry.placement, client).option;
+  ui.ok(`${profileName(id)} runs on ${now.summary} for ${clients.clientName(client)}${choice === 'auto' ? ' (automatic choice)' : ''}`);
   await pauseHub('Restarting SAIAS with the new placement.');
   await afterPlacement();
 }
@@ -634,7 +658,7 @@ async function status(opts) {
     const runtime = catalog.runtimes[variant.runtime];
     const filesOk = Object.values(model.files).every(f => store.filePath(state, f));
     const runtimeOk = store.runtimeDir(state, variant.runtime, runtime);
-    const line = `${profileName(id).padEnd(12)} ${modelVersion(entry)}${entry.pinned ? ' (pinned)' : ''} ${model.name}, ${runtime.name}${entry.placement ? `, on ${entry.placement.summary}` : entry.device ? `, device ${entry.device}` : ''}`;
+    const line = `${profileName(id).padEnd(12)} ${modelVersion(entry)}${entry.pinned ? ' (pinned)' : ''} ${model.name}, ${runtime.name}${entry.placement ? `, on ${summaryOf(entry.placement)}` : entry.device ? `, device ${entry.device}` : ''}`;
     if (filesOk && runtimeOk) ui.ok(line); else ui.bad(`${line}: files missing, run "saias install"`);
     const b = state.benchmarks?.[id];
     if (b && b.variant === entry.variant && modelVersion(b) === modelVersion(entry)) {
@@ -691,6 +715,6 @@ module.exports = {
   use: (name, value, opts) => opts.check ? use(name, value, opts) : store.withLock(() => use(name, value, opts)).finally(afterPlacement),
   rollback: locked(rollback),
   tune: name => store.withLock(() => tune(name)),
-  placement: (name, choice) => store.withLock(() => choosePlacement(name, choice)),
+  placement: (name, choice, client) => store.withLock(() => choosePlacement(name, choice, client)),
   move: locked(move), adopt: locked(adopt), clean: locked(clean), finish, status, versions, profileName, currentCatalog, missingBytes,
 };

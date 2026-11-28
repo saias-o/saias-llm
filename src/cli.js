@@ -63,7 +63,7 @@ function parse(argv) {
     if (!m) { opts._.push(argv[i]); continue; }
     const key = m[1].toLowerCase().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     if (m[2] !== undefined) opts[key] = m[2];
-    else if (key === 'profiles' && argv[i + 1] && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
+    else if ((key === 'profiles' || key === 'for') && argv[i + 1] && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
     else opts[key] = true;
   }
   return opts;
@@ -96,7 +96,7 @@ async function main() {
     case 'stop': return stop();
     case 'bench': return require('./bench').run(opts);
     case 'tune': return manage.tune(opts._[0]);
-    case 'placement': return manage.placement(opts._[0], opts.auto ? 'auto' : opts._[1]);
+    case 'placement': return manage.placement(opts._[0], opts.auto ? 'auto' : opts._[1], typeof opts.for === 'string' ? opts.for : undefined);
     case 'eval': return require('./eval').run(opts);
     case 'update': return manage.update(opts);
     case 'rollback': return manage.rollback();

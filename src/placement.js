@@ -8,16 +8,18 @@
 // each arrangement fits (a few seconds, nothing is loaded), then starts llama-server with the ones
 // worth trying, measures a real turn, and keeps the fastest arrangement that works.
 //
-//   1. Text: each GPU alone and all GPUs together, the vision encoder left out. When the catalog
-//      gives a variant a context floor ("contextFloor"), a GPU too small for the full context is
-//      also tried with the largest smaller context, down to that floor, that puts more layers on
-//      it. The full context is kept unless the smaller one is clearly faster (CONTEXT_TRADE).
-//   2. Vision (models with an mmproj): the best text devices, with the encoder on each GPU or on
-//      the CPU. Its memory is reserved on its GPU, so the layers are fitted around it.
+//   1. Text: each GPU alone and all GPUs together, the vision encoder left out. Some clients
+//      accept a smaller context (clients.js: never below 200,000 tokens for Hermes, 20,000 for
+//      Omni). For each of these floors, a GPU too small for the full context is also tried with
+//      the largest smaller context, down to the floor, that puts more layers on it.
+//   2. Vision (models with an mmproj): the best text devices of each client, with the encoder on
+//      each GPU or on the CPU. Its memory is reserved on its GPU, so the layers are fitted around it.
 //
-// A placement is stored per profile in state.json with every option that was measured, and
-// reused by the hub; llama.cpp still fits the layers to the memory free at each start.
-// "saias placement" shows the options and switches between them; "saias tune" measures again.
+// Each client then gets the fastest option it accepts. A smaller context is chosen only when it
+// is clearly faster than the full one (CONTEXT_TRADE). A placement is stored per profile in
+// state.json with every option that was measured and the choice for each client; the hub loads
+// the option of the client that calls. llama.cpp still fits the layers to the memory free at each
+// start. "saias placement" shows the options and switches them; "saias tune" measures again.
 
 const fs = require('node:fs');
 const net = require('node:net');
@@ -27,6 +29,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 const llama = require('./llama');
 const { filler } = require('./eval/suites/context');
+const clients = require('./clients');
 
 const MARGIN_MIB = 512;        // memory left free on each GPU for the system and other apps
 const RETRY_MIB = 1024;        // more margin when an arrangement crashed: some GPUs report memory they do not have
@@ -126,10 +129,10 @@ function smallerContexts(full, floor) {
 }
 
 // The measured option to use: the fastest one with the full context, unless an option with a
-// smaller context makes the reference turn at least CONTEXT_TRADE times faster.
-// options: [{ ctx?, m }] -> index, or -1 when none was measured.
-function pick(options, vision) {
-  const best = reduced => options.reduce((b, o, i) => (Boolean(o.ctx) === reduced && o.m
+// smaller context, no smaller than floor, makes the reference turn at least CONTEXT_TRADE times
+// faster. options: [{ ctx?, m }] -> index, or -1 when none was measured.
+function pick(options, vision, floor = 0) {
+  const best = reduced => options.reduce((b, o, i) => (Boolean(o.ctx) === reduced && o.m && (o.ctx ?? Infinity) >= floor
     && (b < 0 || score(o.m, vision) < score(options[b].m, vision)) ? i : b), -1);
   const full = best(false);
   const small = best(true);
@@ -258,24 +261,51 @@ function describe(placement, devices) {
   return `${text}, vision on ${placement.vision === 'none' ? 'the CPU' : name(placement.vision)}`;
 }
 
-// The fields of a placement that come from its active option.
-const ACTIVE = ['devices', 'fitTarget', 'vision', 'ctx', 'summary', 'layers', 'measured'];
-
-// Switches a stored placement to another measured option: an index into placement.options, or
-// 'auto' for the one SAIAS chose.
-function select(placement, choice) {
-  const index = choice === 'auto' ? placement.auto : Number(choice);
-  const option = placement.options?.[index];
-  if (!option) throw new Error(`No option ${choice}: choose 0 to ${(placement.options?.length || 1) - 1}, or auto.`);
-  const rest = Object.fromEntries(Object.entries(placement).filter(([key]) => !ACTIVE.includes(key)));
-  return { ...rest, ...option, choice: choice === 'auto' ? 'auto' : index };
+// The option a client uses: the one chosen for it, else the automatic one; a client that the
+// model cannot serve (too small a context) gets the default client's option.
+// -> { index, option }, both null without a placement.
+function forClient(placement, client = clients.DEFAULT) {
+  if (!placement?.options || typeof placement.auto !== 'object') return { index: null, option: placement?.devices ? placement : null };
+  const chosen = c => placement.choice?.[c] ?? placement.auto[c];
+  const index = chosen(client) ?? chosen(clients.DEFAULT) ?? 0;
+  return { index, option: placement.options[index] };
 }
 
-// Chooses the placement of one profile. ui: { info, ok, bad }.
-// -> { devices, fitTarget, vision?, ctx?, summary, layers, measured, options, auto, choice,
-// signature }, or null when this runtime cannot plan (no GPU, or no llama-fit-params):
-// llama-server then fits on its own.
-async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir, ui }) {
+// Switches a client to another measured option (an index into placement.options), or back to the
+// automatic choice ('auto'). -> a new placement.
+function choose(placement, client, choice) {
+  const next = { ...placement, choice: { ...placement.choice } };
+  if (choice === 'auto') { delete next.choice[client]; return next; }
+  const index = Number(choice);
+  if (!Number.isInteger(index) || !placement.options?.[index]) {
+    throw new Error(`No option ${choice}: choose 0 to ${(placement.options?.length || 1) - 1}, or auto.`);
+  }
+  next.choice[client] = index;
+  return next;
+}
+
+// The context sizes tried on an arrangement too small for the full one: for each floor, the
+// largest smaller context that puts the most layers on the GPUs. fitAt(ctx) -> parseFit result.
+function reducedContexts(fitAt, full, floorList) {
+  const found = new Map();
+  for (const floor of floorList) {
+    let best = null;
+    for (const ctx of smallerContexts(full, floor)) {
+      const g = fitAt(ctx);
+      if (g?.share != null && (!best || g.share > best.fit.share)) best = { ctx, fit: g };
+      if (g?.all) break;
+    }
+    if (best) found.set(best.ctx, best);
+  }
+  return [...found.values()];
+}
+
+// Chooses the placement of one profile. floors: { client: smallest context it accepts }.
+// ui: { info, ok, bad }.
+// -> { signature, floors, date, options: [{ devices, fitTarget, vision?, ctx?, summary, layers,
+// measured }], auto: { client: index }, choice: {} }, or null when this runtime cannot plan (no
+// GPU, or no llama-fit-params): llama-server then fits on its own.
+async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir, ui, floors = clients.floors() }) {
   const devices = llama.listDevices(exe).map(d => ({ ...d, free: d.free ?? d.mib }));
   const fitExe = fitParamsPath(exe);
   if (!devices.length || !fitExe) return null;
@@ -297,7 +327,9 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
         return { m, placement };
       } catch (e) {
         ui.info(`    failed: ${e.message}`);
-        if (!e.crashed || attempt || !placement.devices.length) return null;
+        // A crash, or a GPU that ran out of memory during the turn: its free memory was overstated.
+        const memory = e.crashed || /out ?of ?(device )?memory/i.test(e.message);
+        if (!memory || attempt || !placement.devices.length) return null;
         placement = { ...placement, fitTarget: placement.fitTarget.map(t => t + RETRY_MIB) };
         ui.info(`    again with ${RETRY_MIB} MiB more left free on each GPU...`);
       }
@@ -309,24 +341,28 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
     ...(c.ctx ? { ctx: c.ctx } : {}), ...(c.vision !== undefined ? { vision: c.vision } : {}),
   });
 
-  // 1. Text, with the full context and, on a GPU too small for it, a smaller one.
+  // The clients this model can serve, with the smallest context each one accepts (the default
+  // client keeps the full context).
+  const served = { [clients.DEFAULT]: full || 0 };
+  for (const [client, floor] of Object.entries(floors)) if (!full || floor <= full) served[client] = floor;
+  const floorList = [...new Set(Object.values(served).filter(f => full && f > 0 && f < full))].sort((a, b) => b - a);
+
+  // 1. Text, with the full context and, on a GPU too small for it, the smaller ones.
   const fullContext = [];
-  const smallerContext = [];
+  const smallerContext = new Map(); // ctx -> candidates
   for (const set of deviceSets(devices)) {
     const target = fitTarget(set, null, 0);
     const f = fit(fitExe, variant, files, set, target);
     if (f) fullContext.push({ devices: set, fitTarget: target, fit: f });
     if (!f || f.all || !full) continue;
-    let found = null;
-    for (const ctx of smallerContexts(full, variant.contextFloor)) {
-      const g = fit(fitExe, variant, files, set, target, ctx);
-      if (g?.share != null && (!found || g.share > found.fit.share)) found = { ctx, fit: g };
-      if (g?.all) break;
+    for (const found of reducedContexts(ctx => fit(fitExe, variant, files, set, target, ctx), full, floorList)) {
+      if (found.fit.share <= (f.share ?? 0)) continue;
+      if (!smallerContext.has(found.ctx)) smallerContext.set(found.ctx, []);
+      smallerContext.get(found.ctx).push({ devices: set, fitTarget: target, ctx: found.ctx, fit: found.fit });
     }
-    if (found && found.fit.share > (f.share ?? 0)) smallerContext.push({ devices: set, fitTarget: target, ctx: found.ctx, fit: found.fit });
   }
   // Each context size is pruned on its own, so a full context is always measured too.
-  const textCandidates = [...prune(fullContext), ...prune(smallerContext)];
+  const textCandidates = [...prune(fullContext), ...[...smallerContext.values()].flatMap(prune)];
   if (!textCandidates.length) return null;
   const measured = [];
   if (textCandidates.length > 1) {
@@ -336,11 +372,12 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
       if (tried) measured.push({ ...c, fitTarget: tried.placement.fitTarget, m: tried.m });
     }
   }
-  const best = measured[pick(measured, false)] || textCandidates[0];
+  // The best text arrangement of each client.
+  const bests = [...new Set(Object.values(served).map(floor => measured[pick(measured, false, floor)] || textCandidates[0]))];
 
   // 2. Vision: on a GPU (layers refitted around it) or on the CPU.
   let options = [];
-  if (vision) {
+  for (const best of vision ? bests : []) {
     const finalists = [];
     for (const gpu of [...devices].sort((a, b) => b.free - a.free)) {
       const target = fitTarget(best.devices, gpu.id, mmMiB, best.fitTarget);
@@ -354,20 +391,25 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
     // split of the layers, so every option is measured.
     const dominant = best.devices.length === 1 && finalists.find(f => f.vision === best.devices[0] && f.fit.all && best.fit.all);
     const order = dominant ? [dominant, ...finalists.filter(f => f !== dominant)] : finalists;
-    ui.info(`${alias}: placing the vision encoder`);
+    ui.info(`${alias}: placing the vision encoder${bests.length > 1 ? ` with ${describe(best, devices)}` : ''}`);
     for (const f of order) {
       const tried = await run(config(f), describe(f, devices));
       if (tried) options.push({ ...f, fitTarget: tried.placement.fitTarget, m: tried.m });
       if (tried && f === dominant) break;
     }
-  } else if (measured.length) {
-    options = measured;
-  } else {
-    const tried = await run(config(best), describe(best, devices));
-    if (tried) options = [{ ...best, fitTarget: tried.placement.fitTarget, m: tried.m }];
   }
-  const auto = pick(options, vision);
-  if (auto < 0) throw new Error(`${alias} could not run on any GPU arrangement; see ${logFile}`);
+  if (!vision && measured.length) {
+    options = measured;
+  } else if (!vision) {
+    const tried = await run(config(bests[0]), describe(bests[0], devices));
+    if (tried) options = [{ ...bests[0], fitTarget: tried.placement.fitTarget, m: tried.m }];
+  }
+  const auto = {};
+  for (const [client, floor] of Object.entries(served)) {
+    const index = pick(options, vision, floor);
+    if (index >= 0) auto[client] = index;
+  }
+  if (auto[clients.DEFAULT] === undefined) throw new Error(`${alias} could not run on any GPU arrangement; see ${logFile}`);
 
   const round = v => Math.round(v * 10) / 10;
   const stored = options.map(o => ({
@@ -380,10 +422,10 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
       ...(o.m.imageSeconds !== undefined ? { imageSeconds: round(o.m.imageSeconds) } : {}),
     },
   }));
-  return select({ signature: signature(devices), floor: variant.contextFloor ?? null, date: new Date().toISOString().slice(0, 10), options: stored, auto }, 'auto');
+  return { signature: signature(devices), floors, date: new Date().toISOString().slice(0, 10), options: stored, auto, choice: {} };
 }
 
 module.exports = {
-  plan, select, describe, signature, parseFit, prune, deviceSets, fitTarget, visionMiB, score, pick, smallerContexts,
+  plan, forClient, choose, describe, signature, parseFit, prune, deviceSets, fitTarget, visionMiB, score, pick, smallerContexts, reducedContexts,
   testImage, MARGIN_MIB, CONTEXT_TRADE,
 };

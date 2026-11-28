@@ -14,6 +14,8 @@
 //   /saias/chat/                  SAIAS Chat, the chat page of the SAIAS app (src/chat-ui.js)
 //   anything naming a model       routed to that profile's server (started if needed)
 //   anything else                 Llama Chat and MCP tools on the UI server
+//   /client/<name>/...            the same API for a client with its own context floor
+//                                 (clients.js); the profile runs with that client's placement
 // OpenAI "reasoning_effort" values are translated into each model's own chat template
 // arguments, so clients never need to know which model is behind a profile.
 
@@ -29,6 +31,8 @@ const catalogs = require('./catalog');
 const store = require('./store');
 const llama = require('./llama');
 const image = require('./image');
+const placements = require('./placement');
+const clients = require('./clients');
 
 // Backends always listen on the loopback address. The hub does too, unless SAIAS_HUB_HOST opens
 // it to the network, which requires SAIAS_API_KEY.
@@ -72,6 +76,7 @@ function loadProfiles() {
       modelVersion: catalogs.modelVersion(entry), pinned: Boolean(entry.pinned),
       exe: store.binaryPath(dir, runtime), files, template: llama.templatePath(paths.ROOT, model),
       status: 'unloaded', failed: null, port: null, proc: null, loading: null,
+      active: null, ctx: null, inflight: 0, // the option loaded, its context, and requests using it
     });
   }
   if (!profiles.size) {
@@ -175,45 +180,78 @@ function setStatus(p, status, failure = null) {
   }
 }
 
-async function load(p) {
+const fullContext = p => p.variant.server['ctx-size'] || p.model.context;
+
+// The context a client sees for a profile: the one of the option it would load.
+function contextFor(p, client) {
+  return placements.forClient(p.placement, client).option?.ctx || fullContext(p);
+}
+
+// Makes the profile ready for a client: started with the placement option chosen for that client
+// (a smaller context only for a client that accepts it). A running server with another option is
+// restarted, unless it still serves requests and its context is large enough for this client.
+// reserve: counts the request as using the server; the caller calls release(p) when it is done.
+async function load(p, client = clients.DEFAULT, reserve = false) {
   const imageJob = EXCLUSIVE && image.wait();
   if (imageJob) await imageJob;
-  if (p.status === 'loaded' && p.proc?.exited === null) return;
-  if (p.loading) return p.loading;
-  p.loading = (async () => {
-    setStatus(p, 'loading');
-    if (EXCLUSIVE) for (const other of profiles.values()) if (other !== p && other.status !== 'unloaded') await unload(other);
-    const start = async placement => {
-      p.port = await freePort();
-      const args = llama.serverArgs({ alias: p.name, port: p.port, variant: p.variant, device: p.device, placement, files: p.files, template: p.template });
-      p.proc = launch(p.name, p.exe, args);
-      await waitReady(p.name, p.port, p.proc, STARTUP_TIMEOUT_MS);
-    };
-    try {
-      try {
-        await start(p.placement);
-      } catch (e) {
-        // A placement measured on other GPUs, or with less memory free: let llama.cpp place it.
-        if (!p.placement || p.proc.exited === null) throw e;
-        log(`${p.name}: did not start on ${p.placement.summary}; retrying with llama.cpp's own placement. Run "saias tune".`);
-        await stop(p.proc);
-        await start(null);
+  for (;;) {
+    if (p.loading) { await p.loading; continue; }
+    const want = placements.forClient(p.placement, client);
+    if (p.status === 'loaded' && p.proc?.exited === null) {
+      const floor = clients.floorFor(client, fullContext(p)) ?? fullContext(p);
+      if (p.active === want.index || (p.inflight > 0 && p.ctx >= floor)) {
+        if (reserve) p.inflight++;
+        return;
       }
-      setStatus(p, 'loaded');
-      p.proc.once('exit', code => { if (p.status !== 'unloaded') setStatus(p, 'unloaded', { failed: true, exit_code: code ?? 1 }); });
-    } catch (e) {
-      const code = p.proc.exited ?? 1;
-      await stop(p.proc);
-      p.proc = null;
-      setStatus(p, 'unloaded', { failed: true, exit_code: code });
-      throw e;
+      if (p.inflight > 0) { await delay(200); continue; }
+      log(`${p.name}: switching to ${want.option?.summary || "llama.cpp's own placement"} for ${clients.clientName(client)}`);
+      await unload(p);
     }
-  })().finally(() => { p.loading = null; });
-  return p.loading;
+    p.loading = launchProfile(p, want).finally(() => { p.loading = null; });
+  }
+}
+
+function release(p) {
+  p.inflight = Math.max(0, p.inflight - 1);
+}
+
+// Starts the profile server with one placement option (want: placement.forClient).
+async function launchProfile(p, want) {
+  setStatus(p, 'loading');
+  if (EXCLUSIVE) for (const other of profiles.values()) if (other !== p && other.status !== 'unloaded') await unload(other);
+  const run = async placement => {
+    p.port = await freePort();
+    const args = llama.serverArgs({ alias: p.name, port: p.port, variant: p.variant, device: p.device, placement, files: p.files, template: p.template });
+    p.proc = launch(p.name, p.exe, args);
+    await waitReady(p.name, p.port, p.proc, STARTUP_TIMEOUT_MS);
+    p.active = want.index;
+    p.ctx = placement?.ctx || fullContext(p);
+  };
+  try {
+    try {
+      await run(want.option);
+    } catch (e) {
+      // A placement measured on other GPUs, or with less memory free: let llama.cpp place it.
+      if (!want.option || p.proc.exited === null) throw e;
+      log(`${p.name}: did not start on ${want.option.summary}; retrying with llama.cpp's own placement. Run "saias tune".`);
+      await stop(p.proc);
+      await run(null);
+    }
+    setStatus(p, 'loaded');
+    p.proc.once('exit', code => { if (p.status !== 'unloaded') setStatus(p, 'unloaded', { failed: true, exit_code: code ?? 1 }); });
+  } catch (e) {
+    const code = p.proc.exited ?? 1;
+    await stop(p.proc);
+    p.proc = null;
+    setStatus(p, 'unloaded', { failed: true, exit_code: code });
+    throw e;
+  }
 }
 
 async function unload(p) {
   setStatus(p, 'unloaded');
+  p.active = null;
+  p.ctx = null;
   await stop(p.proc);
   p.proc = null;
 }
@@ -225,11 +263,11 @@ async function prepareImage() {
   await Promise.all(running.filter(profile => profile.status !== 'unloaded').map(unload));
 }
 
-function modelEntry(p) {
+function modelEntry(p, client) {
   const status = { value: p.status, ...(p.failed || {}) };
   return {
     id: p.name, aliases: [], tags: [], object: 'model', owned_by: 'saias', created: CREATED,
-    status, source: 'preset', can_remove: false, context_length: p.placement?.ctx || p.variant.server['ctx-size'] || p.model.context,
+    status, source: 'preset', can_remove: false, context_length: contextFor(p, client),
     architecture: { input_modalities: p.model.vision ? ['text', 'image'] : ['text'], output_modalities: ['text'] },
     saias: {
       profile: p.id, model: p.model.name, variant: p.variant.id, modelVersion: p.modelVersion, pinned: p.pinned, vision: Boolean(p.model.vision),
@@ -311,12 +349,16 @@ function authorized(req, pathname) {
 }
 
 async function handle(req, res) {
+  // /client/hermes/v1/... is /v1/... for Hermes.
+  const routed = clients.fromPath(new URL(req.url, `http://${HOST}`).pathname);
+  const client = routed.client;
+  if (client !== clients.DEFAULT) req.url = routed.path + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '');
   const url = new URL(req.url, `http://${HOST}`);
   const p = url.pathname;
   if (!authorized(req, p)) return sendError(res, 401, 'Missing or invalid API key', 'authentication_error');
 
   if (req.method === 'GET' && (p === '/v1/models' || p === '/models')) {
-    return send(res, 200, { object: 'list', data: [...profiles.values()].map(modelEntry) });
+    return send(res, 200, { object: 'list', data: [...profiles.values()].map(x => modelEntry(x, client)) });
   }
   if (ui && req.method === 'GET' && p === '/models/sse') return modelEvents(req, res);
   if (req.method === 'POST' && p === '/saias/stop') {
@@ -351,7 +393,7 @@ async function handle(req, res) {
       if (target.status === 'unloaded') return sendError(res, 400, 'model is not running');
       await unload(target);
     } else {
-      load(target).catch(e => log(e.message)); // Llama Chat follows progress through /models/sse
+      load(target, client).catch(e => log(e.message)); // Llama Chat follows progress through /models/sse
     }
     return send(res, 200, { success: true });
   }
@@ -367,11 +409,12 @@ async function handle(req, res) {
     if (url.searchParams.get('autoload') === 'false') return sendError(res, 400, 'model is not loaded');
     if (req.method === 'GET' && p === '/props') {
       // Readiness probe: start loading and answer like llama-server does while a model loads.
-      load(target).catch(e => log(e.message));
+      load(target, client).catch(e => log(e.message));
       return sendError(res, 503, 'Loading model', 'unavailable_error');
     }
-    try { await load(target); } catch (e) { return sendError(res, 503, e.message); }
   }
+  try { await load(target, client, true); } catch (e) { return sendError(res, 503, e.message); }
+  res.once('close', () => release(target));
 
   if (json) {
     const messagesApi = p === '/v1/messages';

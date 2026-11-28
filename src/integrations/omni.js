@@ -41,6 +41,8 @@ async function launch(args) {
     cwd,
     env: {
       ...environment(model),
+      // The hub runs the model with the placement measured for Omni (at least 20,000 tokens).
+      ANTHROPIC_BASE_URL: `${HUB_URL}/client/omni`,
       OMNI_MODEL: model.id,
       OMNI_SAIAS_MODELS: JSON.stringify(models),
       OMNI_BRAIN: 'claude',
