@@ -178,7 +178,7 @@ async function api(req, res, route, prepareImage) {
         memory: String(data.memory || ''),
         system_prompt: String(data.system_prompt || ''),
         image_tool: data.image_tool !== false,
-        tools: Array.isArray(data.tools) ? data.tools.map(String) : ['web_search', 'web_fetch', 'web_research'],
+        tools: Array.isArray(data.tools) ? data.tools.map(String) : ['web_search', 'web_fetch', 'web_research', 'local_code_interpreter', 'local_current_time'],
       };
       writeJson(SETTINGS, clean);
       return send(res, 200, clean);

@@ -67,6 +67,7 @@ module.exports = {
   standard,
   repoCatalog: path.join(ROOT, 'catalog', 'catalog.json'),
   webMcp: path.join(ROOT, 'mcp', 'saias-web.js'),
+  toolsMcp: path.join(ROOT, 'mcp', 'saias-tools.js'),
   setHome,
 };
 locate(dataDir());

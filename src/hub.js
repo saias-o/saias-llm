@@ -488,11 +488,16 @@ async function start({ open = false } = {}) {
 }
 
 async function startRouter(uiExe) {
-  // Llama Chat and the web tools: a router-mode llama-server with an empty model list.
+  // Llama Chat and the MCP tools: a router-mode llama-server with an empty model list.
   fs.mkdirSync(paths.home, { recursive: true });
   const presets = path.join(paths.home, 'ui-presets.ini');
   fs.writeFileSync(presets, 'version = 1\n');
-  const mcp = { mcpServers: { web: { command: process.execPath, args: [paths.webMcp], timeout_ms: 120000 } } };
+  const mcp = {
+    mcpServers: {
+      web: { command: process.execPath, args: [paths.webMcp], timeout_ms: 120000 },
+      local: { command: process.execPath, args: [paths.toolsMcp], timeout_ms: 120000 },
+    },
+  };
   const uiPort = await freePort();
   const uiProc = launch('ui', uiExe, ['--host', HOST, '--port', String(uiPort), '--cors-origins', 'localhost',
     '--models-preset', presets, '--models-max', '1', '--mcp-servers-json', JSON.stringify(mcp)]);

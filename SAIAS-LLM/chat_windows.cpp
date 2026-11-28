@@ -121,7 +121,7 @@ std::wstring one_line(std::wstring_view source, std::size_t limit) {
 }
 
 std::wstring_view tool_label(std::wstring_view name) {
-    for (const auto& tool : web_tools) {
+    for (const auto& tool : available_tools) {
         if (tool.name == name) {
             return tool.label;
         }
@@ -845,14 +845,14 @@ void Panel::choose_reasoning() {
 }
 
 void Panel::refresh_tools_label() {
-    const auto enabled = std::count_if(web_tools.begin(), web_tools.end(),
+    const auto enabled = std::count_if(available_tools.begin(), available_tools.end(),
         [&](const Tool& tool) { return settings_.tool_enabled(tool.name); });
     const auto label = enabled ? L"Tools (" + std::to_wstring(enabled) + L")" : std::wstring(L"Tools off");
     SetWindowTextW(tools_, label.c_str());
     InvalidateRect(tools_, nullptr, FALSE);
 }
 
-// A menu of the web tools with a check mark on the enabled ones. The choice applies to every
+// A menu of the tools with a check mark on the enabled ones. The choice applies to every
 // conversation and is saved with the chat options.
 void Panel::choose_tools() {
     if (request_ || options_open_) {
@@ -862,9 +862,9 @@ void Panel::choose_tools() {
     if (!menu) {
         return;
     }
-    for (std::size_t i = 0; i < web_tools.size(); ++i) {
-        const auto checked = settings_.tool_enabled(web_tools[i].name) ? MF_CHECKED : MF_UNCHECKED;
-        AppendMenuW(menu, MF_STRING | checked, tool_menu_base + static_cast<UINT>(i), std::wstring(web_tools[i].label).c_str());
+    for (std::size_t i = 0; i < available_tools.size(); ++i) {
+        const auto checked = settings_.tool_enabled(available_tools[i].name) ? MF_CHECKED : MF_UNCHECKED;
+        AppendMenuW(menu, MF_STRING | checked, tool_menu_base + static_cast<UINT>(i), std::wstring(available_tools[i].label).c_str());
     }
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, tool_menu_all, L"Turn all on");
@@ -882,12 +882,12 @@ void Panel::choose_tools() {
     if (command == tool_menu_all || command == tool_menu_none) {
         changed.tools.clear();
         if (command == tool_menu_all) {
-            for (const auto& tool : web_tools) {
+            for (const auto& tool : available_tools) {
                 changed.tools.emplace_back(tool.name);
             }
         }
-    } else if (command >= tool_menu_base && command < tool_menu_base + web_tools.size()) {
-        const auto name = std::wstring(web_tools[command - tool_menu_base].name);
+    } else if (command >= tool_menu_base && command < tool_menu_base + available_tools.size()) {
+        const auto name = std::wstring(available_tools[command - tool_menu_base].name);
         const auto found = std::find(changed.tools.begin(), changed.tools.end(), name);
         if (found != changed.tools.end()) {
             changed.tools.erase(found);

@@ -14,11 +14,19 @@ const IMAGE_DEFINITION = { type: 'function', function: {
   parameters: { type: 'object', properties: { prompt: { type: 'string' } }, required: ['prompt'] },
 } };
 const LEVEL_LABELS = { none: 'Off', minimal: 'Minimal', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high' };
-const TOOL_LABELS = { web_search: 'Web search', web_fetch: 'Read web pages', web_research: 'Web research' };
+const TOOL_LABELS = {
+  web_search: 'Web search',
+  web_fetch: 'Read web pages',
+  web_research: 'Web research',
+  local_code_interpreter: 'Code interpreter',
+  local_current_time: 'Date & time',
+};
 const TOOL_HINTS = {
   web_search: 'Find pages, news and facts',
   web_fetch: 'Open a link and read it',
   web_research: 'Search and read the best pages in one step',
+  local_code_interpreter: 'Run JavaScript in an isolated sandbox',
+  local_current_time: 'Get current date, time and timezone',
 };
 const SUGGESTIONS = [
   ['Search the web', 'for the latest news about local AI models'],
@@ -38,6 +46,8 @@ const icons = {
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
   page: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
   globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  code: '<svg viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 5l-3 14"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   file: '<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   warn: '<svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
@@ -46,7 +56,7 @@ const icons = {
 const state = {
   models: [],
   tools: [],
-  settings: { memory: '', system_prompt: '', tools: ['web_search', 'web_fetch', 'web_research'] },
+  settings: { memory: '', system_prompt: '', tools: ['web_search', 'web_fetch', 'web_research', 'local_code_interpreter', 'local_current_time'] },
   list: [],
   current: null,      // { id, data: { model, reasoning, context_tokens, messages }, saved }
   busy: null,         // { controller, reply, base, chars }
@@ -112,6 +122,14 @@ function modelInfo(id) {
 function toolLabel(name) {
   if (name === IMAGE_TOOL) return 'Create image';
   return TOOL_LABELS[name] || name;
+}
+
+function toolIcon(name) {
+  if (name === 'web_fetch') return icons.page;
+  if (name === 'web_search') return icons.search;
+  if (name === 'local_code_interpreter') return icons.code;
+  if (name === 'local_current_time') return icons.clock;
+  return icons.globe;
 }
 
 // ---------------------------------------------------------------- loading
@@ -333,7 +351,7 @@ function renderToolsMenu(menu) {
     const on = toolEnabled(name);
     const item = el('button', 'menu-item' + (on ? ' on' : ''));
     item.type = 'button';
-    item.innerHTML = `<span class="check">${icons[name === 'web_fetch' ? 'page' : name === 'web_search' ? 'search' : 'globe']}</span>
+    item.innerHTML = `<span class="check">${toolIcon(name)}</span>
       <span><span class="title"></span><span class="sub"></span></span><span class="switch"></span>`;
     item.querySelector('.title').textContent = toolLabel(name);
     item.querySelector('.sub').textContent = TOOL_HINTS[name] || (t.definition.function.description || '').split('.')[0];
@@ -532,8 +550,9 @@ function toolCard(call) {
   if (call._open) card.open = true;
   let args = {};
   try { args = JSON.parse(call.arguments || '{}'); } catch { /* shown raw */ }
-  const arg = args.query || args.url || Object.values(args).find(v => typeof v === 'string') || call.arguments || '';
-  const icon = call.name === 'web_fetch' ? icons.page : call.name === 'web_search' ? icons.search : icons.globe;
+  const rawArg = args.query || args.url || args.timezone || args.code || Object.values(args).find(v => typeof v === 'string') || call.arguments || '';
+  const arg = String(rawArg).replace(/\s+/g, ' ').trim();
+  const icon = toolIcon(call.name);
   const summary = el('summary', null, `<span class="tool-icon">${call.failed ? icons.warn : icon}</span>
     <span class="tool-main"><span class="tool-name"></span><span class="tool-arg"></span></span><span class="tool-state"></span>`);
   summary.querySelector('.tool-name').textContent = toolLabel(call.name);
@@ -543,6 +562,11 @@ function toolCard(call) {
   summary.addEventListener('click', () => { call._open = !card.open; });
   card.append(summary);
   if (!running) {
+    if (typeof args.code === 'string' && args.code.trim()) {
+      const codePre = el('pre');
+      codePre.textContent = args.code;
+      card.append(codePre);
+    }
     const pre = el('pre');
     pre.textContent = call.result || '';
     card.append(pre);

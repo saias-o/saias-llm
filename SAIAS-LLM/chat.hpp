@@ -33,16 +33,18 @@ void set_image_support(std::wstring_view id, bool supported);
 void set_context_size(std::wstring_view id, std::size_t tokens);
 std::size_t context_size(const Model& model);
 
-// Web tools the SAIAS hub runs (mcp/saias-web.js, listed by GET /tools on the hub).
+// Tools the SAIAS hub runs (mcp/saias-web.js and mcp/saias-tools.js, listed by GET /tools on the hub).
 struct Tool {
     std::wstring_view name;
     std::wstring_view label;
 };
 
-inline constexpr std::array web_tools{
+inline constexpr std::array available_tools{
     Tool{L"web_search", L"Web search"},
     Tool{L"web_fetch", L"Read web pages"},
     Tool{L"web_research", L"Web research (search and read)"},
+    Tool{L"local_code_interpreter", L"Code interpreter (sandbox)"},
+    Tool{L"local_current_time", L"Date, time && timezone"},
 };
 
 struct Attachment {
@@ -57,7 +59,9 @@ struct Settings {
     std::wstring memory;
     std::wstring system_prompt;
     // Names of the enabled tools.
-    std::vector<std::wstring> tools{L"web_search", L"web_fetch", L"web_research"};
+    std::vector<std::wstring> tools{
+        L"web_search", L"web_fetch", L"web_research", L"local_code_interpreter", L"local_current_time"
+    };
 
     bool tool_enabled(std::wstring_view name) const;
 };
