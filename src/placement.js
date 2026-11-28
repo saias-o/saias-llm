@@ -86,6 +86,12 @@ function fitOptions(variant, files) {
   return options;
 }
 
+// The variant settings a placement was measured with: it is measured again when they change.
+function settings(variant) {
+  const { model, ...rest } = fitOptions(variant, {});
+  return JSON.stringify(rest);
+}
+
 function fit(fitExe, variant, files, devices, target, ctx = variant.server['ctx-size']) {
   const args = llama.toArgs({
     ...fitOptions(variant, files),
@@ -126,6 +132,13 @@ function smallerContexts(full, floor) {
   const sizes = [];
   for (let c = Math.floor(full / 2); c > floor; c = Math.floor(c / 2)) sizes.push(c);
   return [...sizes, floor];
+}
+
+// The floor a client really gets: its own, but when nothing with the full context ran (a GPU that
+// overstates its memory), the default client gets the largest context that did.
+function reachable(options, floor, full) {
+  if (!full || floor < full || options.some(o => o.m && !o.ctx)) return floor;
+  return Math.max(0, ...options.filter(o => o.m).map(o => o.ctx));
 }
 
 // The measured option to use: the fastest one with the full context, unless an option with a
@@ -271,6 +284,13 @@ function forClient(placement, client = clients.DEFAULT) {
   return { index, option: placement.options[index] };
 }
 
+// Whether the model can serve a client: an option was measured that keeps the client's floor (or
+// llama.cpp places the model alone, with the full context).
+function serves(placement, client) {
+  if (!placement?.options || typeof placement.auto !== 'object') return true;
+  return placement.auto[client] !== undefined || placement.choice?.[client] !== undefined;
+}
+
 // Switches a client to another measured option (an index into placement.options), or back to the
 // automatic choice ('auto'). -> a new placement.
 function choose(placement, client, choice) {
@@ -373,7 +393,10 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
     }
   }
   // The best text arrangement of each client.
-  const bests = [...new Set(Object.values(served).map(floor => measured[pick(measured, false, floor)] || textCandidates[0]))];
+  // A client with no measured arrangement it accepts is not served by this model: nothing more is
+  // tried for it.
+  const picked = Object.values(served).map(floor => measured[pick(measured, false, reachable(measured, floor, full))]).filter(Boolean);
+  const bests = picked.length ? [...new Set(picked)] : [textCandidates[0]];
 
   // 2. Vision: on a GPU (layers refitted around it) or on the CPU.
   let options = [];
@@ -406,7 +429,7 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
   }
   const auto = {};
   for (const [client, floor] of Object.entries(served)) {
-    const index = pick(options, vision, floor);
+    const index = pick(options, vision, reachable(options, floor, full));
     if (index >= 0) auto[client] = index;
   }
   if (auto[clients.DEFAULT] === undefined) throw new Error(`${alias} could not run on any GPU arrangement; see ${logFile}`);
@@ -422,10 +445,10 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
       ...(o.m.imageSeconds !== undefined ? { imageSeconds: round(o.m.imageSeconds) } : {}),
     },
   }));
-  return { signature: signature(devices), floors, date: new Date().toISOString().slice(0, 10), options: stored, auto, choice: {} };
+  return { signature: signature(devices), floors, settings: settings(variant), date: new Date().toISOString().slice(0, 10), options: stored, auto, choice: {} };
 }
 
 module.exports = {
-  plan, forClient, choose, describe, signature, parseFit, prune, deviceSets, fitTarget, visionMiB, score, pick, smallerContexts, reducedContexts,
+  plan, settings, reachable, forClient, serves, choose, describe, signature, parseFit, prune, deviceSets, fitTarget, visionMiB, score, pick, smallerContexts, reducedContexts,
   testImage, MARGIN_MIB, CONTEXT_TRADE,
 };

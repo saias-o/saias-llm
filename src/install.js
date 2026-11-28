@@ -140,7 +140,7 @@ async function placeProfile(state, r, dir, previous, { force = false } = {}) {
   const exe = store.binaryPath(dir, r.runtime);
   const kept = previous?.placement;
   if (!force && kept && previous.variant === r.variant.id && kept.signature === placement.signature(llama.listDevices(exe))
-    && JSON.stringify(kept.floors) === JSON.stringify(clients.floors())) {
+    && JSON.stringify(kept.floors) === JSON.stringify(clients.floors()) && kept.settings === placement.settings(r.variant)) {
     ui.ok(`${name} runs on ${summaryOf(kept)}`);
     return { placement: kept };
   }

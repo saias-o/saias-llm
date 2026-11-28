@@ -139,6 +139,11 @@ test('each client gets its own option, which can be switched and set back to aut
   assert.equal(placement.forClient(placement.choose(manual, 'omni', 'auto'), 'omni').index, 1);
   assert.throws(() => placement.choose(stored, 'omni', 5), /No option 5/);
 
+  // Nothing measured keeps Hermes' floor: the model is not offered to Hermes.
+  assert.equal(placement.serves(stored, 'hermes'), true);
+  assert.equal(placement.serves({ ...stored, auto: { default: 0, omni: 1 } }, 'hermes'), false);
+  assert.equal(placement.serves(null, 'hermes'), true);
+
   // Placements stored before the clients had their own option.
   const old = { devices: ['Vulkan0'], fitTarget: [512], summary: 'Radeon', options: [], auto: 0 };
   assert.equal(placement.forClient(old, 'hermes').option, old);
@@ -198,6 +203,22 @@ test('Hermes gets the models that can keep 200,000 tokens, with the context meas
   ];
   assert.equal(hermes.MIN_CONTEXT, 200000);
   assert.deepEqual(hermes.agentModels(models).map(m => [m.id, m.context]), [['saias-flash', 262144], ['saias-smart', 200000]]);
+});
+
+test('a placement is measured again when the context or the cache settings change', () => {
+  const wider = structuredClone(omni);
+  wider.server['ctx-size'] = omni.server['ctx-size'] * 2;
+  assert.notEqual(placement.settings(wider), placement.settings(omni));
+  const sameMemory = structuredClone(omni);
+  sameMemory.server.temp = 0.1;
+  assert.equal(placement.settings(sameMemory), placement.settings(omni));
+});
+
+test('when nothing with the full context runs, the other clients get the largest one that does', () => {
+  const ran = [{ ctx: 20000, m: {} }, { ctx: 65536, m: {} }, { m: null }];
+  assert.equal(placement.reachable(ran, 262144, 262144), 65536);
+  assert.equal(placement.reachable(ran, 200000, 262144), 200000, 'a client floor is never lowered');
+  assert.equal(placement.reachable([...ran, { m: {} }], 262144, 262144), 262144);
 });
 
 test('the test image is a valid PNG', () => {

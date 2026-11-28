@@ -5,7 +5,7 @@
 const catalogs = require('./catalog');
 const store = require('./store');
 const clients = require('./clients');
-const { forClient } = require('./placement');
+const { forClient, serves } = require('./placement');
 
 const HUB_PORT = Number(process.env.SAIAS_HUB_PORT || 8090);
 const HUB_URL = `http://127.0.0.1:${HUB_PORT}`;
@@ -33,7 +33,9 @@ function installedModels() {
       context: forClient(entry.placement).option?.ctx || variant.server['ctx-size'] || model.context,
       contexts: Object.fromEntries(Object.keys(clients.CLIENTS).map(c => {
         const full = variant.server['ctx-size'] || model.context;
-        return [c, clients.floorFor(c, full) === null ? null : forClient(entry.placement, c).option?.ctx || full];
+        // null: too small a context for that client, or none that keeps its floor runs on this PC.
+        if (clients.floorFor(c, full) === null || !serves(entry.placement, c)) return [c, null];
+        return [c, forClient(entry.placement, c).option?.ctx || full];
       })),
       vision: Boolean(model.vision),
       reasoning: levels.some(l => l !== 'none'),
