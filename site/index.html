@@ -44,29 +44,39 @@
 
 <main>
   <!-- ================================================================ HERO -->
-  <section class="hero">
-    <canvas class="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="wrap hero-copy">
-      <a class="pill" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener" data-reveal>
-        <b>FREE</b> Open source · Private · No account
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-      </a>
-      <h1 class="h-display lines">
-        <span><span style="--i:0">Your own AI.</span></span>
-        <span><span style="--i:1" class="grad">On your own PC.</span></span>
-      </h1>
-      <p class="lead" data-reveal style="--d:3">Finally, a local AI anyone can use. SAIAS gets the most out of your hardware, stays up to date with the latest advances in local models, and never sends your data anywhere. No setup headaches.</p>
-      <div class="hero-ctas" data-reveal style="--d:4">
-        <a class="btn btn-primary" href="download.html" data-os-link>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-          <span>Download for <span data-os-label>Windows</span></span>
-        </a>
-        <a class="btn btn-ghost" href="#what">
-          See what it can do <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
-        </a>
+  <section class="hero2" aria-label="SAIAS on this device">
+    <canvas id="die" aria-label="A silicon die that lights up as you move, click or type"></canvas>
+    <div class="wrap hero2-inner">
+      <div class="hero2-copy">
+        <div class="scan">
+          <div class="scan-head"><span class="led"></span><span id="scan-title">Reading this device, locally</span></div>
+          <dl>
+            <div><dt>Processor</dt><dd data-k="cpu">·····</dd></div>
+            <div><dt>Graphics</dt><dd data-k="gpu">·····</dd></div>
+            <div><dt>Memory</dt><dd data-k="mem">·····</dd></div>
+            <div><dt>System</dt><dd data-k="os">·····</dd></div>
+          </dl>
+        </div>
+        <h1 class="hero2-title after" id="hero-title">Your computer is ready for <span class="grad">its own AI.</span></h1>
+        <p class="lead after" id="hero-lead">SAIAS installs the best private AI this machine can run, keeps it up to date with the latest local models, and never sends your words anywhere. No setup, no account, free.</p>
+        <div class="verdict-wrap after">
+          <span class="verdict-label" id="verdict-label">What SAIAS would install here</span>
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <div class="hero-ctas after">
+          <a class="btn btn-primary" href="download.html" data-os-link>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+            <span>Download for <span data-os-label>Windows</span></span>
+          </a>
+          <a class="btn btn-ghost" href="#what">What it can do <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        </div>
+        <p class="scan-note after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Estimated in your browser. Nothing was sent: this site has no analytics. The installer confirms it on your PC.</p>
       </div>
     </div>
+    <div class="hero2-hint" aria-hidden="true"><span>Move</span><span>Click</span><span>Type</span></div>
+  </section>
+
+  <section class="mock-section" aria-label="SAIAS Chat preview">
 
     <div class="wrap mock-stage" aria-label="SAIAS Chat preview">
       <div class="mock">
@@ -407,7 +417,7 @@
 </footer>
 
 <script src="assets/js/site.js" defer></script>
-<script src="assets/js/rain.js" defer></script>
+<script src="assets/js/hero.js" defer></script>
 <script src="assets/js/reactor.js" defer></script>
 <script src="assets/js/omni.js" defer></script>
 </body>

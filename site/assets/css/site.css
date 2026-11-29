@@ -831,3 +831,79 @@ kbd { display: inline-grid; place-items: center; min-width: 40px; height: 36px; 
 @media (max-width: 960px) { .feature-big { grid-column: span 2; } }
 @media (max-width: 620px) { .feature-big { grid-column: span 1; } }
 .stepper .codebox { font-size: 12px; padding-right: 46px; }
+
+/* =========================================================== HOME HERO 2
+   The device is read in the browser, then a die powers up beside it. */
+.hero2 { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 110px 0 90px; overflow: clip; cursor: crosshair; }
+.hero2::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 70% at 72% 50%, rgba(120, 230, 100, 0.07), transparent 70%),
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 20%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 20%, transparent 85%);
+  opacity: 0.55; }
+.hero2::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; z-index: 1; }
+#die { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.hero2-inner { position: relative; z-index: 2; pointer-events: none; }
+.hero2-copy { max-width: 560px; display: grid; gap: 26px; justify-items: start; }
+.hero2-copy a, .hero2-copy button { pointer-events: auto; }
+.hero2 a, .hero2 button { cursor: pointer; }
+
+.scan { width: min(100%, 440px); padding: 16px 18px 14px; border-radius: 16px; font: 13px/1.5 var(--mono);
+  background: rgba(4, 10, 7, 0.66); box-shadow: inset 0 0 0 1px var(--line-2), 0 20px 60px -20px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.scan-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font: 500 11px var(--tech); letter-spacing: 0.2em; text-transform: uppercase; color: var(--lime); }
+.scan-head .led { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: led 0.9s ease-in-out infinite; }
+.scan.done .scan-head .led { animation: none; background: var(--green); box-shadow: 0 0 12px var(--green); }
+.scan dl { margin: 0; display: grid; gap: 5px; }
+.scan dl div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
+.scan dt { color: var(--text-3); }
+.scan dd { margin: 0; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.4s; }
+.scan dd.reading { color: var(--lime); }
+.scan dd.hit { color: var(--text); }
+.scan dd[data-k='gpu'].hit { color: var(--mint); }
+
+.hero2-title { font-size: clamp(40px, 5.3vw, 78px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 660; text-wrap: balance; }
+.hero2-title .hw { color: var(--text); background: linear-gradient(transparent 62%, rgba(193, 243, 107, 0.28) 62%, rgba(193, 243, 107, 0.28) 92%, transparent 92%); padding: 0 0.06em; }
+.hero2 .lead { max-width: 540px; }
+
+.verdict-wrap { display: grid; gap: 10px; }
+.verdict-label { font: 500 11px var(--tech); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
+.verdict { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; }
+.vpill { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; font: 500 13.5px var(--sans); color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(236, 244, 238, 0.03);
+  opacity: 0; transform: translateY(8px) scale(0.94); transition: opacity 0.5s var(--ease), transform 0.6s var(--ease); }
+.vpill.on { opacity: 1; transform: none; }
+.vpill small { font: 12px var(--mono); color: var(--text-3); }
+.vpill::before { font: 600 12px var(--mono); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; }
+.vpill[data-s='ok'] { color: var(--text); box-shadow: inset 0 0 0 1px rgba(193, 243, 107, 0.4); background: rgba(193, 243, 107, 0.08); }
+.vpill[data-s='ok']::before { content: '✓'; color: var(--ink); background: var(--lime); box-shadow: 0 0 12px rgba(193, 243, 107, 0.6); }
+.vpill[data-s='maybe']::before { content: '~'; color: #ffd27a; box-shadow: inset 0 0 0 1px rgba(255, 210, 122, 0.5); }
+.vpill[data-s='no'] { color: var(--text-3); }
+.vpill[data-s='no']::before { content: '×'; color: var(--text-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+.scan-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-3); max-width: 460px; line-height: 1.5; }
+.scan-note svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--lime); }
+
+/* the rest of the hero appears once the device has been read */
+.js .hero2 .after { opacity: 0; transform: translateY(18px); filter: blur(8px); transition: opacity 0.9s var(--ease), transform 1s var(--ease), filter 0.9s var(--ease); }
+.js .hero2.scanned .after { opacity: 1; transform: none; filter: none; }
+.js .hero2.scanned .after:nth-child(3) { transition-delay: 0.12s; }
+.js .hero2.scanned .after:nth-child(4) { transition-delay: 0.24s; }
+.js .hero2.scanned .after:nth-child(5) { transition-delay: 0.5s; }
+.js .hero2.scanned .after:nth-child(6) { transition-delay: 0.7s; }
+
+.hero2-hint { position: absolute; z-index: 2; right: var(--gutter); bottom: 34px; display: flex; gap: 8px; pointer-events: none; }
+.hero2-hint span { font: 500 10.5px var(--tech); letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); padding: 6px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); background: rgba(4, 10, 7, 0.5); }
+
+.mock-section { position: relative; padding-top: 10px; }
+.mock-section .mock-stage { margin-top: 0; }
+
+@media (max-width: 959px) {
+  .hero2 { align-items: flex-end; padding-top: 50vh; padding-top: 50svh; cursor: auto; }
+  .hero2::before { mask-image: radial-gradient(ellipse 90% 50% at 50% 25%, #000 20%, transparent 85%); -webkit-mask-image: radial-gradient(ellipse 90% 50% at 50% 25%, #000 20%, transparent 85%); }
+  .hero2-copy { max-width: none; }
+  .hero2-hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .js .hero2 .after { opacity: 1; transform: none; filter: none; } }
