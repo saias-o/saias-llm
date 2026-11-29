@@ -23,6 +23,14 @@ function replaced(before, after) {
     .map(key => [key, before[key] ?? null]));
 }
 
+// Whether SAIAS runs a model below its full context for Omni, because this PC cannot hold more.
+// Omni then sends that model the short form of its interface tools (under 1,000 tokens instead of
+// about 2,200), so the first answer does not wait on advice the model has no room for.
+function reducedForOmni(model) {
+  const context = model?.contexts?.omni;
+  return Boolean(context && model.fullContext && context < model.fullContext);
+}
+
 async function launch(args) {
   const { values } = parseArgs({
     args,
@@ -40,14 +48,16 @@ async function launch(args) {
     throw new Error('Install Omni dependencies first with "npm ci --prefix plugins/omni".');
   }
 
-  requireInstalled();
+  const installed = new Map(requireInstalled().map(m => [m.id, m]));
   await ensureRunning();
   const response = await fetch(`${HUB_URL}/v1/models`, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`Could not list SAIAS models (HTTP ${response.status}).`);
   const { data } = await response.json();
   const models = data.filter(({ id, saias }) => id.startsWith('saias-') && saias).map(({ id, saias }) => ({
-    id, profile: saias.profile, name: saias.model, vision: saias.vision,
+    id, profile: saias.profile, name: saias.model, vision: saias.vision, compact: reducedForOmni(installed.get(id)),
   }));
+  const compact = models.filter(m => m.compact).map(m => m.id);
+  if (compact.length) ui.info(`Reduced context on this PC: Omni sends ${compact.join(', ')} the short form of its interface tools.`);
   const model = values.profile ? pickModel(models, values.profile) : { id: 'saias-omni' };
   ui.info(`Omni defaults to ${model.id} through ${HUB_URL}`);
   ui.info(`Claude (${CLAUDE.id}, your Claude Code login) stays available in Omni's Settings.`);
@@ -79,4 +89,4 @@ async function launch(args) {
   });
 }
 
-module.exports = { launch, replaced, CLAUDE };
+module.exports = { launch, replaced, reducedForOmni, CLAUDE };

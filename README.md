@@ -160,6 +160,10 @@ SAIAS (`opus` by default; set `OMNI_CLAUDE_MODEL` to use another Claude model).
 The browser remembers the choice and uses it from the next message. Use
 `--profile smart` to change the launch default. If `saias-omni` is missing, add it in the SAIAS
 installer or select an installed profile in Settings.
+When SAIAS runs a profile below its full context because the PC cannot hold
+more, Omni sends that profile the short form of its interface tools (colour,
+reactor, effects): the same tools in under 1,000 tokens instead of about 2,200,
+so the first answer comes sooner. Claude always gets the full form.
 In Chrome or Edge, click the page, allow the microphone and say **“Hey Omni”**.
 You can also type a message. Press Ctrl+C in the terminal to stop Omni.
 

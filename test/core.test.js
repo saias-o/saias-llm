@@ -130,3 +130,11 @@ test('Omni keeps Claude: the launcher records what it pointed at the hub, to giv
   assert.equal(original.MAX_THINKING_TOKENS, null);
   assert.equal('PATH' in original || 'OTHER' in original, false);
 });
+
+test('Omni gets the short interface for a model SAIAS runs below its full context', () => {
+  const { reducedForOmni } = require('../src/integrations/omni');
+  assert.equal(reducedForOmni({ fullContext: 262144, contexts: { omni: 65536 } }), true);
+  assert.equal(reducedForOmni({ fullContext: 262144, contexts: { omni: 262144 } }), false);
+  assert.equal(reducedForOmni({ fullContext: 32768, contexts: { omni: null } }), false); // not served to Omni
+  assert.equal(reducedForOmni(undefined), false);
+});

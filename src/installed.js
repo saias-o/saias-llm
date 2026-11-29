@@ -23,6 +23,7 @@ function installedModels() {
     if (!variant) continue;
     const model = catalog.models[variant.model];
     const levels = Object.keys(variant.reasoning?.levels || {});
+    const full = variant.server['ctx-size'] || model.context;
     models.push({
       id: 'saias-' + id,
       profile: id,
@@ -30,9 +31,10 @@ function installedModels() {
       modelVersion: catalogs.modelVersion(entry),
       pinned: Boolean(entry.pinned),
       name: model.name,
-      context: forClient(entry.placement).option?.ctx || variant.server['ctx-size'] || model.context,
+      context: forClient(entry.placement).option?.ctx || full,
+      // The context of the catalog; a client gets less when this PC cannot hold it all.
+      fullContext: full,
       contexts: Object.fromEntries(Object.keys(clients.CLIENTS).map(c => {
-        const full = variant.server['ctx-size'] || model.context;
         // null: too small a context for that client, or none that keeps its floor runs on this PC.
         if (clients.floorFor(c, full) === null || !serves(entry.placement, c)) return [c, null];
         return [c, forClient(entry.placement, c).option?.ctx || full];
