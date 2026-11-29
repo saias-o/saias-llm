@@ -864,7 +864,7 @@ kbd { display: inline-grid; place-items: center; min-width: 40px; height: 36px; 
 .scan dd.hit { color: var(--text); }
 .scan dd[data-k='gpu'].hit { color: var(--mint); }
 
-.hero2-title { font-size: clamp(40px, 5.3vw, 78px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 660; text-wrap: balance; }
+.hero2-title { font-size: clamp(34px, 4.2vw, 60px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 660; text-wrap: balance; }
 .hero2-title .hw { color: var(--text); background: linear-gradient(transparent 62%, rgba(193, 243, 107, 0.28) 62%, rgba(193, 243, 107, 0.28) 92%, transparent 92%); padding: 0 0.06em; }
 .hero2 .lead { max-width: 540px; }
 
