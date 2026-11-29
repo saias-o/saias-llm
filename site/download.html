@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Download SAIAS</title>
+  <meta name="description" content="Download SAIAS for Windows, macOS or Linux. The setup reads your hardware, downloads only what your machine can run, and verifies every file.">
+  <meta name="theme-color" content="#030705">
+  <meta property="og:title" content="Download SAIAS">
+  <meta property="og:description" content="Download SAIAS for Windows, macOS or Linux. The setup reads your hardware, downloads only what your machine can run, and verifies every file.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/saias.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/chakra-petch-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html" aria-label="SAIAS home"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="index.html#profiles">Profiles</a>
+      <a href="omni.html">Omni</a>
+      <a href="download.html" aria-current="page">Download</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="gh-link" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        GitHub
+      </a>
+      <a class="btn btn-primary btn-sm" href="download.html">Download</a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+  <div class="nav-sheet">
+    <a href="index.html">Overview</a>
+    <a href="index.html#profiles">Profiles</a>
+    <a href="omni.html">Omni</a>
+    <a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn btn-primary" href="download.html">Download SAIAS</a>
+  </div>
+</header>
+
+<main>
+  <section class="page-hero grid-bg">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap" style="position:relative">
+      <span class="eyebrow" data-reveal>Download · v0.2</span>
+      <h1 class="h-display lines" style="margin-top:22px">
+        <span><span style="--i:0">Get SAIAS.</span></span>
+        <span><span style="--i:1" class="grad">Keep it forever fresh.</span></span>
+      </h1>
+      <p class="lead" data-reveal style="--d:3">Install once. The setup reads your hardware, downloads only what this machine can run, and verifies every file. Updates are one command away.</p>
+      <div class="os-tabs" data-reveal style="--d:4">
+        <div class="segmented" id="os-tabs" role="tablist" aria-label="Operating system">
+          <button role="tab" data-value="windows" aria-selected="true">Windows</button>
+          <button role="tab" data-value="macos" aria-selected="false">macOS</button>
+          <button role="tab" data-value="linux" aria-selected="false">Linux</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom:40px">
+    <!-- WINDOWS -->
+    <div class="os-panel" id="panel-windows" role="tabpanel">
+      <div class="dl-grid">
+        <article class="card dl-card primary">
+          <span class="k">Windows 10 / 11 · x64</span>
+          <h3>SAIAS for Windows</h3>
+          <p>Download the project and run <span class="inline-code">Install-SAIAS.cmd</span>. No administrator rights: it installs a private copy of Node.js if needed, opens the setup window, and adds SAIAS to the Start menu.</p>
+          <div class="dl-meta"><span class="chip">No admin rights</span><span class="chip">Desktop app</span><span class="chip">CUDA · Vulkan · CPU</span></div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="https://github.com/saias-o/saias-llm/archive/refs/heads/main.zip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+              Download ZIP
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/saias-o/saias-llm/releases" target="_blank" rel="noopener">All releases</a>
+          </div>
+          <p class="faint" style="font-size:14px">Extract it, then double-click <span class="inline-code">Install-SAIAS.cmd</span>. Or with Git:</p>
+          <div class="codebox"><code><span class="p">$ </span>git clone https://github.com/saias-o/saias-llm.git
+<span class="p">$ </span>cd saias-llm
+<span class="p">$ </span>.\Install-SAIAS.cmd</code><button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+        </article>
+        <article class="card dl-card">
+          <span class="k">What the setup does</span>
+          <h3 class="h-card">Every decision, handled.</h3>
+          <ul class="steps-list" style="margin-top:6px">
+            <li><div><b>Preselects what fits</b><span>Only profiles this PC can run. On an 8 GB laptop: <span class="inline-code">saias-flash</span> and <span class="inline-code">saias-smart</span>.</span></div></li>
+            <li><div><b>Downloads, verifies, resumes</b><span>Runtimes, models and web search. Running it again is safe.</span></div></li>
+            <li><div><b>Connects your tools</b><span>Hermes Agent, OpenCode, Codex and Claude Code, with a backup of each config.</span></div></li>
+            <li><div><b>Lives in the tray</b><span>Start with Windows, check for updates every six hours, update with one click.</span></div></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <!-- MACOS -->
+    <div class="os-panel" id="panel-macos" role="tabpanel">
+      <div class="dl-grid">
+        <article class="card dl-card primary">
+          <span class="k">Apple Silicon · Metal</span>
+          <h3>SAIAS for macOS</h3>
+          <p>One script installs everything. It uses Node.js 22 or later, or installs a private, checksum-verified copy.</p>
+          <div class="dl-meta"><span class="chip">Apple Silicon</span><span class="chip">Metal</span><span class="chip">Terminal</span></div>
+          <div class="codebox"><code><span class="p">$ </span>git clone https://github.com/saias-o/saias-llm.git && cd saias-llm
+<span class="p">$ </span>./saias install
+<span class="p">$ </span>./saias start --open</code><button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+          <div class="dl-actions"><a class="btn btn-ghost" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">Open the repository</a></div>
+        </article>
+        <article class="card dl-card">
+          <span class="k">Good to know</span>
+          <h3 class="h-card">Unified memory sets the ceiling.</h3>
+          <ul class="steps-list" style="margin-top:6px">
+            <li><div><b>16 GB</b><span><span class="inline-code">saias-flash</span>, <span class="inline-code">saias-omni</span> and <span class="inline-code">saias-smart</span>.</span></div></li>
+            <li><div><b>48 GB and more</b><span>Adds <span class="inline-code">saias-pro</span>, with 200,000 tokens of context on Metal.</span></div></li>
+            <li><div><b>Newer than Windows</b><span>The macOS variants are less tested. The desktop app is Windows-only; <span class="inline-code">saias status</span> gives the same information.</span></div></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <!-- LINUX -->
+    <div class="os-panel" id="panel-linux" role="tabpanel">
+      <div class="dl-grid">
+        <article class="card dl-card primary">
+          <span class="k">Linux x64 · CUDA · Vulkan · CPU</span>
+          <h3>SAIAS for Linux</h3>
+          <p>The same installer and hub as on Windows, from your terminal. Node.js 22+ is used if present, otherwise a private, checksum-verified copy is installed.</p>
+          <div class="dl-meta"><span class="chip">x64</span><span class="chip">CUDA</span><span class="chip">Vulkan</span><span class="chip">CPU</span></div>
+          <div class="codebox"><code><span class="p">$ </span>git clone https://github.com/saias-o/saias-llm.git && cd saias-llm
+<span class="p">$ </span>./saias install
+<span class="p">$ </span>./saias start --open</code><button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+          <div class="dl-actions"><a class="btn btn-ghost" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">Open the repository</a></div>
+        </article>
+        <article class="card dl-card">
+          <span class="k">Good to know</span>
+          <h3 class="h-card">Your GPU, detected.</h3>
+          <ul class="steps-list" style="margin-top:6px">
+            <li><div><b>NVIDIA</b><span>CUDA runtimes for <span class="inline-code">saias-smart</span> and <span class="inline-code">saias-pro</span>.</span></div></li>
+            <li><div><b>Everything else</b><span>Vulkan or CPU for the lighter profiles.</span></div></li>
+            <li><div><b>Newer than Windows</b><span>The Linux variants are less tested. Use <span class="inline-code">saias status</span> and <span class="inline-code">saias recommend</span> to see what was picked.</span></div></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Three steps</span>
+        <h2 class="h-section" data-reveal style="--d:1">From download to first answer.</h2>
+      </div>
+      <div class="stepper">
+        <article class="card" data-reveal>
+          <span class="stepnum">01</span>
+          <h3 class="h-card">Install</h3>
+          <p>Run the installer. If the data folder’s drive is too small, it suggests another one.</p>
+        </article>
+        <article class="card" data-reveal style="--d:1">
+          <span class="stepnum">02</span>
+          <h3 class="h-card">Accept and wait</h3>
+          <p>Review the preselected profiles, accept the model licenses, and let it download and verify.</p>
+        </article>
+        <article class="card" data-reveal style="--d:2">
+          <span class="stepnum">03</span>
+          <h3 class="h-card">Chat</h3>
+          <p>Open SAIAS from the Start menu, or SAIAS Chat at <span class="inline-code">127.0.0.1:8090/saias/chat/</span>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUIREMENTS -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Requirements</span>
+        <h2 class="h-section" data-reveal style="--d:1">What each profile needs.</h2>
+        <p class="lead" data-reveal style="--d:2">You don’t have to read this table. The setup already did.</p>
+      </div>
+      <div class="table-wrap" data-reveal style="--d:2">
+        <table class="compare req-table">
+          <thead><tr><th>Profile</th><th>Model</th><th>Context</th><th>Requirements</th></tr></thead>
+          <tbody>
+            <tr><td>saias-flash</td><td>LFM3 1.7B</td><td>262,144</td><td>Any PC</td></tr>
+            <tr><td>saias-omni</td><td>Qwen3.5 4B · images</td><td>262,144</td><td>8 GB RAM</td></tr>
+            <tr><td>saias-smart</td><td>Ternary Bonsai 2 27B · images</td><td>200,000</td><td>NVIDIA GPU with 8 GB VRAM, Apple Silicon with 16 GB, or 8 GB RAM (slow)</td></tr>
+            <tr><td>saias-pro</td><td>Inkling 2 Mini · images</td><td>500,000</td><td>NVIDIA GPU with 8 GB VRAM and 32 GB RAM, or Apple Silicon with 48 GB</td></tr>
+            <tr><td>saias-image</td><td>DreamShaper 8 LCM</td><td>512 × 512</td><td>Windows x64 · Vulkan, with a CPU fallback</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHEAT SHEET -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>After install</span>
+        <h2 class="h-section" data-reveal style="--d:1">A few commands worth knowing.</h2>
+      </div>
+      <div class="cheat" data-reveal style="--d:2">
+        <div><code>saias update</code><span>Fetch the latest catalog and install the newer models it picks for this PC.</span></div>
+        <div><code>saias rollback</code><span>Return to the models installed before the last update.</span></div>
+        <div><code>saias status</code><span>Hardware, installed profiles, measured speed and hub state.</span></div>
+        <div><code>saias connect</code><span>Point Hermes, OpenCode, Codex or Claude Code at SAIAS.</span></div>
+        <div><code>saias use saias-smart 1.0</code><span>Pin one version of a profile. <span class="inline-code">latest</span> resumes updates.</span></div>
+        <div><code>saias adopt &lt;folder&gt;</code><span>Reuse model files or llama.cpp builds you already have.</span></div>
+      </div>
+      <div class="notice" style="margin-top:20px" data-reveal>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg>
+        <span>Unsigned builds can trigger a SmartScreen warning on Windows. To remove SAIAS, use <b>Settings › Apps › Installed apps</b> or <span class="inline-code">Uninstall-SAIAS.cmd</span>: it lists everything it removes and can keep your conversations.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section final" style="padding-top:40px">
+    <div class="final-glow" aria-hidden="true"></div>
+    <div class="wrap" style="position:relative;display:grid;justify-items:center;gap:24px">
+      <h2 class="h-section" data-reveal>Want a voice for it?</h2>
+      <p class="lead" data-reveal style="--d:1">Omni turns any SAIAS profile into an assistant you talk to.</p>
+      <a class="btn btn-ghost" href="omni.html" data-reveal style="--d:2">Discover Omni <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
+        <p style="margin-top:18px;max-width:300px">Self-updating Artificial Intelligence Agent System. Local AI, always up to date.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="index.html#profiles">Profiles</a></li><li><a href="omni.html">Omni</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a></li></ul></div>
+      <div><h4>Omni</h4><ul><li><a href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a></li><li><a href="omni.html#run">Run with SAIAS</a></li><li><a href="omni.html#playground">Playground</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>SAIAS is free software under GPL-3.0. Model licenses are shown and accepted during installation.</span><span>Your hardware, your data.</span></div>
+    <div class="footer-word" aria-hidden="true">SAIAS</div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

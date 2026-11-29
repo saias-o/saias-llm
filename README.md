@@ -272,6 +272,10 @@ The Windows CMake build fetches a pinned PDFium runtime and copies `pdfium.dll` 
 3. Add or change a variant under the profile. Variants are tried in order, so put the fastest one first.
 4. Increase `version` (a date, `YYYY.MM.DD`). Installed copies pick it up with `saias update`.
 
+## Website
+
+The SAIAS website lives in [site/](site/): plain HTML, CSS and JavaScript with no build step and no third-party requests, ready for GitHub Pages. It has three pages: the overview (`index.html`), downloads (`download.html`) and Omni (`omni.html`). Preview it locally with `python -m http.server 4173 --directory site` and open http://127.0.0.1:4173.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): model proposals come with `saias eval` reports, and `npm test` runs without any model.
