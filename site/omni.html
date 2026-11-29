@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Omni · The voice of SAIAS</title>
-  <meta name="description" content="Omni is a voice assistant with a holographic interface. Say “Hey Omni”: he wakes, listens, and does real things through your tools, on a SAIAS model running on your PC.">
+  <title>Omni · The private AI assistant</title>
+  <meta name="description" content="Omni is the private AI assistant that replaces Alexa, Siri, Google Assistant and ChatGPT: voice, memory, vision, web search, images, smart home, PC and phone. It runs on your own PC.">
   <meta name="theme-color" content="#020904">
-  <meta property="og:title" content="Omni · The voice of SAIAS">
-  <meta property="og:description" content="Omni is a voice assistant with a holographic interface. Say “Hey Omni”: he wakes, listens, and does real things through your tools, on a SAIAS model running on your PC.">
+  <meta property="og:title" content="Omni · The private AI assistant">
+  <meta property="og:description" content="Omni is the private AI assistant that replaces Alexa, Siri, Google Assistant and ChatGPT: voice, memory, vision, web search, images, smart home, PC and phone. It runs on your own PC.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/omni.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/chakra-petch-latin-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +20,7 @@
     <a class="brand" href="index.html" aria-label="SAIAS home"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
     <nav class="nav-links" aria-label="Main">
       <a href="index.html">Overview</a>
-      <a href="index.html#profiles">Profiles</a>
+      <a href="index.html#what">Features</a>
       <a href="omni.html" aria-current="page">Omni</a>
       <a href="download.html">Download</a>
     </nav>
@@ -35,7 +35,7 @@
   </div>
   <div class="nav-sheet">
     <a href="index.html">Overview</a>
-    <a href="index.html#profiles">Profiles</a>
+    <a href="index.html#what">Features</a>
     <a href="omni.html">Omni</a>
     <a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a>
     <a class="btn btn-primary" href="download.html">Download SAIAS</a>
@@ -48,185 +48,174 @@
     <div class="omni-hud" aria-hidden="true">
       <div class="hud-corners"><i></i><i></i><i></i><i></i></div>
       <div class="hud-top">
-        <div><span class="hud-brand">OMNI</span><span class="hud-sub">Voice client · SAIAS</span></div>
+        <div><span class="hud-brand">OMNI</span><span class="hud-sub">Your private assistant</span></div>
         <div class="hud-state"><span class="led"></span><span id="hud-state">Standby</span></div>
       </div>
-      <div class="hud-side l"><span>Brain <b>saias-omni</b></span><span>Vision <b>on</b></span><span>Wake <b>“Hey Omni”</b></span></div>
-      <div class="hud-side r"><span>Level <b id="hud-amp">08</b></span><span>Link <b>127.0.0.1</b></span><span>Mode <b>local</b></span></div>
+      <div class="hud-side l"><span>Memory <b>on</b></span><span>Vision <b>on</b></span><span>Home <b>connected</b></span></div>
+      <div class="hud-side r"><span>Devices <b>PC · phone</b></span><span>Data <b>stays home</b></span><span>Mode <b>private</b></span></div>
     </div>
     <div class="omni-copy">
       <h1 data-decode>HEY OMNI</h1>
-      <p class="lead" data-reveal style="--d:2">A voice assistant with a holographic interface. He wakes, listens, and does real things through your tools, on a model running on your own PC.</p>
+      <p class="lead" data-reveal style="--d:2">The ultimate AI assistant. He talks, remembers you, sees, searches, creates, runs your home and follows you from your PC to your phone. And unlike the others, he keeps it all private.</p>
       <div class="transcript" id="transcript" aria-live="off"></div>
       <div class="hero-ctas" data-reveal style="--d:3">
-        <a class="btn btn-primary" href="#run">Run Omni with SAIAS</a>
-        <a class="btn btn-ghost" href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a>
+        <a class="btn btn-primary" href="#get">Get Omni</a>
+        <a class="btn btn-ghost" href="#what">What he can do</a>
       </div>
     </div>
   </section>
 
-  <!-- PIPELINE -->
+  <!-- REPLACES -->
   <section class="section">
-    <div class="wrap">
-      <div class="section-head center">
-        <span class="eyebrow" data-reveal>The voice loop</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">Talk. Interrupt. <span style="color:var(--green)">Be heard.</span></h2>
-        <p class="lead" data-reveal style="--d:2">Built so nothing silently dies. Speak while Omni is talking and he stops: barge-in works because voice detection runs locally, instantly.</p>
+    <div class="wrap" style="text-align:center">
+      <span class="eyebrow" data-reveal>One assistant instead of five</span>
+      <div class="rivals" data-reveal style="margin-top:34px" data-in>
+        <span style="--d:0">Alexa</span><span style="--d:1">Google Assistant</span><span style="--d:2">Siri</span><span style="--d:3">Gemini</span><span style="--d:4">ChatGPT</span>
       </div>
-      <div class="pipeline" data-reveal style="--d:2">
-        <span class="pulse" aria-hidden="true"></span>
-        <div class="stage-node"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3 21 19H3Z"/><path d="M12 10v4"/></svg></span><b>Wake word</b><span>“Hey Omni”, or Space, or the talk button.</span></div>
-        <div class="stage-node"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12h2m3-5v10m3-13v16m3-11v6m3-3h2"/></svg></span><b>Local VAD</b><span>Detects when you speak. Instant, and it can’t quietly fail.</span></div>
-        <div class="stage-node"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span><b>Speech to text</b><span>The browser’s own recognition, or ElevenLabs Scribe if you add a key.</span></div>
-        <div class="stage-node"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg></span><b>The brain</b><span>A SAIAS profile on your PC, or Claude. Tools, memory, display.</span></div>
-        <div class="stage-node"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><b>Speech</b><span>The browser voice, upgraded to ElevenLabs when a key is present.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PLAYGROUND -->
-  <section class="section" id="playground" style="padding-top:0">
-    <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow" data-reveal>He drives his own interface</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">“Make it red. Spin faster. <span style="color:var(--green)">Glitch.</span>”</h2>
-        <p class="lead" data-reveal style="--d:2">Omni reshapes his interface with tools of his own. Try them: each control below calls the same tool he would.</p>
-      </div>
-      <div class="play" data-reveal="scale" style="--d:2">
-        <div class="play-panel">
-          <div class="ctl"><span class="lbl">Reactor style</span>
-            <div class="opts" id="ctl-style">
-              <button class="opt" data-v="triangle" aria-pressed="true">triangle</button>
-              <button class="opt" data-v="ring" aria-pressed="false">ring</button>
-              <button class="opt" data-v="sphere" aria-pressed="false">sphere</button>
-              <button class="opt" data-v="wire" aria-pressed="false">wire</button>
-            </div>
-          </div>
-          <div class="ctl"><span class="lbl">Accent</span>
-            <div class="swatches" id="ctl-color">
-              <button class="swatch" style="--c:#58f777" data-v="#58f777" aria-pressed="true" aria-label="Green"></button>
-              <button class="swatch" style="--c:#c1f36b" data-v="#c1f36b" aria-pressed="false" aria-label="Lime"></button>
-              <button class="swatch" style="--c:#5ce1e6" data-v="#5ce1e6" aria-pressed="false" aria-label="Cyan"></button>
-              <button class="swatch" style="--c:#ffb547" data-v="#ffb547" aria-pressed="false" aria-label="Amber"></button>
-              <button class="swatch" style="--c:#ff4d4d" data-v="#ff4d4d" aria-pressed="false" aria-label="Red"></button>
-              <button class="swatch" style="--c:#b18cff" data-v="#b18cff" aria-pressed="false" aria-label="Violet"></button>
-            </div>
-          </div>
-          <div class="ctl"><label for="ctl-spin">Spin</label><input type="range" id="ctl-spin" min="0" max="5" step="0.5" value="1"></div>
-          <div class="ctl"><span class="lbl">Effect</span>
-            <div class="opts" id="ctl-effect">
-              <button class="opt" data-v="pulse">pulse</button>
-              <button class="opt" data-v="scan">scan</button>
-              <button class="opt" data-v="glitch">glitch</button>
-              <button class="opt" data-v="shake">shake</button>
-              <button class="opt" data-v="flash">flash</button>
-            </div>
-          </div>
-          <div class="ctl"><span class="lbl">State</span>
-            <div class="opts" id="ctl-state">
-              <button class="opt" data-v="idle" aria-pressed="true">idle</button>
-              <button class="opt" data-v="listening" aria-pressed="false">listening</button>
-              <button class="opt" data-v="thinking" aria-pressed="false">thinking</button>
-              <button class="opt" data-v="speaking" aria-pressed="false">speaking</button>
-            </div>
-          </div>
-          <div class="console" id="console" aria-live="polite"></div>
-        </div>
-        <div class="play-stage">
-          <canvas id="play-canvas" aria-label="Interactive Omni reactor"></canvas>
-          <div class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="hud-label" style="top:30px;left:66px"><span class="led"></span><span id="play-state">Standby</span></div>
-          <div class="hud-label" style="bottom:30px;right:66px;color:#a7ccb0">ui_reactor · ui_theme · ui_effect</div>
-        </div>
+      <div class="rivals-arrow" data-reveal style="--d:3">
+        <b>OMNI</b>
+        <p class="lead" style="max-width:620px;color:#a7ccb0">Everything you ask them, from one assistant that lives on your own computer, not in someone else’s cloud.</p>
       </div>
     </div>
   </section>
 
   <!-- CAPABILITIES -->
-  <section class="section" style="padding-top:0">
+  <section class="section" id="what" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" data-reveal>Real tools</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">Beyond answering.</h2>
-        <p class="lead" data-reveal style="--d:2">The model decides what to do and which tools to combine. Omni supplies reliable tools, context and permissions.</p>
+        <span class="eyebrow" data-reveal>What he can do</span>
+        <h2 class="h-section tech" data-reveal style="--d:1">Ask. <span style="color:var(--green)">He handles it.</span></h2>
       </div>
       <div class="bento omni-cards">
-        <article class="card span-2" data-reveal><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><h3 class="h-card">Web and search</h3><p>Searches, reads pages, and puts the sources on screen.</p><div class="say">What’s happening in AI this week?</div></article>
-        <article class="card span-2" data-reveal style="--d:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m3.5 15 4.5-4 4 3.5 3-2.5 5.5 4.5"/></svg></span><h3 class="h-card">A display of his own</h3><p>Panels, images, video and articles, sanitised and fetched through the bridge.</p><div class="say">Show me that article.</div></article>
-        <article class="card span-2" data-reveal style="--d:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12Z"/></svg></span><h3 class="h-card">Eyes</h3><p>With a model that sees, <span class="inline-code">look</span> and <span class="inline-code">watch</span> read the camera.</p><div class="say">What am I holding?</div></article>
-        <article class="card span-2" data-reveal><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></span><h3 class="h-card">Your browser</h3><p>Sixteen Chrome tools: open, read, click, type, find.</p><div class="say">Open my GitHub notifications.</div></article>
-        <article class="card span-2" data-reveal style="--d:1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></span><h3 class="h-card">Your files</h3><p>Drop, paste or attach. The file waits for your next question.</p><div class="say">What’s the total on this invoice?</div></article>
-        <article class="card span-2" data-reveal style="--d:2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><h3 class="h-card">Your phone</h3><p>With the Android server connected, Omni drives your phone too.</p><div class="say">Take a screenshot of my phone.</div></article>
+        <article class="card feature-big" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+          <h3 class="h-card">Talk like you talk to a person</h3>
+          <p>Say “Hey Omni” and speak naturally. Cut him off mid-sentence and he listens. Prefer typing? That works too.</p>
+          <div class="say">Hey Omni, help me plan dinner for six.</div>
+        </article>
+        <article class="card feature-big" data-reveal style="--d:1">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4a8 8 0 1 0 8 8"/><path d="M12 8v4l3 2M20 4v4h-4"/></svg></span>
+          <h3 class="h-card">Remembers you</h3>
+          <p>Your preferences, your people, what you told him last week. His memory lasts, on your devices, and you can make him forget anything.</p>
+          <div class="say">Remember that I’m allergic to peanuts.</div>
+        </article>
+        <article class="card span-2" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2.5" y="5" width="12" height="9" rx="1.5"/><rect x="16" y="8" width="5.5" height="11" rx="1.5"/><path d="M5.5 18h6"/></svg></span>
+          <h3 class="h-card">Between your devices</h3>
+          <p>Send a file from your phone straight into a folder on your PC, then let him work on it there.</p>
+          <div class="say">Put this file in my Documents on the PC.</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:1">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 9V6a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 6v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <h3 class="h-card">Sees</h3>
+          <p>Show him something through the camera, or a photo, and ask.</p>
+          <div class="say">What am I holding?</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:2">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+          <h3 class="h-card">Searches the web</h3>
+          <p>Fresh news, prices, opening hours, with the sources on screen.</p>
+          <div class="say">What’s happening in AI this week?</div>
+        </article>
+        <article class="card span-2" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m3.5 15 4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="15.5" cy="9" r="1.5"/></svg></span>
+          <h3 class="h-card">Creates images</h3>
+          <p>Posters, illustrations, ideas. Describe it out loud, see it appear.</p>
+          <div class="say">Make a poster for Saturday’s party.</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:1">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>
+          <h3 class="h-card">Runs your home</h3>
+          <p>Connect Home Assistant and control lights, heating, shutters and scenes by voice.</p>
+          <div class="say">Turn off the living room lights.</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:2">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+          <h3 class="h-card">Thinks ahead</h3>
+          <p>He learns your routines and where you go, and offers help before you ask. Without that history ever leaving your devices.</p>
+          <div class="say">You usually leave at 8. Traffic is heavy: leave early?</div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- BRAINS -->
+  <!-- DEVICES -->
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <div class="section-head center">
-        <span class="eyebrow" data-reveal>Choose the brain</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">Local by default. <span style="color:var(--green)">Your call.</span></h2>
-        <p class="lead" data-reveal style="--d:2">In Omni’s Settings, pick any profile SAIAS serves, or Claude. The browser remembers your choice from the next message.</p>
+        <span class="eyebrow" data-reveal>PC and phone</span>
+        <h2 class="h-section tech" data-reveal style="--d:1">One Omni. <span style="color:var(--green)">Everywhere you are.</span></h2>
+        <p class="lead" data-reveal style="--d:2">The same assistant, the same memory, on your computer and in your pocket. On Android with the Omni app, or from any phone browser over your own private network. Nothing is opened to the internet.</p>
       </div>
-      <div class="brains omni-cards">
-        <article class="card" data-reveal>
-          <span class="k">Default · on your PC</span>
-          <h3 class="h-card" style="font-family:var(--mono);color:var(--mint)">saias-omni</h3>
-          <p>Qwen3.5 4B, with vision. Preselected by the SAIAS installer, light enough for 8 GB of RAM. Any other installed profile works too.</p>
-          <div class="chips in"><span class="chip">text</span><span class="chip">images</span><span class="chip">262k context</span></div>
-        </article>
-        <div class="or" aria-hidden="true">OR</div>
-        <article class="card" data-reveal style="--d:1">
-          <span class="k">In the cloud · your login</span>
-          <h3 class="h-card">Claude</h3>
-          <p>Answers on your own Claude Code login, as Omni does outside SAIAS. Set <span class="inline-code">OMNI_CLAUDE_MODEL</span> to choose the model.</p>
-          <div class="chips in"><span class="chip">no API key</span><span class="chip">full tool set</span></div>
-        </article>
+      <div class="devices" data-reveal="scale" style="--d:2">
+        <div class="dev pc"><div class="screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 21 19H3Z"/></svg></div>Your PC</div>
+        <div class="wire" aria-hidden="true"><span class="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg></span></div>
+        <div class="dev phone"><div class="screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 21 19H3Z"/></svg></div>Your phone</div>
       </div>
     </div>
   </section>
 
-  <!-- CONTROLS -->
+  <!-- PRIVACY -->
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" data-reveal>Controls</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">Hands-free. Or not.</h2>
+        <span class="eyebrow" data-reveal>Private by design</span>
+        <h2 class="h-section tech" data-reveal style="--d:1">As smart as the big ones. <span style="color:var(--green)">Without handing over your life.</span></h2>
+        <p class="lead" data-reveal style="--d:2">An assistant that knows your habits, your home and your files should answer to you alone. Omni runs on a SAIAS model on your own PC.</p>
       </div>
-      <div class="keys" data-reveal style="--d:2">
-        <div class="key"><kbd>Hey Omni</kbd>Wake him</div>
-        <div class="key"><kbd>Space</kbd>Talk without the wake word</div>
-        <div class="key"><kbd>Enter</kbd>Send a typed message</div>
-        <div class="key"><kbd>Esc</kbd>Stand down</div>
-        <div class="key"><kbd>V</kbd>Cycle the browser voice</div>
-        <div class="key"><kbd>D</kbd>Live diagnostics</div>
+      <div class="table-wrap" data-reveal style="--d:2">
+        <table class="compare">
+          <thead><tr><th></th><th class="us">Omni</th><th>Cloud assistants</th></tr></thead>
+          <tbody>
+            <tr><th>Where he thinks</th><td class="us">On your PC</td><td>On their servers</td></tr>
+            <tr><th>Your memory and habits</th><td class="us">Kept on your devices</td><td>Kept in their cloud</td></tr>
+            <tr><th>Account</th><td class="us">None</td><td>Required</td></tr>
+            <tr><th>Source code</th><td class="us"><span class="yes">Open</span> · anyone can check it</td><td>Closed</td></tr>
+            <tr><th>Price</th><td class="us">Free</td><td>Often a subscription</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note" data-reveal>Want a cloud model for a hard task? You can pick Claude in Omni’s settings. Your call, never the default.</p>
+    </div>
+  </section>
+
+  <!-- GET -->
+  <section class="section" id="get" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head center">
+        <span class="eyebrow" data-reveal>Get Omni</span>
+        <h2 class="h-section tech" data-reveal style="--d:1">Three steps to “Hey Omni”.</h2>
+      </div>
+      <div class="stepper omni-cards">
+        <article class="card" data-reveal>
+          <span class="stepnum" style="-webkit-text-stroke-color:rgba(88,247,119,.6)">01</span>
+          <h3 class="h-card">Install SAIAS</h3>
+          <p>It sets up the private AI Omni runs on, chosen for your PC.</p>
+          <a class="link-arrow" style="color:var(--green)" href="download.html" data-os-link>Download SAIAS <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        </article>
+        <article class="card" data-reveal style="--d:1">
+          <span class="stepnum" style="-webkit-text-stroke-color:rgba(88,247,119,.6)">02</span>
+          <h3 class="h-card">Add Omni</h3>
+          <p>From your SAIAS folder:</p>
+          <div class="codebox"><code><span class="p">$ </span>git submodule update --init plugins/omni
+<span class="p">$ </span>npm ci --prefix plugins/omni
+<span class="p">$ </span>saias omni --open</code><button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
+        </article>
+        <article class="card" data-reveal style="--d:2">
+          <span class="stepnum" style="-webkit-text-stroke-color:rgba(88,247,119,.6)">03</span>
+          <h3 class="h-card">Say “Hey Omni”</h3>
+          <p>In Chrome or Edge, click the page once, allow the microphone, and talk. Then add him to your phone.</p>
+          <a class="link-arrow" style="color:var(--green)" href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- RUN -->
-  <section class="section" id="run" style="padding-top:0">
-    <div class="wrap split">
-      <div>
-        <span class="eyebrow" data-reveal>Run Omni with SAIAS</span>
-        <h2 class="h-section tech" data-reveal style="--d:1">Three lines.</h2>
-        <p class="lead" data-reveal style="--d:2">From a Git checkout of SAIAS with at least one text profile installed. Then click the page, allow the microphone, and say “Hey Omni”.</p>
-        <div class="notice" style="margin-top:28px;--d:3" data-reveal>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3v.01"/></svg>
-          <span>Use a real Chrome or Edge window. Embedded preview panes block the microphone: Omni looks alive but never hears you.</span>
-        </div>
-      </div>
-      <div data-reveal="scale" style="--d:2">
-        <div class="codebox"><code><span class="p">$ </span>git submodule update --init plugins/omni
-<span class="p">$ </span>npm ci --prefix plugins/omni
-<span class="p">$ </span>saias omni --open</code><button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
-        <p class="faint" style="margin-top:14px;font-size:14.5px">Use <span class="inline-code">--profile smart</span> to change the launch default. Press Ctrl+C in the terminal to stop Omni.</p>
-        <div class="hero-ctas" style="justify-content:flex-start;margin-top:26px">
-          <a class="btn btn-primary" href="download.html" data-os-link>Get SAIAS first</a>
-          <a class="btn btn-ghost" href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a>
-        </div>
-      </div>
+  <section class="section final" style="padding-top:20px">
+    <div class="wrap" style="position:relative;display:grid;justify-items:center;gap:24px">
+      <h2 class="h-display tech" data-reveal style="font-family:var(--tech);letter-spacing:.02em">Hey Omni.</h2>
+      <p class="lead" data-reveal style="--d:1;color:#a7ccb0">The assistant you always wanted. The privacy you never had.</p>
+      <a class="btn btn-primary" href="download.html" data-os-link data-reveal style="--d:2">Start with SAIAS</a>
     </div>
   </section>
 </main>
@@ -238,9 +227,9 @@
         <a class="brand" href="index.html"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
         <p style="margin-top:18px;max-width:300px">Self-updating Artificial Intelligence Agent System. Local AI, always up to date.</p>
       </div>
-      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="index.html#profiles">Profiles</a></li><li><a href="omni.html">Omni</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="index.html#what">Features</a></li><li><a href="omni.html">Omni</a></li><li><a href="download.html">Download</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a></li></ul></div>
-      <div><h4>Omni</h4><ul><li><a href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a></li><li><a href="omni.html#run">Run with SAIAS</a></li><li><a href="omni.html#playground">Playground</a></li></ul></div>
+      <div><h4>Omni</h4><ul><li><a href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a></li><li><a href="omni.html#what">What Omni does</a></li><li><a href="omni.html#get">Get Omni</a></li></ul></div>
     </div>
     <div class="footer-bottom"><span>SAIAS is free software under GPL-3.0. Model licenses are shown and accepted during installation.</span><span>Your hardware, your data.</span></div>
     <div class="footer-word" aria-hidden="true">SAIAS</div>

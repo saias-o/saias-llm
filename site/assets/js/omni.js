@@ -58,9 +58,10 @@
       for (let i = 1; i <= text.length; i++) { t.textContent = text.slice(0, i); await wait(speed); }
     };
     const SCRIPT = [
-      ['What’s happening in AI this week?', 'web_search', 'On it. I’ve put the stories and their sources on screen.'],
-      ['Take a screenshot of my phone.', 'android', 'Done. It’s on the display, next to the reactor.'],
-      ['Open my GitHub notifications.', 'chrome_navigate', 'Opened in Chrome. Your notifications are on screen.'],
+      ['Send the photo I just took to my PC.', 'Sending to your PC', 'Done. It’s in your Pictures folder.'],
+      ['Turn off the living room lights.', 'Talking to your home', 'Lights off. Anything else?'],
+      ['Remember that I’m allergic to peanuts.', 'Saving to memory', 'Noted. I’ll keep it in mind for recipes and restaurants.'],
+      ['What’s happening in AI this week?', 'Searching the web', 'Three stories stand out. The sources are on screen.'],
     ];
     if (ampEl) setInterval(() => { ampEl.textContent = (r.amp * 100).toFixed(0).padStart(2, '0'); }, 120);
     (async () => {
@@ -75,7 +76,7 @@
         await type('You', ask, 42);
         await wait(500);
         set('thinking');
-        line.innerHTML = `<span class="who">Tool</span><span style="color:#58f777">${tool}</span> …`;
+        line.innerHTML = `<span class="who">Omni</span><span style="color:#58f777">${tool}</span> …`;
         await wait(1700);
         r.effect('scan');
         set('speaking');
@@ -85,52 +86,4 @@
     })();
   }
 
-  /* ------------------------------------------------ playground */
-  const playCanvas = $('#play-canvas');
-  if (playCanvas) {
-    const r = new OmniReactor(playCanvas, { size: 0.26 });
-    const stage = playCanvas.parentElement;
-    const log = $('#console');
-    const say = (fn, args, ok) => {
-      const ln = document.createElement('span');
-      ln.className = 'ln';
-      ln.innerHTML = `<span class="fn">${fn}</span>(${args}) <span class="ok">→ ${ok}</span>`;
-      log.append(ln);
-      while (log.children.length > 4) log.firstChild.remove();
-    };
-    const press = (group, btn) => $$('[aria-pressed]', group).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-
-    $$('#ctl-style .opt').forEach((b) => b.addEventListener('click', () => {
-      press(b.parentElement, b);
-      r.setStyle(b.dataset.v);
-      say('ui_reactor', `{ style: "${b.dataset.v}" }`, 'Reactor updated.');
-    }));
-    $$('#ctl-color .swatch').forEach((b) => b.addEventListener('click', () => {
-      press(b.parentElement, b);
-      r.setColor(b.dataset.v);
-      playCanvas.closest('.play')?.style.setProperty('--accent', b.dataset.v);
-      say('ui_theme', `{ accent: "${b.dataset.v}" }`, 'Interface retinted.');
-    }));
-    $$('#ctl-effect .opt').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.v === 'shake') {
-        stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
-      } else r.effect(b.dataset.v);
-      say('ui_effect', `{ kind: "${b.dataset.v}" }`, 'Played.');
-    }));
-    $$('#ctl-state .opt').forEach((b) => b.addEventListener('click', () => {
-      press(b.parentElement, b);
-      r.setState(b.dataset.v);
-      const lbl = $('#play-state');
-      if (lbl) lbl.textContent = STATE_LABEL[b.dataset.v];
-    }));
-    const spin = $('#ctl-spin');
-    let spinTimer;
-    spin?.addEventListener('input', () => {
-      const v = Number(spin.value);
-      r.setSpin(v);
-      clearTimeout(spinTimer);
-      spinTimer = setTimeout(() => say('ui_reactor', `{ spin: ${v} }`, 'Reactor updated.'), 250);
-    });
-    say('ui_reset', '', 'Back to defaults.');
-  }
 })();

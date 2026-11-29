@@ -219,18 +219,15 @@
   const term = $('#term');
   if (term) {
     const SCRIPT = [
-      ['cmd', 'saias install'],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Hardware </span>  NVIDIA GPU · 8 GB VRAM · 32 GB RAM', 500],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Advisor  </span>  <span class="t-m">saias-pro</span> · <span class="t-m">saias-smart</span> · <span class="t-m">saias-flash</span> · <span class="t-m">saias-omni</span>', 700],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Licenses </span>  accepted', 500],
-      ['out', '<span class="t-p">↓</span> llama.cpp runtime (CUDA)   <span class="bar"><i></i></span><span class="t-g">sha256 ✓</span>', 1100],
-      ['out', '<span class="t-p">↓</span> saias-pro   · Inkling 2 Mini <span class="bar"><i></i></span><span class="t-g">sha256 ✓</span>', 1100],
-      ['out', '<span class="t-p">↓</span> saias-smart · Bonsai 2 27B   <span class="bar"><i></i></span><span class="t-g">sha256 ✓</span>', 1100],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Placement</span>  measuring each GPU… <span class="t-m">fastest kept</span>', 900],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Web tools</span>  web_search · web_fetch · web_research', 500],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Connected</span>  Hermes Agent · OpenCode · Codex', 600],
+      ['out', '<span class="t-d">◇</span> <span class="t-c">Your PC     </span> NVIDIA graphics · 8 GB · 32 GB memory', 600],
+      ['out', '<span class="t-d">◇</span> <span class="t-c">Picked      </span> <span class="t-m">Pro</span> · <span class="t-m">Smart</span> · <span class="t-m">Flash</span> · <span class="t-m">Omni</span>', 800],
+      ['out', '<span class="t-p">↓</span> Pro          <span class="bar"><i></i></span><span class="t-g">checked ✓</span>', 1200],
+      ['out', '<span class="t-p">↓</span> Smart        <span class="bar"><i></i></span><span class="t-g">checked ✓</span>', 1200],
+      ['out', '<span class="t-p">↓</span> Web search   <span class="bar"><i></i></span><span class="t-g">ready ✓</span>', 1200],
+      ['out', '<span class="t-d">◇</span> <span class="t-c">Tuning      </span> finding the fastest setup… <span class="t-m">done</span>', 1000],
+      ['out', '<span class="t-d">◇</span> <span class="t-c">Your tools  </span> connected for you', 600],
       ['out', '', 200],
-      ['out', '<span class="t-g">✓ Ready.</span> <span class="t-d">Hub on</span> <span class="t-c">http://127.0.0.1:8090</span>', 300],
+      ['out', '<span class="t-g">✓ All set.</span> <span class="t-c">Say hello.</span>', 300],
     ];
     let running = false;
     let visible = false;
@@ -258,7 +255,7 @@
         }
         const end = document.createElement('span');
         end.className = 'ln';
-        end.innerHTML = '<span class="t-p">❯ </span><span class="caret"></span>';
+        end.innerHTML = '<span class="caret"></span>';
         term.append(end);
         await wait(6000);
       }
@@ -270,47 +267,47 @@
   const machineSeg = $('#machines');
   if (machineSeg) {
     const MACHINES = {
+      // Pages are context at roughly 500 tokens a page.
       laptop: {
-        spec: 'Laptop · <b>8 GB RAM</b> · no large NVIDIA GPU',
-        omni: ['ok', '262,144', 'Vulkan or CPU'],
-        flash: ['ok', '262,144', 'Vulkan or CPU'],
-        smart: ['slow', '16,384', 'CPU, weights mapped'],
-        pro: ['no', '—', 'Needs NVIDIA 8 GB'],
+        spec: 'A laptop with <b>8 GB</b> of memory and no gaming graphics card',
+        omni: ['ok', '~500 pages'],
+        flash: ['ok', '~500 pages'],
+        smart: ['slow', '~30 pages'],
+        pro: ['no', '—'],
       },
       nvidia: {
-        spec: 'Desktop · <b>NVIDIA 8 GB VRAM</b> · <b>32 GB RAM</b>',
-        omni: ['ok', '262,144', 'Vulkan'],
-        flash: ['ok', '262,144', 'Vulkan'],
-        smart: ['ok', '200,000', 'CUDA'],
-        pro: ['ok', '500,000', 'CUDA'],
+        spec: 'A PC with an <b>NVIDIA</b> card (8 GB) and <b>32 GB</b> of memory',
+        omni: ['ok', '~500 pages'],
+        flash: ['ok', '~500 pages'],
+        smart: ['ok', '~400 pages'],
+        pro: ['ok', '~1,000 pages'],
       },
       mac16: {
-        spec: 'Mac · <b>Apple Silicon</b> · <b>16 GB</b> unified memory',
-        omni: ['ok', '262,144', 'Metal'],
-        flash: ['ok', '262,144', 'Metal'],
-        smart: ['ok', '200,000', 'Metal'],
-        pro: ['no', '—', 'Needs 48 GB'],
+        spec: 'A Mac with <b>Apple Silicon</b> and <b>16 GB</b> of memory',
+        omni: ['ok', '~500 pages'],
+        flash: ['ok', '~500 pages'],
+        smart: ['ok', '~400 pages'],
+        pro: ['no', '—'],
       },
       mac48: {
-        spec: 'Mac · <b>Apple Silicon</b> · <b>48 GB+</b> unified memory',
-        omni: ['ok', '262,144', 'Metal'],
-        flash: ['ok', '262,144', 'Metal'],
-        smart: ['ok', '200,000', 'Metal'],
-        pro: ['ok', '200,000', 'Metal'],
+        spec: 'A Mac with <b>Apple Silicon</b> and <b>48 GB</b> of memory or more',
+        omni: ['ok', '~500 pages'],
+        flash: ['ok', '~500 pages'],
+        smart: ['ok', '~400 pages'],
+        pro: ['ok', '~400 pages'],
       },
     };
-    const LABEL = { ok: 'Runs here', slow: 'Runs · slow', no: 'Not on this PC' };
+    const LABEL = { ok: 'Runs here', slow: 'Runs, slowly', no: 'Too much for this PC' };
     const spec = $('#machine-spec');
     const apply = (id, first) => {
       const m = MACHINES[id];
       spec.innerHTML = m.spec;
       $$('.profile').forEach((card, i) => {
-        const [s, ctx, rt] = m[card.dataset.profile];
+        const [s, ctx] = m[card.dataset.profile];
         const run = () => {
           card.dataset.s = s;
           $('.status', card).textContent = LABEL[s];
           $('[data-ctx]', card).textContent = ctx;
-          $('[data-rt]', card).textContent = rt;
           card.classList.remove('swap');
         };
         if (first) { run(); return; }
@@ -322,26 +319,6 @@
   }
 
   /* ---------------------------------------------------- bento animations */
-  const placement = $('.place');
-  if (placement) {
-    new IntersectionObserver((e, o) => {
-      if (!e[0].isIntersecting) return;
-      o.disconnect();
-      $$('.place-track i', placement).forEach((i) => { i.style.width = i.dataset.w; });
-    }, { threshold: 0.4 }).observe(placement);
-  }
-
-  const dial = $('.dial');
-  if (dial && !reduced) {
-    const cells = $$('span', dial);
-    let k = 3;
-    setInterval(() => {
-      if (!dial.getBoundingClientRect().bottom) return;
-      k = (k + 1) % cells.length;
-      cells.forEach((c, i) => c.classList.toggle('on', i <= k));
-    }, 900);
-  }
-
   const pix = $('.pix');
   if (pix) {
     const N = 16 * 7;

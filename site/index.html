@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SAIAS · Local AI. Always up to date.</title>
-  <meta name="description" content="SAIAS picks the best open-weight models for your hardware, installs them and keeps them up to date. Chat, code and automate, locally. Open source, no telemetry.">
+  <title>SAIAS · Your own AI, on your own PC</title>
+  <meta name="description" content="SAIAS is a free, private AI that runs on your own PC. It gets the most out of your hardware, stays up to date with the latest local models, and sends nothing anywhere. No account, no telemetry, open source.">
   <meta name="theme-color" content="#030705">
-  <meta property="og:title" content="SAIAS · Local AI. Always up to date.">
-  <meta property="og:description" content="Never search for a local AI model again. SAIAS selects the best open-weight models for your hardware and keeps them up to date.">
+  <meta property="og:title" content="SAIAS · Your own AI, on your own PC">
+  <meta property="og:description" content="A free, private AI that runs on your own PC and stays up to date. No account, no telemetry, open source.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/saias.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/chakra-petch-latin-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,7 +20,7 @@
     <a class="brand" href="index.html" aria-label="SAIAS home"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
     <nav class="nav-links" aria-label="Main">
       <a href="index.html" aria-current="page">Overview</a>
-      <a href="index.html#profiles">Profiles</a>
+      <a href="index.html#what">Features</a>
       <a href="omni.html">Omni</a>
       <a href="download.html">Download</a>
     </nav>
@@ -35,7 +35,7 @@
   </div>
   <div class="nav-sheet">
     <a href="index.html">Overview</a>
-    <a href="index.html#profiles">Profiles</a>
+    <a href="index.html#what">Features</a>
     <a href="omni.html">Omni</a>
     <a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a>
     <a class="btn btn-primary" href="download.html">Download SAIAS</a>
@@ -49,26 +49,22 @@
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap hero-copy">
       <a class="pill" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener" data-reveal>
-        <b>V0.2</b> Open source · GPL-3.0 · No telemetry
+        <b>FREE</b> Open source · Private · No account
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </a>
       <h1 class="h-display lines">
-        <span><span style="--i:0">Local AI.</span></span>
-        <span><span style="--i:1" class="grad">Always up to date.</span></span>
+        <span><span style="--i:0">Your own AI.</span></span>
+        <span><span style="--i:1" class="grad">On your own PC.</span></span>
       </h1>
-      <p class="lead" data-reveal style="--d:3">Never search for a local AI model again. SAIAS picks the best open-weight models for your hardware, installs them, and keeps them current. Chat, code and automate, on your own machine.</p>
+      <p class="lead" data-reveal style="--d:3">Finally, a local AI anyone can use. SAIAS gets the most out of your hardware, stays up to date with the latest advances in local models, and never sends your data anywhere. No setup headaches.</p>
       <div class="hero-ctas" data-reveal style="--d:4">
         <a class="btn btn-primary" href="download.html" data-os-link>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
           <span>Download for <span data-os-label>Windows</span></span>
         </a>
-        <a class="btn btn-ghost" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">
-          View on GitHub <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        <a class="btn btn-ghost" href="#what">
+          See what it can do <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
         </a>
-      </div>
-      <div class="hero-cmd" data-reveal style="--d:5">
-        <span><span class="p">❯</span> saias install</span>
-        <button class="copy-btn" data-copy="saias install" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
       </div>
     </div>
 
@@ -83,31 +79,30 @@
             <div class="mock-item">Summarise the Q3 report PDF</div>
             <div class="mock-item">Plan a weekend in Lisbon</div>
             <div class="mock-group">Previous 7 days</div>
-            <div class="mock-item">Explain GPU placement</div>
+            <div class="mock-item">Translate my cover letter</div>
             <div class="mock-item">Regex for ISO dates</div>
             <div class="mock-item">Draft a reply to Marc</div>
           </aside>
           <div class="mock-main">
             <div class="mock-head">
               <span class="chip model"><span class="led"></span>saias-smart</span>
-              <span class="chip">reasoning · medium</span>
-              <span class="chip">web tools</span>
-              <div class="gauge"><span><span id="tok">1180</span> / 200k</span><div class="gauge-bar"><i></i></div></div>
+              <span class="chip">web search on</span>
+              <div class="gauge"><span>on this PC</span><div class="gauge-bar"><i></i></div></div>
             </div>
             <div class="mock-chat">
               <div class="bubble-user">Write a Python function that removes duplicates from a list but keeps the order.</div>
               <div class="answer">
-                <div class="answer-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18 10 6l3 6 2-3 5 9z"/></svg>saias-smart · running locally</div>
+                <div class="answer-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18 10 6l3 6 2-3 5 9z"/></svg>Answered on your PC · nothing sent online</div>
                 <div class="codeblock"><header><span>python</span><span>copy</span></header><pre id="stream"></pre></div>
               </div>
             </div>
             <div>
               <div class="mock-compose">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/></svg>
-                Message SAIAS
+                Ask anything, attach a PDF or an image
                 <span class="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>
               </div>
-              <div class="mock-foot"><span>Local · 127.0.0.1:8090</span><span>Nothing leaves this PC</span></div>
+              <div class="mock-foot"><span>Private · local</span><span>Nothing leaves this PC</span></div>
             </div>
           </div>
         </div>
@@ -119,10 +114,10 @@
   <!-- =============================================================== STATS -->
   <section class="wrap" aria-label="At a glance">
     <div class="stats" data-reveal>
-      <div class="stat"><b data-count="5">5</b><span>Profiles, from any PC to a workstation</span></div>
-      <div class="stat"><b data-count="3">3</b><span>APIs on one local endpoint</span></div>
-      <div class="stat"><b data-count="500" data-k="1">500k</b><span>Tokens of context on <span class="inline-code">saias-pro</span></span></div>
-      <div class="stat"><b data-count="0">0</b><span>Bytes of telemetry. Ever.</span></div>
+      <div class="stat"><b data-count="0">0</b><span>Models to compare or settings to tune</span></div>
+      <div class="stat"><b data-count="100">100<sup>%</sup></b><span>On your PC. Your data stays yours</span></div>
+      <div class="stat"><b data-count="0">0</b><span>Bytes of telemetry. No account</span></div>
+      <div class="stat"><b>€0</b><span>Free software, open source, forever</span></div>
     </div>
   </section>
 
@@ -130,25 +125,80 @@
   <section class="statement" aria-label="Why SAIAS">
     <div class="statement-sticky wrap">
       <div>
-        <p>Stop comparing benchmarks. Stop choosing quantizations. Stop configuring inference engines. <em>Pick a profile.</em> SAIAS supplies the right model and runtime for your PC, <em>and keeps it up to date.</em></p>
+        <p>Local AI used to mean comparing benchmarks, choosing quantizations and tuning engines. <em>Not anymore.</em> Install SAIAS. It picks the best AI your PC can run, sets it up, <em>and keeps it up to date.</em></p>
         <div class="statement-note">You never need to know what a parameter count is.</div>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================ PROFILES -->
-  <section class="section grid-bg" id="profiles">
+  <!-- ============================================================ USE CASES -->
+  <section class="section" id="what" style="padding-top:clamp(40px,6vw,80px)">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>What you can do</span>
+        <h2 class="h-section" data-reveal style="--d:1">Everything you’d ask ChatGPT. <span class="faint">Without sending it anywhere.</span></h2>
+      </div>
+      <div class="bento">
+        <article class="card span-3" data-reveal data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4Z"/></svg></span>
+          <h3 class="h-card">Chat, write, translate</h3>
+          <p>Draft an email, rewrite a paragraph, translate a letter, brainstorm a plan. Your words never leave the PC.</p>
+          <div class="say">Make this email shorter and friendlier.</div>
+        </article>
+        <article class="card span-3" data-reveal style="--d:1" data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <h3 class="h-card">Understand your documents</h3>
+          <p>Drop in PDFs, even scanned ones, and photos. Contracts, invoices, reports, medical letters: the private stuff stays private.</p>
+          <div class="say">What does this contract say about cancelling?</div>
+        </article>
+        <article class="card span-2" data-reveal data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+          <h3 class="h-card">Search the web</h3>
+          <p>Fresh answers with sources. Built in, no API key, no subscription.</p>
+          <div class="say">Compare the three best e-bikes under €2,000.</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:1" data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M13.5 5l-3 14"/></svg></span>
+          <h3 class="h-card">Code with it</h3>
+          <p>Plug your favourite coding tools into it. No usage bill, no rate limit, your code stays home.</p>
+          <div class="say">Find the bug in this function.</div>
+        </article>
+        <article class="card span-2" data-reveal style="--d:2" data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <h3 class="h-card">Let it do the work</h3>
+          <p>An AI agent comes set up, ready to research, organise and carry out multi-step tasks.</p>
+          <div class="say">Research these 5 companies and make a table.</div>
+        </article>
+        <article class="card span-3" data-reveal data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m3.5 15 4.5-4 4 3.5 3-2.5 5.5 4.5"/><circle cx="15.5" cy="9" r="1.5"/></svg></span>
+          <h3 class="h-card">Create images</h3>
+          <p>Describe it, get it. Generated on your own graphics card, without a cloud credit in sight.</p>
+          <div class="viz pix" aria-hidden="true"></div>
+        </article>
+        <article class="card span-3 card-omni" data-reveal style="--d:1" data-in>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3 21 19H3Z"/></svg></span>
+          <h3 class="h-card">Just talk to it</h3>
+          <p>With Omni, SAIAS becomes a voice assistant that remembers you, sees, runs your home and follows you to your phone.</p>
+          <div class="say">Hey Omni, send this photo to my PC.</div>
+          <a class="link-arrow" href="omni.html">Meet Omni <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ HARDWARE -->
+  <section class="section grid-bg" id="profiles" style="padding-top:0">
     <div class="wrap">
       <div class="section-head center">
-        <span class="eyebrow" data-reveal>Profiles, not models</span>
-        <h2 class="h-section" data-reveal style="--d:1">Stable names. <span class="grad">The best model behind them.</span></h2>
-        <p class="lead" data-reveal style="--d:2">Your tools talk to <span class="inline-code">saias-flash</span>, <span class="inline-code">saias-smart</span> or <span class="inline-code">saias-pro</span>. The catalog decides which model, runtime and settings each one uses on your hardware. Pick a machine to see it resolve.</p>
+        <span class="eyebrow" data-reveal>Made for your hardware</span>
+        <h2 class="h-section" data-reveal style="--d:1">Whatever your PC, <span class="grad">the best it can run.</span></h2>
+        <p class="lead" data-reveal style="--d:2">SAIAS looks at your computer and installs only what it can handle, then measures where it runs fastest. An old laptop gets a quick assistant. A gaming PC gets a powerhouse. Pick a machine to see.</p>
       </div>
 
       <div style="text-align:center;--d:3" data-reveal>
         <div class="segmented" id="machines" role="tablist" aria-label="Example machine">
           <button role="tab" data-value="laptop" aria-selected="false">Laptop · 8 GB</button>
-          <button role="tab" data-value="nvidia" aria-selected="true">NVIDIA PC</button>
+          <button role="tab" data-value="nvidia" aria-selected="true">Gaming PC</button>
           <button role="tab" data-value="mac16">Mac · 16 GB</button>
           <button role="tab" data-value="mac48">Mac · 48 GB</button>
         </div>
@@ -157,181 +207,113 @@
 
       <div class="profiles">
         <article class="profile" data-profile="flash" data-reveal style="--d:1">
-          <div class="pname">saias-flash</div>
-          <div class="pmodel">LFM3 1.7B</div>
-          <p class="pdesc">Fast and small. Everyday chat on any PC.</p>
+          <div class="pname">Flash</div>
+          <div class="pmodel">Instant answers</div>
+          <p class="pdesc">Quick everyday chat, even on a modest laptop.</p>
           <div class="pfoot">
             <span class="status flip">Runs here</span>
-            <div class="kv"><span>Context</span><b class="flip" data-ctx>262,144</b></div>
-            <div class="kv"><span>Runtime</span><b class="flip" data-rt>Vulkan</b></div>
+            <div class="kv"><span>Reads at once</span><b class="flip" data-ctx>~500 pages</b></div>
           </div>
         </article>
         <article class="profile" data-profile="omni" data-reveal style="--d:2">
-          <div class="pname">saias-omni</div>
-          <div class="pmodel">Qwen3.5 4B · vision</div>
-          <p class="pdesc">Light, sees images. The default brain of the Omni voice client.</p>
+          <div class="pname">Omni</div>
+          <div class="pmodel">Sees and talks</div>
+          <p class="pdesc">Light and quick, understands images. The brain of the Omni assistant.</p>
           <div class="pfoot">
             <span class="status flip">Runs here</span>
-            <div class="kv"><span>Context</span><b class="flip" data-ctx>262,144</b></div>
-            <div class="kv"><span>Runtime</span><b class="flip" data-rt>Vulkan</b></div>
+            <div class="kv"><span>Reads at once</span><b class="flip" data-ctx>~500 pages</b></div>
           </div>
         </article>
         <article class="profile" data-profile="smart" data-reveal style="--d:3">
-          <div class="pname">saias-smart</div>
-          <div class="pmodel">Ternary Bonsai 2 27B · vision</div>
-          <p class="pdesc">The agent and coding workhorse, in ternary weights.</p>
+          <div class="pname">Smart</div>
+          <div class="pmodel">Agents and code</div>
+          <p class="pdesc">The all-rounder for real work: research, documents, coding.</p>
           <div class="pfoot">
             <span class="status flip">Runs here</span>
-            <div class="kv"><span>Context</span><b class="flip" data-ctx>200,000</b></div>
-            <div class="kv"><span>Runtime</span><b class="flip" data-rt>CUDA</b></div>
+            <div class="kv"><span>Reads at once</span><b class="flip" data-ctx>~400 pages</b></div>
           </div>
         </article>
         <article class="profile" data-profile="pro" data-reveal style="--d:4">
-          <div class="pname">saias-pro</div>
-          <div class="pmodel">Inkling 2 Mini · vision</div>
-          <p class="pdesc">The most capable profile, with half a million tokens of context.</p>
+          <div class="pname">Pro</div>
+          <div class="pmodel">The most capable</div>
+          <p class="pdesc">For the hardest questions and whole books of context.</p>
           <div class="pfoot">
             <span class="status flip">Runs here</span>
-            <div class="kv"><span>Context</span><b class="flip" data-ctx>500,000</b></div>
-            <div class="kv"><span>Runtime</span><b class="flip" data-rt>CUDA</b></div>
+            <div class="kv"><span>Reads at once</span><b class="flip" data-ctx>~1,000 pages</b></div>
           </div>
         </article>
       </div>
-      <p class="profiles-note" data-reveal>When the catalog ships a better model, <span class="inline-code">saias-smart</span> stays <span class="inline-code">saias-smart</span>. Nothing to reconfigure in your tools. Plus <span class="inline-code">saias-image</span> for local image generation.</p>
     </div>
   </section>
 
-  <div class="wrap"><div class="divider"></div></div>
-
-  <!-- ============================================================ TERMINAL -->
+  <!-- ============================================================ UP TO DATE -->
   <section class="section">
     <div class="wrap split">
       <div>
-        <span class="eyebrow" data-reveal>One command</span>
-        <h2 class="h-section" data-reveal style="--d:1" >Zero decisions.</h2>
-        <p class="lead" data-reveal style="--d:2;margin-top:22px">The advisor reads your CPU, RAM, GPU and VRAM, then preselects only the profiles this PC can run. Everything it downloads is verified before use.</p>
+        <span class="eyebrow" data-reveal>Always up to date</span>
+        <h2 class="h-section" data-reveal style="--d:1">The newest local AI. <span class="grad">Delivered.</span></h2>
+        <p class="lead" data-reveal style="--d:2">Local AI moves every month. You don’t have to follow it. When a better model comes out, SAIAS tests it, ships it, and tells you. One click to update, one click to go back.</p>
         <ol class="steps-list">
-          <li data-reveal style="--d:3"><div><b>Reads your hardware</b><span>And suggests another drive if this one is too small.</span></div></li>
-          <li data-reveal style="--d:4"><div><b>Downloads and verifies</b><span>Runtimes and models, checked against the catalog’s sha256. Interrupted downloads resume.</span></div></li>
-          <li data-reveal style="--d:5"><div><b>Measures, then connects</b><span>Finds where each profile runs fastest, then wires up Hermes, OpenCode, Codex and Claude Code.</span></div></li>
+          <li data-reveal style="--d:3"><div><b>A better model is released</b><span>SAIAS evaluates it before it reaches you.</span></div></li>
+          <li data-reveal style="--d:4"><div><b>You get a notice</b><span>The app shows what changes and how big the download is.</span></div></li>
+          <li data-reveal style="--d:5"><div><b>One click</b><span>Same names, same tools, a smarter AI. Don’t like it? Roll back.</span></div></li>
         </ol>
       </div>
-      <div class="term" data-reveal="scale" style="--d:2">
-        <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>saias — install</div>
-        <div class="term-body" id="term" aria-label="Animated example of saias install"></div>
+      <div class="update-card" data-reveal="scale" style="--d:2" data-in>
+        <div class="update-head"><img src="assets/img/saias.svg" alt="" width="34" height="34"><div><b>Update available</b><span>New models selected for this PC</span></div></div>
+        <div class="update-rows">
+          <div class="update-row"><span>Smart</span><span class="old">v1.0</span><span class="arr">→</span><span class="new">v1.1</span></div>
+          <div class="update-row"><span>Pro</span><span class="old">v1.0</span><span class="arr">→</span><span class="new">v2.0</span></div>
+        </div>
+        <div class="update-bar"><i></i></div>
+        <div class="update-actions"><span class="btn btn-primary btn-sm">Update</span><span class="btn btn-ghost btn-sm">Later</span></div>
       </div>
     </div>
   </section>
 
-  <!-- =============================================================== BENTO -->
+  <!-- ============================================================ EASY -->
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="term" data-reveal="scale" style="--d:2">
+        <div class="term-bar"><div class="dots"><i></i><i></i><i></i></div>SAIAS setup</div>
+        <div class="term-body" id="term" aria-label="Animated example of the SAIAS setup"></div>
+      </div>
+      <div>
+        <span class="eyebrow" data-reveal>No headache</span>
+        <h2 class="h-section" data-reveal style="--d:1">Install. Chat. That’s it.</h2>
+        <p class="lead" data-reveal style="--d:2">No administrator rights, no command line needed, no model names to learn. The setup checks every download and can resume if your connection drops. Your existing AI tools are connected for you.</p>
+        <div class="hero-ctas" style="justify-content:flex-start;margin-top:30px;--d:3" data-reveal>
+          <a class="btn btn-primary" href="download.html" data-os-link><span>Download for <span data-os-label>Windows</span></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ FREE SOFTWARE -->
   <section class="section" style="padding-top:0">
     <div class="wrap">
-      <div class="section-head">
-        <span class="eyebrow" data-reveal>Under the hood</span>
-        <h2 class="h-section" data-reveal style="--d:1">Built for real work. <span class="faint">On hardware you already own.</span></h2>
+      <div class="section-head center">
+        <span class="eyebrow" data-reveal>Free software</span>
+        <h2 class="h-section" data-reveal style="--d:1">Yours. Not theirs.</h2>
+        <p class="lead" data-reveal style="--d:2">Cloud assistants run on someone else’s computer, under someone else’s rules. SAIAS runs on yours.</p>
       </div>
-      <div class="bento">
-        <article class="card span-4 wide" data-reveal data-in>
-          <span class="k">Hardware-aware</span>
-          <h3 class="h-card">Measured, not guessed.</h3>
-          <p>Reported memory doesn’t tell which GPU is faster. SAIAS loads each viable arrangement, times a prompt and an answer, and keeps the fastest. Hermes and Omni each get the placement measured for them.</p>
-          <div class="viz place" aria-hidden="true">
-            <div class="place-row"><span>iGPU</span><div class="place-track"><i data-w="38%"></i></div><span class="tag">—</span></div>
-            <div class="place-row best"><span>GPU 0</span><div class="place-track"><i data-w="92%"></i></div><span class="tag">FASTEST</span></div>
-            <div class="place-row"><span>GPU 0+1</span><div class="place-track"><i data-w="71%"></i></div><span class="tag">—</span></div>
-            <div class="place-row"><span>CPU</span><div class="place-track"><i data-w="17%"></i></div><span class="tag">—</span></div>
-          </div>
+      <div class="pillars">
+        <article class="card" data-reveal>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <h3 class="h-card">Local</h3><p>The AI runs on your machine. Once installed, it keeps working without internet.</p>
         </article>
-        <article class="card span-2" data-reveal style="--d:1" data-in>
-          <span class="k">Local-first</span>
-          <h3 class="h-card">Your hardware. Your data.</h3>
-          <p>No telemetry. Conversations, settings and models stay on your PC.</p>
-          <div class="viz local-viz" aria-hidden="true">
-            <span class="ring"></span><span class="ring"></span>
-            <span class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-            <span class="addr">127.0.0.1 only</span>
-          </div>
+        <article class="card" data-reveal style="--d:1">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <h3 class="h-card">Private</h3><p>No account, no telemetry. Your conversations and files never leave your PC.</p>
         </article>
-        <article class="card span-2" data-reveal data-in>
-          <span class="k">Always evolving</span>
-          <h3 class="h-card">Better models, same names.</h3>
-          <p>Each release ships the best open-weight models available. Pin a version if you prefer.</p>
-          <div class="viz timeline" aria-hidden="true">
-            <div class="tnode" style="--t:0"><i></i>1.0</div>
-            <div class="tnode" style="--t:1"><i></i>1.1</div>
-            <div class="tnode" style="--t:2"><i></i>2.0</div>
-          </div>
-          <div class="cmd-row"><span class="chip">saias update</span><span class="chip">saias rollback</span></div>
+        <article class="card" data-reveal style="--d:2">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
+          <h3 class="h-card">Open source</h3><p>Every line is public under GPL-3.0. Free to use, study, change and share.</p>
         </article>
-        <article class="card span-2" data-reveal style="--d:1" data-in>
-          <span class="k">Agentic by design</span>
-          <h3 class="h-card">Web search, no API key.</h3>
-          <p>A built-in MCP server searches DuckDuckGo and Bing and reads pages and PDFs. Hermes Agent comes set up.</p>
-          <div class="viz chips" aria-hidden="true">
-            <span class="chip" style="--d:0">web_search</span>
-            <span class="chip" style="--d:1">web_fetch</span>
-            <span class="chip" style="--d:2">web_research</span>
-            <span class="chip model" style="--d:3"><span class="led"></span>Hermes Agent</span>
-          </div>
+        <article class="card" data-reveal style="--d:3">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/></svg></span>
+          <h3 class="h-card">Transparent</h3><p>It goes online only to fetch models and updates, or to search the web when you ask. That’s the full list.</p>
         </article>
-        <article class="card span-2" data-reveal style="--d:2" data-in>
-          <span class="k">Reasoning, translated</span>
-          <h3 class="h-card">One dial for every model.</h3>
-          <p>Send the standard <span class="inline-code">reasoning_effort</span>. The hub maps it to whatever the model behind the profile understands.</p>
-          <div class="viz dial" aria-hidden="true"><span class="on">none</span><span class="on">min</span><span class="on">low</span><span class="on">med</span><span>high</span><span>xhigh</span></div>
-        </article>
-        <article class="card span-3" data-reveal data-in>
-          <span class="k">Drop-in APIs</span>
-          <h3 class="h-card">OpenAI and Anthropic, on localhost.</h3>
-          <p>Chat Completions, Responses and the Anthropic Messages API, served by one hub. Any OpenAI-compatible tool just works.</p>
-<pre class="viz snippet" aria-label="Example request"><span class="t-d"># any API key works locally</span>
-<span class="t-p">curl</span> http://127.0.0.1:8090/v1/chat/completions \
-  -d <span class="t-y">'{"model": "saias-pro",
-       "messages": [{"role": "user", "content": "Hi"}]}'</span></pre>
-        </article>
-        <article class="card span-3" data-reveal style="--d:1" data-in>
-          <span class="k">Images, locally</span>
-          <h3 class="h-card">Create images without the cloud.</h3>
-          <p><span class="inline-code">saias-image</span> runs DreamShaper 8 LCM in SAIAS Chat on Windows. Prompts and pictures stay with the conversation.</p>
-          <div class="viz pix" aria-hidden="true"></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================================================== TOOLS -->
-  <section class="section" style="padding-top:0" aria-label="Works with your tools">
-    <div class="wrap section-head center">
-      <span class="eyebrow" data-reveal>Works with your tools</span>
-      <h2 class="h-section" data-reveal style="--d:1">Connected for you.</h2>
-      <p class="lead" data-reveal style="--d:2"><span class="inline-code">saias connect</span> sets up every tool it finds, and keeps a backup of each config file it touches.</p>
-    </div>
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="tool"><i></i>Hermes Agent <small>/model custom:saias</small></span>
-        <span class="tool"><i></i>OpenCode <small>saias/saias-pro</small></span>
-        <span class="tool"><i></i>Codex <small>--profile saias</small></span>
-        <span class="tool"><i></i>Claude Code <small>saias claude</small></span>
-        <span class="tool"><i></i>SAIAS Chat <small>:8090/saias/chat</small></span>
-        <span class="tool"><i></i>Llama Chat <small>:8090</small></span>
-        <span class="tool"><i></i>Omni <small>saias omni</small></span>
-        <span class="tool"><i></i>Hermes Agent <small>/model custom:saias</small></span>
-        <span class="tool"><i></i>OpenCode <small>saias/saias-pro</small></span>
-        <span class="tool"><i></i>Codex <small>--profile saias</small></span>
-        <span class="tool"><i></i>Claude Code <small>saias claude</small></span>
-        <span class="tool"><i></i>SAIAS Chat <small>:8090/saias/chat</small></span>
-        <span class="tool"><i></i>Llama Chat <small>:8090</small></span>
-        <span class="tool"><i></i>Omni <small>saias omni</small></span>
-      </div>
-    </div>
-    <div class="marquee rev" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="tool"><i></i>Continue</span><span class="tool"><i></i>Cline</span><span class="tool"><i></i>Aider</span>
-        <span class="tool"><i></i>Any OpenAI-compatible client <small>base URL :8090/v1</small></span>
-        <span class="tool"><i></i>Anthropic Messages <small>/v1/messages</small></span>
-        <span class="tool"><i></i>Continue</span><span class="tool"><i></i>Cline</span><span class="tool"><i></i>Aider</span>
-        <span class="tool"><i></i>Any OpenAI-compatible client <small>base URL :8090/v1</small></span>
-        <span class="tool"><i></i>Anthropic Messages <small>/v1/messages</small></span>
       </div>
     </div>
   </section>
@@ -340,21 +322,22 @@
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow" data-reveal>How SAIAS compares</span>
-        <h2 class="h-section" data-reveal style="--d:1">The model is chosen for you. <span class="faint">That’s the point.</span></h2>
+        <span class="eyebrow" data-reveal>Compared</span>
+        <h2 class="h-section" data-reveal style="--d:1">The power of the cloud. <span class="faint">The privacy of your desk.</span></h2>
       </div>
       <div class="table-wrap" data-reveal style="--d:2">
         <table class="compare">
-          <thead><tr><th></th><th class="us">SAIAS</th><th>Ollama</th><th>LM Studio</th><th>Jan</th></tr></thead>
+          <thead><tr><th></th><th class="us">SAIAS</th><th>Cloud chatbots</th><th>Other local AI apps</th></tr></thead>
           <tbody>
-            <tr><th>Who picks the model</th><td class="us">The catalog, for your hardware</td><td>You, by name</td><td>You, in a model browser</td><td>You</td></tr>
-            <tr><th>Model names in your tools</th><td class="us">Stable profiles (<span class="inline-code">saias-pro</span>)</td><td>Model tags</td><td>Model files</td><td>Model names</td></tr>
-            <tr><th>Agent tools set up for you</th><td class="us">Hermes, OpenCode, Codex, Claude Code, web search</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-            <tr><th>Open source</th><td class="us"><span class="yes">Yes</span> · GPL-3.0</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+            <tr><th>Your data</th><td class="us">Stays on your PC</td><td>Sent to their servers</td><td>Stays on your PC</td></tr>
+            <tr><th>Choosing a model</th><td class="us">Done for you, for your hardware</td><td>Done for you</td><td>Up to you</td></tr>
+            <tr><th>Keeping up with new models</th><td class="us">Automatic, one click</td><td>Automatic</td><td>Search, compare, download yourself</td></tr>
+            <tr><th>Price</th><td class="us">Free</td><td>Subscription for the best models</td><td>Free or paid</td></tr>
+            <tr><th>Account</th><td class="us">None</td><td>Required</td><td>Usually none</td></tr>
+            <tr><th>Web search, agent, voice</th><td class="us">Built in</td><td>Built in</td><td class="no">Rarely</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="compare-note" data-reveal>SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better choices when you want to pick and try many models yourself.</p>
     </div>
   </section>
 
@@ -364,37 +347,31 @@
       <div class="omni-teaser" data-reveal="scale">
         <div class="copy">
           <span class="eyebrow">Meet Omni</span>
-          <h2 class="h-section">Say <span style="color:var(--green);text-shadow:0 0 40px rgba(88,247,119,.5)">“Hey Omni”.</span></h2>
-          <p class="lead" style="color:#a7ccb0">A voice assistant with a holographic interface. He wakes, listens, and does real things through your tools, on a SAIAS model running on your PC.</p>
+          <h2 class="h-section">The assistant that <span style="color:var(--green);text-shadow:0 0 40px rgba(88,247,119,.5)">replaces them all.</span></h2>
+          <p class="lead" style="color:#a7ccb0">Alexa, Siri, Google Assistant, ChatGPT: one private voice assistant instead. Omni remembers you, sees, searches, creates images, runs your home and follows you from your PC to your phone.</p>
           <div><a class="btn btn-ghost" href="omni.html">Discover Omni <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div>
         </div>
         <div class="stage">
           <canvas id="omni-teaser-canvas" aria-label="Omni's reactor, animated"></canvas>
           <div class="hud-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="hud-label" style="top:30px;right:66px"><span class="led"></span><span id="teaser-state">Standby</span></div>
-          <div class="hud-label" style="bottom:30px;left:66px;color:#a7ccb0">saias-omni · local</div>
+          <div class="hud-label" style="bottom:30px;left:66px;color:#a7ccb0">“Hey Omni”</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============================================================ PRIVACY -->
-  <section class="section" style="padding-top:0">
-    <div class="wrap split">
-      <div>
-        <span class="eyebrow" data-reveal>Privacy</span>
-        <h2 class="h-section" data-reveal style="--d:1">Quiet by default.</h2>
-        <p class="lead" data-reveal style="--d:2" >SAIAS sends no telemetry. The hub listens on <span class="inline-code">127.0.0.1</span> only, and goes online for a short, known list of reasons. Opening it to other devices takes an explicit setting and an API key.</p>
-      </div>
-      <div class="manifest" data-reveal="scale" style="--d:2">
-        <header><span>outbound connections</span><span>complete list</span></header>
-        <ul>
-          <li><span>Model catalog</span><code>github.com</code></li>
-          <li><span>Runtimes and models</span><code>github.com · huggingface.co</code></li>
-          <li><span>Node.js, if missing</span><code>nodejs.org</code></li>
-          <li><span>Web tools, when a model searches</span><code>search engines · pages read</code></li>
-          <li class="never"><span>Your conversations</span><code>never</code></li>
-        </ul>
+  <!-- =============================================================== TOOLS -->
+  <section class="section" style="padding-top:0" aria-label="Works with your tools">
+    <div class="wrap section-head center">
+      <span class="eyebrow" data-reveal>Already use AI tools?</span>
+      <h2 class="h-section" data-reveal style="--d:1">They work too.</h2>
+      <p class="lead" data-reveal style="--d:2">SAIAS connects the coding and agent tools it finds on your PC, and speaks the same language as the OpenAI and Anthropic APIs.</p>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="tool"><i></i>Hermes Agent</span><span class="tool"><i></i>OpenCode</span><span class="tool"><i></i>Codex</span><span class="tool"><i></i>Claude Code</span><span class="tool"><i></i>Continue</span><span class="tool"><i></i>Cline</span><span class="tool"><i></i>Aider</span><span class="tool"><i></i>Omni</span>
+        <span class="tool"><i></i>Hermes Agent</span><span class="tool"><i></i>OpenCode</span><span class="tool"><i></i>Codex</span><span class="tool"><i></i>Claude Code</span><span class="tool"><i></i>Continue</span><span class="tool"><i></i>Cline</span><span class="tool"><i></i>Aider</span><span class="tool"><i></i>Omni</span>
       </div>
     </div>
   </section>
@@ -404,7 +381,7 @@
     <div class="final-glow" aria-hidden="true"></div>
     <div class="wrap" style="position:relative;display:grid;justify-items:center;gap:28px">
       <span class="eyebrow" data-reveal>Get started</span>
-      <h2 class="h-display" data-reveal style="--d:1">Pick a profile.<br><span class="grad">We’ll do the rest.</span></h2>
+      <h2 class="h-display" data-reveal style="--d:1">Your AI.<br><span class="grad">Your rules.</span></h2>
       <div class="hero-ctas" data-reveal style="--d:2">
         <a class="btn btn-primary" href="download.html" data-os-link><span>Download for <span data-os-label>Windows</span></span></a>
         <a class="btn btn-ghost" href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">Star on GitHub</a>
@@ -420,9 +397,9 @@
         <a class="brand" href="index.html"><img src="assets/img/saias.svg" alt="" width="30" height="30">SAIAS</a>
         <p style="margin-top:18px;max-width:300px">Self-updating Artificial Intelligence Agent System. Local AI, always up to date.</p>
       </div>
-      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="index.html#profiles">Profiles</a></li><li><a href="omni.html">Omni</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Product</h4><ul><li><a href="index.html">Overview</a></li><li><a href="index.html#what">Features</a></li><li><a href="omni.html">Omni</a></li><li><a href="download.html">Download</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="https://github.com/saias-o/saias-llm" target="_blank" rel="noopener">GitHub</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a></li><li><a href="https://github.com/saias-o/saias-llm/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a></li></ul></div>
-      <div><h4>Omni</h4><ul><li><a href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a></li><li><a href="omni.html#run">Run with SAIAS</a></li><li><a href="omni.html#playground">Playground</a></li></ul></div>
+      <div><h4>Omni</h4><ul><li><a href="https://github.com/saias-o/Omni" target="_blank" rel="noopener">Omni on GitHub</a></li><li><a href="omni.html#what">What Omni does</a></li><li><a href="omni.html#get">Get Omni</a></li></ul></div>
     </div>
     <div class="footer-bottom"><span>SAIAS is free software under GPL-3.0. Model licenses are shown and accepted during installation.</span><span>Your hardware, your data.</span></div>
     <div class="footer-word" aria-hidden="true">SAIAS</div>
