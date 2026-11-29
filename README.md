@@ -154,9 +154,11 @@ saias omni --open
 Invoke `./saias` on macOS and Linux or `.\saias.cmd` in Windows PowerShell if
 SAIAS is outside your PATH. Omni defaults to `saias-omni`, the lightweight
 vision profile preselected by the SAIAS installer on supported platforms.
-In Omni's **Settings**, choose any profile served by SAIAS. The browser
-remembers the choice and uses it from the next message. Use `--profile smart`
-to change the launch default. If `saias-omni` is missing, add it in the SAIAS
+In Omni's **Settings**, choose any profile served by SAIAS, or **Claude**,
+which answers in the cloud on your own Claude Code login, as Omni does outside
+SAIAS (`opus` by default; set `OMNI_CLAUDE_MODEL` to use another Claude model).
+The browser remembers the choice and uses it from the next message. Use
+`--profile smart` to change the launch default. If `saias-omni` is missing, add it in the SAIAS
 installer or select an installed profile in Settings.
 In Chrome or Edge, click the page, allow the microphone and say **“Hey Omni”**.
 You can also type a message. Press Ctrl+C in the terminal to stop Omni.

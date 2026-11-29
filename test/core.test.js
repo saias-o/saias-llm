@@ -109,3 +109,24 @@ test('codex config: SAIAS tables are replaced, other settings kept', () => {
   assert.ok(!out.includes('saias'));
   assert.ok(out.includes('[a]') && out.includes('[b]') && out.includes('model = "x"'));
 });
+
+test('Omni keeps Claude: the launcher records what it pointed at the hub, to give it back', () => {
+  const { replaced, CLAUDE } = require('../src/integrations/omni');
+  const { environment } = require('../src/integrations/claude');
+  assert.equal(CLAUDE.cloud, true);
+  assert.ok(!CLAUDE.id.startsWith('saias-'));
+  const before = { PATH: '/bin', ANTHROPIC_API_KEY: 'sk-own', ANTHROPIC_BASE_URL: 'https://proxy.example', OTHER: 'x' };
+  const saved = process.env;
+  process.env = before;
+  let after;
+  try { after = { ...environment({ id: 'saias-omni' }), ANTHROPIC_BASE_URL: 'http://127.0.0.1:8090/client/omni', MAX_THINKING_TOKENS: '0' }; }
+  finally { process.env = saved; }
+  const original = replaced(before, after);
+  assert.equal(original.ANTHROPIC_API_KEY, 'sk-own');
+  assert.equal(original.ANTHROPIC_BASE_URL, 'https://proxy.example');
+  assert.equal(original.ANTHROPIC_AUTH_TOKEN, null);
+  assert.equal(original.ANTHROPIC_MODEL, null);
+  assert.equal(original.CLAUDE_CODE_SUBAGENT_MODEL, null);
+  assert.equal(original.MAX_THINKING_TOKENS, null);
+  assert.equal('PATH' in original || 'OTHER' in original, false);
+});

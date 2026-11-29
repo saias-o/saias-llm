@@ -10,6 +10,19 @@ const { ensureRunning } = require('../hub-client');
 const { environment } = require('./claude');
 const ui = require('../ui');
 
+// Claude in the cloud, on the user's own Claude Code login, as Omni runs outside SAIAS. Omni lists
+// it in Settings next to the SAIAS profiles; OMNI_CLAUDE_MODEL picks another Claude model.
+const CLAUDE = { id: process.env.OMNI_CLAUDE_MODEL || 'opus', name: 'Claude', vision: true, cloud: true };
+
+// The Claude Code variables pointed at the hub, with the values they had before (null when unset),
+// so that Omni can give them back to a session on the Claude entry.
+function replaced(before, after) {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  return Object.fromEntries([...keys]
+    .filter(key => /^(ANTHROPIC_|CLAUDE_CODE_|MAX_THINKING_TOKENS$)/.test(key) && before[key] !== after[key])
+    .map(key => [key, before[key] ?? null]));
+}
+
 async function launch(args) {
   const { values } = parseArgs({
     args,
@@ -37,17 +50,22 @@ async function launch(args) {
   }));
   const model = values.profile ? pickModel(models, values.profile) : { id: 'saias-omni' };
   ui.info(`Omni defaults to ${model.id} through ${HUB_URL}`);
+  ui.info(`Claude (${CLAUDE.id}, your Claude Code login) stays available in Omni's Settings.`);
+  const claudeCode = {
+    ...environment(model),
+    // The hub runs the model with the placement measured for Omni (at least 20,000 tokens).
+    ANTHROPIC_BASE_URL: `${HUB_URL}/client/omni`,
+    MAX_THINKING_TOKENS: process.env.MAX_THINKING_TOKENS ?? '0',
+  };
   const child = spawn(process.execPath, values.open ? [entry, '--open'] : [entry], {
     cwd,
     env: {
-      ...environment(model),
-      // The hub runs the model with the placement measured for Omni (at least 20,000 tokens).
-      ANTHROPIC_BASE_URL: `${HUB_URL}/client/omni`,
+      ...claudeCode,
       OMNI_MODEL: model.id,
-      OMNI_SAIAS_MODELS: JSON.stringify(models),
+      OMNI_SAIAS_MODELS: JSON.stringify([...models, CLAUDE]),
+      OMNI_CLAUDE_ENV: JSON.stringify(replaced(process.env, claudeCode)),
       OMNI_BRAIN: 'claude',
       OMNI_EFFORT: process.env.OMNI_EFFORT ?? 'low',
-      MAX_THINKING_TOKENS: process.env.MAX_THINKING_TOKENS ?? '0',
       VITE_BACKEND: 'bridge',
     },
     stdio: 'inherit',
@@ -61,4 +79,4 @@ async function launch(args) {
   });
 }
 
-module.exports = { launch };
+module.exports = { launch, replaced, CLAUDE };
