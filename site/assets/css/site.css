@@ -907,3 +907,36 @@ kbd { display: inline-grid; place-items: center; min-width: 40px; height: 36px; 
   .hero2-hint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .js .hero2 .after { opacity: 1; transform: none; filter: none; } }
+
+/* ================================================================ LANGUAGES */
+.i18n-wait body { visibility: hidden; }
+.term-body .lbl { display: inline-block; min-width: 12ch; }
+
+/* Scripts without Latin letter forms: no negative tracking, no small caps
+   spacing, a little more room between lines. */
+:lang(zh) *, :lang(hi) *, :lang(bn) *, :lang(ar) *, :lang(ur) * { letter-spacing: 0 !important; }
+:lang(hi) :is(h1, h2, h3, .h-display, .h-section, .hero2-title, .statement p),
+:lang(bn) :is(h1, h2, h3, .h-display, .h-section, .hero2-title, .statement p),
+:lang(ar) :is(h1, h2, h3, .h-display, .h-section, .hero2-title, .statement p),
+:lang(ur) :is(h1, h2, h3, .h-display, .h-section, .hero2-title, .statement p) { line-height: 1.3; }
+:lang(zh) :is(h1, h2, h3, .h-display, .h-section, .hero2-title, .statement p) { line-height: 1.2; }
+:lang(hi) body, :lang(bn) body, :lang(ar) body, :lang(ur) body { line-height: 1.75; }
+:lang(zh) body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', var(--sans); }
+:lang(hi) body { font-family: 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', var(--sans); }
+:lang(bn) body { font-family: 'Nirmala UI', 'Noto Sans Bengali', 'Kohinoor Bangla', var(--sans); }
+:lang(ar) body { font-family: 'Segoe UI', 'Noto Sans Arabic', 'Geeza Pro', var(--sans); }
+:lang(ur) body { font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Segoe UI', 'Noto Sans Arabic', var(--sans); }
+:lang(ur) :is(h1, h2, .h-display, .h-section, .hero2-title) { line-height: 1.6; }
+
+/* Right to left: mirror arrows, keep code and terminals left to right. */
+[dir='rtl'] .arrow, [dir='rtl'] .link-arrow svg { transform: scaleX(-1); }
+[dir='rtl'] .btn:hover .arrow { transform: scaleX(-1) translateX(3px); }
+[dir='rtl'] .link-arrow:hover svg { transform: scaleX(-1) translateX(3px); }
+[dir='rtl'] :is(.codebox, pre, code, .snippet, .term, .mock, .scan dd, .inline-code) { direction: ltr; unicode-bidi: isolate; }
+[dir='rtl'] .mock { text-align: left; }
+[dir='rtl'] .profile .flip, [dir='rtl'] .kv b { text-align: left; }
+[dir='rtl'] .marquee-track { animation-direction: reverse; }
+[dir='rtl'] .marquee.rev .marquee-track { animation-direction: normal; }
+[dir='rtl'] .rivals span::after { transform-origin: right; }
+[dir='rtl'] .hero2::before { mask-image: radial-gradient(ellipse 80% 80% at 40% 50%, #000 20%, transparent 85%); -webkit-mask-image: radial-gradient(ellipse 80% 80% at 40% 50%, #000 20%, transparent 85%); }
+[dir='rtl'] .hero2-hint { right: auto; left: var(--gutter); }

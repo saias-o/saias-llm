@@ -1,13 +1,14 @@
 /* Omni scenes: the teaser on the home page, the hero conversation on the Omni
    page, and the playground that maps buttons to Omni's real UI tools. */
-(() => {
+(window.SAIAS_I18N ? window.SAIAS_I18N.ready : Promise.resolve()).then(() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = (k, en, v) => (window.SAIAS_I18N ? window.SAIAS_I18N.t(k, en, v) : en);
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 400) : ms));
   if (!window.OmniReactor) return;
 
-  const STATE_LABEL = { idle: 'Standby', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' };
+  const STATE_LABEL = { idle: T('st.idle', 'Standby'), listening: T('st.listening', 'Listening'), thinking: T('st.thinking', 'Thinking'), speaking: T('st.speaking', 'Speaking') };
 
   /* ------------------------------------------------- decoding headline */
   const decode = (el) => {
@@ -58,10 +59,10 @@
       for (let i = 1; i <= text.length; i++) { t.textContent = text.slice(0, i); await wait(speed); }
     };
     const SCRIPT = [
-      ['Send the photo I just took to my PC.', 'Sending to your PC', 'Done. It’s in your Pictures folder.'],
-      ['Turn off the living room lights.', 'Talking to your home', 'Lights off. Anything else?'],
-      ['Remember that I’m allergic to peanuts.', 'Saving to memory', 'Noted. I’ll keep it in mind for recipes and restaurants.'],
-      ['What’s happening in AI this week?', 'Searching the web', 'Three stories stand out. The sources are on screen.'],
+      [T('o.q1', 'Send the photo I just took to my PC.'), T('o.s1', 'Sending to your PC'), T('o.a1', 'Done. It’s in your Pictures folder.')],
+      [T('o.q2', 'Turn off the living room lights.'), T('o.s2', 'Talking to your home'), T('o.a2', 'Lights off. Anything else?')],
+      [T('o.q3', 'Remember that I’m allergic to peanuts.'), T('o.s3', 'Saving to memory'), T('o.a3', 'Noted. I’ll keep it in mind for recipes and restaurants.')],
+      [T('o.q4', 'What’s happening in AI this week?'), T('o.s4', 'Searching the web'), T('o.a4', 'Three stories stand out. The sources are on screen.')],
     ];
     if (ampEl) setInterval(() => { ampEl.textContent = (r.amp * 100).toFixed(0).padStart(2, '0'); }, 120);
     (async () => {
@@ -69,11 +70,11 @@
       for (;;) {
         const [ask, tool, reply] = SCRIPT[k++ % SCRIPT.length];
         set('idle');
-        line.innerHTML = '<span class="who">Omni</span>Say “Hey Omni”';
+        line.innerHTML = `<span class="who">Omni</span>${T('o.say', 'Say “Hey Omni”')}`;
         await wait(2600);
         r.effect('pulse');
         set('listening');
-        await type('You', ask, 42);
+        await type(T('o.you', 'You'), ask, 42);
         await wait(500);
         set('thinking');
         line.innerHTML = `<span class="who">Omni</span><span style="color:#58f777">${tool}</span> …`;
@@ -86,4 +87,4 @@
     })();
   }
 
-})();
+});

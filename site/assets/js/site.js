@@ -1,7 +1,7 @@
 /* Shared behaviour for every page: nav, reveals, copy buttons, spotlight
    cards, OS detection, segmented controls. Page-specific scenes live in their
    own sections below and only run when their markup is present. */
-(() => {
+(window.SAIAS_I18N ? window.SAIAS_I18N.ready : Promise.resolve()).then(() => {
   const doc = document.documentElement;
   doc.classList.remove('no-js');
   doc.classList.add('js');
@@ -9,6 +9,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const T = (k, en, v) => (window.SAIAS_I18N ? window.SAIAS_I18N.t(k, en, v) : en);
 
   requestAnimationFrame(() => requestAnimationFrame(() => doc.classList.add('ready')));
   setTimeout(() => doc.classList.add('ready'), 300);
@@ -43,7 +44,7 @@
     : /linux|android|x11/.test(plat) || /Linux/.test(ua) ? 'linux' : 'windows';
   // On a phone, SAIAS is for "your PC", not for the phone's own OS.
   const mobile = /Android|iPhone|iPad|iPod/.test(ua);
-  const osName = mobile ? 'your PC' : { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os];
+  const osName = mobile ? T('os.yourpc', 'your PC') : { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os];
   $$('[data-os-label]').forEach((el) => { el.textContent = osName; });
   if (!mobile) $$('[data-os-link]').forEach((el) => { el.href = el.getAttribute('href').split('#')[0] + '#' + os; });
 
@@ -123,7 +124,7 @@
     const words = [];
     tpl.content.childNodes.forEach((node) => {
       const hl = node.nodeType === 1;
-      node.textContent.split(/(\s+)/).forEach((part) => {
+      node.textContent.split(/(\s+)/).flatMap((part) => (/\s/.test(part) || part.length < 6 || !/[\u3000-\u9fff]/.test(part) ? [part] : part.match(/[^，。、；：！？]+[，。、；：！？]?/g) || [part])).forEach((part) => {
         if (!part) return;
         if (/^\s+$/.test(part)) { p.append(part); return; }
         const s = document.createElement('span');
@@ -219,15 +220,15 @@
   const term = $('#term');
   if (term) {
     const SCRIPT = [
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Your PC     </span> NVIDIA graphics · 8 GB · 32 GB memory', 600],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Picked      </span> <span class="t-m">Pro</span> · <span class="t-m">Smart</span> · <span class="t-m">Flash</span> · <span class="t-m">Omni</span>', 800],
-      ['out', '<span class="t-p">↓</span> Pro          <span class="bar"><i></i></span><span class="t-g">checked ✓</span>', 1200],
-      ['out', '<span class="t-p">↓</span> Smart        <span class="bar"><i></i></span><span class="t-g">checked ✓</span>', 1200],
-      ['out', '<span class="t-p">↓</span> Web search   <span class="bar"><i></i></span><span class="t-g">ready ✓</span>', 1200],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Tuning      </span> finding the fastest setup… <span class="t-m">done</span>', 1000],
-      ['out', '<span class="t-d">◇</span> <span class="t-c">Your tools  </span> connected for you', 600],
+      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.pc', 'Your PC')}</span> ${T('term.pcval', 'NVIDIA graphics · 8 GB · 32 GB memory')}`, 600],
+      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.picked', 'Picked')}</span> <span class="t-m">Pro</span> · <span class="t-m">Smart</span> · <span class="t-m">Flash</span> · <span class="t-m">Omni</span>`, 800],
+      ['out', `<span class="t-p">↓</span> <span class="lbl">Pro</span><span class="bar"><i></i></span><span class="t-g">${T('term.checked', 'checked ✓')}</span>`, 1200],
+      ['out', `<span class="t-p">↓</span> <span class="lbl">Smart</span><span class="bar"><i></i></span><span class="t-g">${T('term.checked', 'checked ✓')}</span>`, 1200],
+      ['out', `<span class="t-p">↓</span> <span class="lbl">${T('term.web', 'Web search')}</span><span class="bar"><i></i></span><span class="t-g">${T('term.ready', 'ready ✓')}</span>`, 1200],
+      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.tuning', 'Tuning')}</span> ${T('term.tuningval', 'finding the fastest setup…')} <span class="t-m">${T('term.done', 'done')}</span>`, 1000],
+      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.tools', 'Your tools')}</span> ${T('term.toolsval', 'connected for you')}`, 600],
       ['out', '', 200],
-      ['out', '<span class="t-g">✓ All set.</span> <span class="t-c">Say hello.</span>', 300],
+      ['out', `<span class="t-g">${T('term.allset', '✓ All set.')}</span> <span class="t-c">${T('term.hello', 'Say hello.')}</span>`, 300],
     ];
     let running = false;
     let visible = false;
@@ -269,35 +270,36 @@
     const MACHINES = {
       // Pages are context at roughly 500 tokens a page.
       laptop: {
-        spec: 'A laptop with <b>8 GB</b> of memory and no gaming graphics card',
-        omni: ['ok', '~500 pages'],
-        flash: ['ok', '~500 pages'],
-        smart: ['slow', '~30 pages'],
+        spec: T('m.laptop', 'A laptop with <b>8 GB</b> of memory and no gaming graphics card'),
+        omni: ['ok', '500'],
+        flash: ['ok', '500'],
+        smart: ['slow', '30'],
         pro: ['no', '—'],
       },
       nvidia: {
-        spec: 'A PC with an <b>NVIDIA</b> card (8 GB) and <b>32 GB</b> of memory',
-        omni: ['ok', '~500 pages'],
-        flash: ['ok', '~500 pages'],
-        smart: ['ok', '~400 pages'],
-        pro: ['ok', '~1,000 pages'],
+        spec: T('m.nvidia', 'A PC with an <b>NVIDIA</b> card (8 GB) and <b>32 GB</b> of memory'),
+        omni: ['ok', '500'],
+        flash: ['ok', '500'],
+        smart: ['ok', '400'],
+        pro: ['ok', '1,000'],
       },
       mac16: {
-        spec: 'A Mac with <b>Apple Silicon</b> and <b>16 GB</b> of memory',
-        omni: ['ok', '~500 pages'],
-        flash: ['ok', '~500 pages'],
-        smart: ['ok', '~400 pages'],
+        spec: T('m.mac16', 'A Mac with <b>Apple Silicon</b> and <b>16 GB</b> of memory'),
+        omni: ['ok', '500'],
+        flash: ['ok', '500'],
+        smart: ['ok', '400'],
         pro: ['no', '—'],
       },
       mac48: {
-        spec: 'A Mac with <b>Apple Silicon</b> and <b>48 GB</b> of memory or more',
-        omni: ['ok', '~500 pages'],
-        flash: ['ok', '~500 pages'],
-        smart: ['ok', '~400 pages'],
-        pro: ['ok', '~400 pages'],
+        spec: T('m.mac48', 'A Mac with <b>Apple Silicon</b> and <b>48 GB</b> of memory or more'),
+        omni: ['ok', '500'],
+        flash: ['ok', '500'],
+        smart: ['ok', '400'],
+        pro: ['ok', '400'],
       },
     };
-    const LABEL = { ok: 'Runs here', slow: 'Runs, slowly', no: 'Too much for this PC' };
+    const LABEL = { ok: T('p.ok', 'Runs here'), slow: T('p.slow', 'Runs, slowly'), no: T('p.no', 'Too much for this PC') };
+    const pages = (n) => (n === '—' ? n : T('p.pages', '~{n} pages', { n }));
     const spec = $('#machine-spec');
     const apply = (id, first) => {
       const m = MACHINES[id];
@@ -307,7 +309,7 @@
         const run = () => {
           card.dataset.s = s;
           $('.status', card).textContent = LABEL[s];
-          $('[data-ctx]', card).textContent = ctx;
+          $('[data-ctx]', card).textContent = pages(ctx);
           card.classList.remove('swap');
         };
         if (first) { run(); return; }
@@ -358,4 +360,4 @@
     segments.get(osSeg)?.(initial);
     show(initial);
   }
-})();
+});

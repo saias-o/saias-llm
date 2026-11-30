@@ -1,12 +1,13 @@
 /* Home hero: SAIAS reads this device in the browser (nothing is sent), says
    what it would install here, and a silicon die powers up in 3D with the
    SAIAS mark raised on it. The die reacts to the pointer, clicks and keys. */
-(() => {
+(window.SAIAS_I18N ? window.SAIAS_I18N.ready : Promise.resolve()).then(() => {
   const hero = document.querySelector('.hero2');
   if (!hero) return;
   const $ = (s, r = document) => r.querySelector(s);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+  const T = (k, en, v) => (window.SAIAS_I18N ? window.SAIAS_I18N.t(k, en, v) : en);
 
   /* =================================================================== scan */
   const ua = navigator.userAgent;
@@ -49,32 +50,33 @@
 
   let name = gpu.replace(/^NVIDIA\s+/i, '').replace(/^AMD\s+/i, '');
   if (kind === 'apple' && !/^apple m/i.test(gpu)) name = 'Mac';
-  if (name.length > 34 || !name) name = kind === 'apple' ? 'Mac' : 'computer';
+  if (name.length > 34 || !name) name = kind === 'apple' ? 'Mac' : T('h.computer', 'computer');
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const hw = `<span class="hw">${esc(name)}</span>`;
 
+  const ready = T('h.ready', 'Your {hw} is ready for <span class="grad">its own AI.</span>', { hw });
   const TITLE = {
-    nvidia: `Your ${hw} is ready for <span class="grad">its own AI.</span>`,
-    apple: `Your ${hw} is ready for <span class="grad">its own AI.</span>`,
-    radeon: `Your ${hw} is ready for <span class="grad">its own AI.</span>`,
-    integrated: `Even your ${hw} can run <span class="grad">its own AI.</span>`,
-    unknown: `Your <span class="hw">computer</span> is ready for <span class="grad">its own AI.</span>`,
-    phone: `Your AI lives on <span class="hw">your PC.</span> <span class="grad">And in your pocket.</span>`,
+    nvidia: ready,
+    apple: ready,
+    radeon: ready,
+    integrated: T('h.even', 'Even your {hw} can run <span class="grad">its own AI.</span>', { hw }),
+    unknown: T('h.ready', 'Your {hw} is ready for <span class="grad">its own AI.</span>', { hw: `<span class="hw">${T('h.computer', 'computer')}</span>` }),
+    phone: T('h.phone', 'Your AI lives on <span class="hw">your PC.</span> <span class="grad">And in your pocket.</span>'),
   };
   const lowMem = mem && mem < 8;
   const VERDICT = {
-    nvidia: [['Flash', 'ok'], ['Omni', lowMem ? 'maybe' : 'ok', lowMem ? 'needs 8 GB' : ''], ['Smart', 'ok'], ['Pro', 'maybe', 'with 32 GB RAM']],
-    apple: [['Flash', 'ok'], ['Omni', 'ok'], ['Smart', 'ok', '16 GB+'], ['Pro', 'maybe', 'with 48 GB']],
-    radeon: [['Flash', 'ok'], ['Omni', 'ok'], ['Smart', 'maybe', 'slower'], ['Pro', 'no', 'needs NVIDIA']],
-    integrated: [['Flash', 'ok'], ['Omni', lowMem ? 'maybe' : 'ok', lowMem ? 'needs 8 GB' : ''], ['Smart', 'maybe', 'slow here'], ['Pro', 'no', 'too heavy']],
-    unknown: [['Flash', 'ok'], ['Omni', 'maybe', '8 GB RAM'], ['Smart', 'maybe'], ['Pro', 'maybe']],
-    phone: [['SAIAS', 'ok', 'on your PC'], ['Omni', 'ok', 'on this phone']],
+    nvidia: [['Flash', 'ok'], ['Omni', lowMem ? 'maybe' : 'ok', lowMem ? T('v.needs8', 'needs 8 GB') : ''], ['Smart', 'ok'], ['Pro', 'maybe', T('v.with32', 'with 32 GB RAM')]],
+    apple: [['Flash', 'ok'], ['Omni', 'ok'], ['Smart', 'ok', '16 GB+'], ['Pro', 'maybe', T('v.with48', 'with 48 GB')]],
+    radeon: [['Flash', 'ok'], ['Omni', 'ok'], ['Smart', 'maybe', T('v.slower', 'slower')], ['Pro', 'no', T('v.needsnv', 'needs NVIDIA')]],
+    integrated: [['Flash', 'ok'], ['Omni', lowMem ? 'maybe' : 'ok', lowMem ? T('v.needs8', 'needs 8 GB') : ''], ['Smart', 'maybe', T('v.slowhere', 'slow here')], ['Pro', 'no', T('v.heavy', 'too heavy')]],
+    unknown: [['Flash', 'ok'], ['Omni', 'maybe', T('v.ram8', '8 GB RAM')], ['Smart', 'maybe'], ['Pro', 'maybe']],
+    phone: [['SAIAS', 'ok', T('v.onpc', 'on your PC')], ['Omni', 'ok', T('v.onphone', 'on this phone')]],
   };
   const READ = {
-    cpu: threads ? `${threads} threads` : 'not shared',
-    gpu: gpu || 'not shared by this browser',
-    mem: mem ? (mem >= 8 ? '8 GB or more' : `${mem} GB`) : 'not shared by this browser',
-    os: os || 'unknown',
+    cpu: threads ? T('r.threads', '{n} threads', { n: threads }) : T('r.notshared', 'not shared by this browser'),
+    gpu: gpu || T('r.notshared', 'not shared by this browser'),
+    mem: mem ? (mem >= 8 ? T('r.8plus', '8 GB or more') : `${mem} GB`) : T('r.notshared', 'not shared by this browser'),
+    os: os || T('r.unknown', 'unknown'),
   };
 
   const GLYPHS = '0123456789abcdef#%&@$';
@@ -96,16 +98,16 @@
       dd.classList.add('reading');
       await decodeInto(dd, READ[keys[i]]);
       dd.classList.remove('reading');
-      dd.classList.toggle('hit', !/not shared|unknown/.test(READ[keys[i]]));
+      dd.classList.toggle('hit', !(keys[i] === 'gpu' ? !gpu : keys[i] === 'mem' ? !mem : keys[i] === 'cpu' ? !threads : !os));
       die.power = (i + 1) / keys.length;
       die.wave(7.5, 7.5, 0.6 + i * 0.1);
       await wait(260);
     }
-    $('#scan-title').textContent = 'Read on this device · nothing sent';
+    $('#scan-title').textContent = T('s.done', 'Read on this device · nothing sent');
     hero.querySelector('.scan').classList.add('done');
     $('#hero-title').innerHTML = TITLE[kind];
-    if (kind === 'phone') $('#hero-lead').textContent = 'Install SAIAS on your computer, then talk to it from this phone with Omni. Your data stays on your own devices.';
-    $('#verdict-label').textContent = kind === 'phone' ? 'How it works for you' : 'What SAIAS would install here';
+    if (kind === 'phone') $('#hero-lead').textContent = T('h.phonelead', 'Install SAIAS on your computer, then talk to it from this phone with Omni. Your data stays on your own devices.');
+    $('#verdict-label').textContent = kind === 'phone' ? T('v.howlabel', 'How it works for you') : T('v.label', 'What SAIAS would install here');
     const box = $('#verdict');
     box.innerHTML = '';
     VERDICT[kind].forEach(([n, s, note]) => {
@@ -178,7 +180,8 @@
     W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (W >= 960) { cx = W * 0.72; cy = H * 0.52; K = Math.min(W * 0.44, H * 0.9) / (2 * P); }
+    const rtl = document.documentElement.dir === 'rtl';
+    if (W >= 960) { cx = W * (rtl ? 0.28 : 0.72); cy = H * 0.52; K = Math.min(W * 0.44, H * 0.9) / (2 * P); }
     else { cx = W / 2; cy = Math.min(H * 0.25, innerHeight * 0.3); K = Math.min(W * 0.84, innerHeight * 0.5) / (2 * P); }
   };
 
@@ -390,4 +393,4 @@
     step(performance.now());
   } else start();
   scan();
-})();
+});

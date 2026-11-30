@@ -276,6 +276,8 @@ The Windows CMake build fetches a pinned PDFium runtime and copies `pdfium.dll` 
 
 The SAIAS website lives in [site/](site/): plain HTML, CSS and JavaScript with no build step and no third-party requests, ready for GitHub Pages. It has three pages: the overview (`index.html`), downloads (`download.html`) and Omni (`omni.html`). Preview it locally with `python -m http.server 4173 --directory site` and open http://127.0.0.1:4173.
 
+The site follows the browser's language, with English as the default: Mandarin Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian and Urdu are translated in [site/assets/i18n](site/assets/i18n). Each file maps a hash of an English text block to its translation, plus named keys for text the scripts write; `site/assets/js/i18n.js` applies them. Add `?lang=xx` to a URL to preview a language. After changing English text, run `SAIAS_I18N.collect()` in the browser console to list the strings and their new keys.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): model proposals come with `saias eval` reports, and `npm test` runs without any model.

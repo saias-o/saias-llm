@@ -12,6 +12,19 @@
   <link rel="icon" href="assets/img/saias.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/chakra-petch-latin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>
+    /* Pick the page language from the browser; English by default. */
+    (function () {
+      var d = document.documentElement, ok = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'ur'];
+      var q = new URLSearchParams(location.search).get('lang');
+      var list = q ? [q] : (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+      var lang = 'en';
+      for (var i = 0; i < list.length; i++) { var b = String(list[i]).toLowerCase().split('-')[0]; if (ok.indexOf(b) >= 0) { lang = b; break; } }
+      d.dataset.lang = lang;
+      d.classList.remove('no-js'); d.classList.add('js');
+      if (lang !== 'en') { d.classList.add('i18n-wait'); setTimeout(function () { d.classList.remove('i18n-wait'); }, 2500); }
+    })();
+  </script>
 </head>
 <body>
 
@@ -245,6 +258,7 @@
   </div>
 </footer>
 
+<script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 </body>
 </html>
