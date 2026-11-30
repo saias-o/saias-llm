@@ -81,3 +81,116 @@ The items below are ordered by impact.
 2. Remove machine-specific settings and unify the data folder.
 3. Connect coding tools (OpenCode, Continue, Claude Code).
 4. Signed installer and tray app, then macOS and Linux.
+
+---
+
+# Ideas (30 November 2026)
+
+What SAIAS could become next. The promise stays the same: a local AI that anyone can install, that gets the most out of their hardware, that keeps up with the best local models, and that stays private, open and transparent. Ideas are grouped by theme; **(P1)** marks what would matter most to users soon, **(P2)** the next wave, **(P3)** longer bets.
+
+## Suggested next steps
+
+1. Publish a signed Windows installer on GitHub Releases, so the website's Download button gets a real `.exe` instead of the source ZIP.
+2. `saias-auto`: one profile name that picks Flash, Smart or Pro per request.
+3. Local knowledge: chat with your own folders of documents, with citations.
+4. One shared, editable memory for SAIAS Chat, Omni and Hermes.
+5. Fully offline voice in SAIAS Chat (speech to text and text to speech as catalog profiles).
+6. Signed catalog and runtimes, so "always up to date" is also "always verified".
+7. SAIAS for the whole household: one PC serves the family's phones and laptops.
+8. Build Omni's "Thinks ahead", which the website already advertises.
+
+## Hardware: get even more out of the machine
+
+- **(P1) `saias-auto`.** A router profile: short questions go to Flash, tool use and documents to Smart, hard reasoning or huge context to Pro, images to a vision profile. Users and tools only ever see one name. The rules come from the catalog and from measured speed on this PC.
+- **(P1) `saias doctor`.** Diagnoses GPU drivers, free VRAM, disk space, ports in use, antivirus quarantines and broken runtimes, and says how to fix each one in plain words. The app shows the same report.
+- **(P2) Speculative decoding.** Pair a small draft model with Smart or Pro when memory allows; `saias tune` measures whether it is faster on this machine and keeps it only if it is.
+- **(P2) Keep a small model resident.** When memory allows, keep Flash loaded next to the big profile, so quick questions never wait for a model swap.
+- **(P2) Persistent prompt cache.** Save llama.cpp slot state across restarts, so agents with long system prompts (Hermes, Claude Code) do not reprocess them after every start.
+- **(P2) Battery and quiet modes.** On a laptop on battery, prefer a smaller profile or context; plugged in, go back to full speed. A "quiet" mode caps GPU power for evenings.
+- **(P2) Pick the quantization per machine.** The catalog lists several quantizations per model; the installer measures and downloads the best one for this GPU instead of one per tier.
+- **(P2) New accelerators.** AMD ROCm and Intel Arc (SYCL) runtimes, Windows on ARM, and NPUs in Copilot+ PCs (Snapdragon X, Intel Lunar Lake, AMD XDNA) as soon as llama.cpp or ONNX runtimes make them worthwhile.
+- **(P3) Pool the household's GPUs.** Run one large model across two or three home PCs with llama.cpp RPC, set up by SAIAS.
+
+## Always up to date, and always verified
+
+- **(P1) Signed catalog.** Sign `catalog.json` and the image manifest (minisign or Sigstore) and verify the signature before trusting any URL or checksum in them. Today the checksums are only as trustworthy as the catalog file itself.
+- **(P1) Reproducible, published runtimes.** Build the patched llama.cpp runtimes in GitHub Actions with provenance attestations, publish them as releases, and close the first known gap above.
+- **(P1) "What's new" for models.** Each catalog release gets a short, human changelog ("Smart now answers code questions better and reads 25% faster on NVIDIA"), shown in the app's update banner and on the website.
+- **(P2) Public, reproducible evaluations.** Publish `saias eval` and `saias bench` results per profile and per hardware tier in the repository and on the website, so "we pick the best model for you" can be checked.
+- **(P2) Community benchmark reports, opt-in and manual.** `saias bench --share` writes a JSON report the user can read and then post as a GitHub issue. No telemetry; better hardware recommendations.
+- **(P2) Specialized profiles.** `saias-code` (a dedicated coding model), `saias-embed` and `saias-rerank` (for local knowledge), `saias-listen` and `saias-voice` (speech), `saias-tiny` for very old PCs and single-board computers, and a translation profile.
+- **(P3) Personal tuning.** Optional local LoRA fine-tuning on the user's own writing or documents when the hardware allows, kept as a private layer on top of a catalog profile, and re-applied after model updates when compatible.
+
+## Using it: chat and everyday features
+
+- **(P1) Local knowledge.** Point SAIAS at folders (Documents, a project, an Obsidian vault); it indexes them locally with an embedding profile, keeps the index up to date, and answers with citations to the exact files and pages.
+- **(P1) Shared memory.** One local memory store used by SAIAS Chat, Omni and Hermes, which the user can read, edit, export and wipe from the app.
+- **(P1) Offline voice in SAIAS Chat.** Talk to any profile with local speech to text and text to speech, reusing Omni's voice stack.
+- **(P1) A first-run moment.** After setup, SAIAS Chat opens on a welcome that says what this PC got and why, with three prompts to try (a document, a web question, an image).
+- **(P2) Projects.** Workspaces with their own instructions, files, memory and default profile.
+- **(P2) Search all conversations.** Full-text and semantic search across every chat, plus Markdown and JSON export.
+- **(P2) Quick Ask.** A global hotkey opens a small overlay anywhere in Windows; "Ask SAIAS" in Explorer's right-click menu for files and in the share menu.
+- **(P2) Browser extension.** Summarise, translate or ask about the current page with the local model; nothing leaves the PC.
+- **(P2) Audio and video files.** Transcribe and summarise meetings, voice notes and videos locally.
+- **(P2) Better images.** Larger image models for capable GPUs (an image tier like the text profiles), plus editing, inpainting and upscaling.
+- **(P3) Screen understanding.** Ask about what is on screen, with an explicit capture each time.
+
+## Agents and automation
+
+- **(P1) One permission model.** Files, shell, web, home and camera permissions defined once and enforced the same way in SAIAS Chat, Hermes and Omni, with a log of every action an agent took.
+- **(P1) Curated MCP connectors in the catalog.** Verified, sha256-pinned MCP servers (local files, IMAP mail, CalDAV calendar, Home Assistant, Git) installed and updated like models.
+- **(P2) Routines.** Scheduled local tasks ("every morning, summarise my feeds and calendar"), run by Hermes on a local profile, with results waiting in the app.
+- **(P2) Sandboxed code execution.** Agents run code in Windows Sandbox or a container, never directly on the user's files unless allowed.
+- **(P2) Prompt injection guards for web tools.** Mark and quarantine fetched content, strip hidden instructions, and require confirmation before an agent acts on something it just read online.
+- **(P3) "Do it once, SAIAS repeats it."** Record a sequence of actions and turn it into a reusable task.
+
+## Omni
+
+- **(P1) Build "Thinks ahead".** The website promises that Omni learns routines and movements and offers help before being asked, but Omni does not do this yet. Make it opt-in and fully on-device: learn from the calendar, phone location history and habits, keep an inspectable log of every inference, and let the user delete any of it.
+- **(P1) Home Assistant as a first-class integration.** Register Omni as a Home Assistant conversation agent (Assist pipeline), not only as an MCP server, so voice satellites around the house can use it.
+- **(P2) Who is speaking.** Local speaker recognition so a household shares one Omni, each person with their own memory and permissions.
+- **(P2) Reminders, timers and notifications.** Local and reliable on PC and phone, the everyday things smart speakers are used for.
+- **(P2) Clipboard and file sync between devices.** Copy on the phone, paste on the PC; send any file in either direction from a simple menu.
+- **(P2) More surfaces.** iOS (installable web app first), a watch, Android Auto, and a cheap voice satellite (Raspberry Pi or ESP32) for each room.
+- **(P3) Wake word everywhere, offline.** The same local "Hey Omni" detection on every device, without the browser.
+
+## The whole household
+
+- **(P1) One PC, the whole family.** A setup step that turns the most powerful PC into the household's AI: discovery on the local network, pairing by QR code, one key per person or device, and a page listing who uses it.
+- **(P2) Guided private remote access.** Set up Tailscale or WireGuard from the app, so phones reach home SAIAS from anywhere without opening anything to the internet.
+- **(P2) Headless home server.** A Docker image and NAS packages (Synology, Unraid, TrueNAS) for machines without a screen.
+
+## Platforms and distribution
+
+- **(P1) Signed installer, published.** Build `SAIAS-Setup.exe` in CI, sign it (Azure Trusted Signing or an EV certificate), attach it to releases, and point the website at it.
+- **(P1) Package managers.** `winget install SAIAS`, Scoop, Homebrew, an AUR package, `.deb`/`.rpm` and Flatpak.
+- **(P2) One desktop app for every system.** The tray app and setup window on macOS and Linux too, either by porting the native app or by moving the UI to a cross-platform shell such as Tauri.
+- **(P2) Portable mode.** Run SAIAS from a USB drive or external SSD, models included.
+- **(P2) Translate the app and installer** into the same ten languages as the website, with the same hash-keyed files.
+
+## Developers
+
+- **(P2) More of the OpenAI API.** Structured outputs with JSON Schema, an embeddings endpoint, batch requests and a models endpoint that reports live load and speed.
+- **(P2) Per-app keys and a local usage view.** See which tool uses which profile and how much, all on the PC.
+- **(P2) Thin SDKs and examples** for Python and JavaScript, and a VS Code extension for status, profile switching and chat.
+
+## Trust, privacy and transparency
+
+- **(P1) A live network log.** Every outbound connection the hub, setup and tools make, listed in the app with its reason. "Transparent" becomes something users can see.
+- **(P2) Encrypted conversations at rest** with Windows DPAPI, the macOS Keychain or the Secret Service on Linux.
+- **(P2) A security review** of the hub's network mode, the web tools' SSRF guards and Omni's bridge before advertising LAN and remote use widely.
+
+## Website and community
+
+- **(P1) Native-speaker review** of the website's nine translations (Bengali and Urdu first).
+- **(P1) Real screenshots and a short video** of SAIAS Chat and Omni, next to the illustrations.
+- **(P2) A benchmark page per GPU and Mac**, generated from the published evaluations, linked from the hero's device scan ("see how your GPU performs").
+- **(P2) A changelog page** fed by the catalog: which models changed this month and what they improve.
+- **(P2) Documentation site** with guides per tool (Hermes, OpenCode, Codex, Claude Code, Continue) and per hardware.
+- **(P3) Community.** Discussions or a forum, a monthly "models of the month" post, GitHub Sponsors to fund signing certificates and test hardware.
+
+## Known gaps added on 30 November 2026
+
+- **The website advertises Omni's "Thinks ahead"** (learning routines and movements to offer help), which is not implemented.
+- **The website's translations have not been reviewed** by native speakers.
+- **The website's Windows download is the source ZIP** until a signed installer is published.
