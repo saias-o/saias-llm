@@ -126,6 +126,42 @@ test('model versions stay independent across updates, cached downgrades and re-d
   await store.withLock(() => assert.rejects(manage.use('smart', 'latest', { yes: true }), /in progress/));
 });
 
+test('an update installs the profiles a newer catalog adds, not the ones left out before', async t => {
+  const body = 'omni weights';
+  const spec = { name: 'omni.gguf', size: Buffer.byteLength(body), sha256: createHash('sha256').update(body).digest('hex'), url: 'http://127.0.0.1:9/omni' };
+  // Already on disk, so nothing is downloaded.
+  fs.mkdirSync(path.dirname(store.downloadPath(spec)), { recursive: true });
+  fs.writeFileSync(store.downloadPath(spec), body);
+  const state = store.load();
+  const current = catalogs.installed();
+  assert.ok(!current.profiles.omni && !state.profiles.extra, 'the earlier test leaves flash and smart installed');
+  const latest = structuredClone(current);
+  const [year, month, day, revision = 0] = current.version.split('.').map(Number);
+  latest.version = [year, month, day, revision + 1].join('.');
+  latest.models.omni = { name: 'omni', license: { name: 'Test' }, context: 1024, parameters: 4_000_000_000, files: { model: spec } };
+  latest.profiles.omni = profile('omni', '1.0', { '1.0': 'omni' });
+  const unsupported = profile('heavy', '1.0', { '1.0': 'omni' });
+  unsupported.variants[0].requires = { ramGB: 4096 };
+  latest.profiles.heavy = unsupported;
+  t.mock.method(catalogs, 'remote', async () => catalogs.validate(structuredClone(latest)));
+  t.mock.method(hardware, 'detect', () => hw);
+
+  const before = structuredClone(state.profiles);
+  await manage.update({ yes: true });
+  const after = store.load();
+  assert.deepEqual(Object.keys(after.profiles).sort(), [...Object.keys(before), 'omni'].sort());
+  assert.equal(after.catalogVersion, latest.version);
+  const omni = installedModels().find(model => model.id === 'saias-omni');
+  assert.equal(omni.parameters, 4_000_000_000);
+
+  // Left out on purpose: a later update does not bring it back.
+  delete after.profiles.omni;
+  store.save(after);
+  latest.version = [year, month, day, revision + 2].join('.');
+  await manage.update({ yes: true });
+  assert.equal(store.load().profiles.omni, undefined);
+});
+
 test('the bundled model catalogs label the existing models 1.0', () => {
   for (const p of Object.values(catalogs.bundled().profiles)) assert.deepEqual(catalogs.modelVersions(p), ['1.0']);
   const [image] = require('../src/image').versions();

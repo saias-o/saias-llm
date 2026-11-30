@@ -384,6 +384,16 @@ async function checkUpdate() {
         fromVersion: before ? modelVersion(entry) : null, toVersion: r.modelVersion });
     }
   }
+  // Profiles the installed catalog did not have yet (saias-omni for installs made before it): a
+  // fresh install selects every profile this PC can run, so the update adds them the same way.
+  // A profile the user left out when it was offered is not in this list.
+  for (const id of Object.keys(latest.profiles)) {
+    if (state.profiles[id] || current.profiles[id]) continue;
+    const r = resolveSelection(latest, id, hw, undefined);
+    if (r.error) { result.skipped.push(`${profileName(id)}: ${r.error}; not added.`); continue; }
+    plan.push(r);
+    result.changes.push({ profile: profileName(id), from: null, to: r.model.name, fromVersion: null, toVersion: r.modelVersion });
+  }
   result.available = true;
   result.downloadBytes = plan.reduce((s, r) => s + missingBytes(state, r), 0);
   return { result, state, current, latest, plan };
