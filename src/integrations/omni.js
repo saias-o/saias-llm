@@ -174,6 +174,7 @@ async function launch(args) {
       ...claudeCode,
       OMNI_MODEL: model.id,
       OMNI_SAIAS_MODELS: JSON.stringify([...models, CLAUDE]),
+      OMNI_SAIAS_CHAT_URL: `${HUB_URL}/client/omni/v1/chat/completions`,
       OMNI_CLAUDE_ENV: JSON.stringify(replaced(process.env, claudeCode)),
       OMNI_BRAIN: 'claude',
       OMNI_ALLOW_WRITES: fullAccess ? '1' : '0',

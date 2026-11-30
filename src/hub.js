@@ -34,6 +34,7 @@ const image = require('./image');
 const placements = require('./placement');
 const clients = require('./clients');
 const { openBrowser } = require('./browser');
+const { COMPACT_INPUT_TOKENS, countInputTokens, hasMedia } = require('./omni-context');
 
 // Backends always listen on the loopback address. The hub does too, unless SAIAS_HUB_HOST opens
 // it to the network, which requires SAIAS_API_KEY.
@@ -191,18 +192,20 @@ function contextFor(p, client) {
 // Makes the profile ready for a client: started with the placement option chosen for that client
 // (a smaller context only for a client that accepts it). A running server with another option is
 // restarted, unless it still serves requests and its context is large enough for this client.
-// reserve: counts the request as using the server; the caller calls release(p) when it is done.
-async function load(p, client = clients.DEFAULT, reserve = false) {
+// A reserved request uses the server until the caller calls release(p).
+// Return false when its client has disconnected while waiting for the model.
+async function load(p, client = clients.DEFAULT, reserve = false, disconnected = () => false) {
   const imageJob = EXCLUSIVE && image.wait();
   if (imageJob) await imageJob;
   for (;;) {
+    if (disconnected()) return false;
     if (p.loading) { await p.loading; continue; }
     const want = placements.forClient(p.placement, client);
     if (p.status === 'loaded' && p.proc?.exited === null) {
       const floor = clients.floorFor(client, fullContext(p)) ?? fullContext(p);
       if (p.active === want.index || (p.inflight > 0 && p.ctx >= floor)) {
         if (reserve) p.inflight++;
-        return;
+        return true;
       }
       if (p.inflight > 0) { await delay(200); continue; }
       log(`${p.name}: switching to ${want.option?.summary || "llama.cpp's own placement"} for ${clients.clientName(client)}`);
@@ -299,15 +302,18 @@ function readBody(req) {
 }
 
 function forward(req, res, port, body) {
+  if (res.destroyed) return;
   const headers = { ...req.headers, host: `${HOST}:${port}` };
   // The browser only sees the hub; present the request as same-origin so --cors-origins accepts it.
   if (headers.origin) headers.origin = `http://${HOST}:${port}`;
   if (body) { headers['content-length'] = body.length; delete headers['transfer-encoding']; }
   const up = http.request({ host: HOST, port, method: req.method, path: req.url, headers }, ur => {
+    if (res.destroyed) return ur.destroy();
     res.writeHead(ur.statusCode, ur.headers);
     ur.pipe(res);
   });
   up.on('error', err => {
+    if (res.destroyed) return;
     if (!res.headersSent) sendError(res, 502, `SAIAS backend on port ${port} is unavailable: ${err.message}`);
     else res.destroy();
   });
@@ -406,6 +412,7 @@ async function handle(req, res) {
 
   const imageJob = EXCLUSIVE && image.wait();
   if (imageJob) await imageJob;
+  if (res.destroyed) return;
   if (target.status !== 'loaded') {
     if (url.searchParams.get('autoload') === 'false') return sendError(res, 400, 'model is not loaded');
     if (req.method === 'GET' && p === '/props') {
@@ -414,8 +421,15 @@ async function handle(req, res) {
       return sendError(res, 503, 'Loading model', 'unavailable_error');
     }
   }
-  try { await load(target, client, true); } catch (e) { return sendError(res, 503, e.message); }
-  res.once('close', () => release(target));
+  try {
+    if (!await load(target, client, true, () => res.destroyed)) return;
+  } catch (e) {
+    if (!res.destroyed) sendError(res, 503, e.message);
+    return;
+  }
+  if (res.destroyed) { release(target); return; }
+  const abort = new AbortController();
+  res.once('close', () => { abort.abort(); release(target); });
 
   if (json) {
     const messagesApi = p === '/v1/messages';
@@ -425,6 +439,25 @@ async function handle(req, res) {
     const prepared = messagesApi && target.variant.reasoning?.enforceBudget
       ? llama.limitThinkingBudget(translated, target.variant.server['reasoning-budget'])
       : translated;
+    if (client === 'omni' && contextFor(target, client) < fullContext(target) &&
+      (messagesApi || p === '/v1/chat/completions')) {
+      if (hasMedia(prepared.messages) || hasMedia(prepared.system)) {
+        return sendError(res, 413, 'Omni compact cannot verify the token count of images or audio.', 'context_length_exceeded');
+      }
+      let tokens;
+      try {
+        tokens = await countInputTokens(`http://${HOST}:${target.port}`, p, prepared,
+          AbortSignal.any([abort.signal, AbortSignal.timeout(10000)]));
+      } catch (e) {
+        if (!res.destroyed) sendError(res, 503, e.message);
+        return;
+      }
+      if (res.destroyed) return;
+      log(`${target.name}: Omni compact input ${tokens}/${COMPACT_INPUT_TOKENS} tokens`);
+      if (tokens > COMPACT_INPUT_TOKENS) {
+        return sendError(res, 413, `Omni compact context exceeds ${COMPACT_INPUT_TOKENS} input tokens (${tokens}).`, 'context_length_exceeded');
+      }
+    }
     if (prepared !== json) body = Buffer.from(JSON.stringify(prepared));
   }
   return forward(req, res, target.port, body);
@@ -471,7 +504,11 @@ async function start({ open = false } = {}) {
   if (uiExe) await startRouter(uiExe);
 
   const server = http.createServer((req, res) => {
-    handle(req, res).catch(e => { if (!res.headersSent) sendError(res, 500, e.message); else res.destroy(); });
+    handle(req, res).catch(e => {
+      if (res.destroyed) return;
+      if (!res.headersSent) sendError(res, 500, e.message);
+      else res.destroy();
+    });
   });
   server.requestTimeout = 0;
   server.on('error', e => { log(`Cannot listen on ${url}: ${e.message}`); shutdown(1); });
