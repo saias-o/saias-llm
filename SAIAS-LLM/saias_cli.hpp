@@ -26,9 +26,9 @@ struct Captured {
 // Runs "saias.cmd <arguments>" without a window and returns its standard output.
 Captured run_capture(std::wstring_view arguments, DWORD timeout_ms);
 
-// Starts "saias.cmd <arguments>". A console can optionally pause after the command returns.
+// Starts "saias.cmd <arguments>". With a console, the window stays open until a key is pressed.
 // Returns the process handle (close it with CloseHandle) or nullptr.
-HANDLE launch(std::wstring_view arguments, bool console, bool pause_after = true);
+HANDLE launch(std::wstring_view arguments, bool console);
 
 struct HubResponse {
     DWORD status = 0;

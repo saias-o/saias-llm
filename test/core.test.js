@@ -149,7 +149,7 @@ test('the Omni launcher reopens the UI on Vite’s next port without opening ano
     assert.equal(new URL(url).hostname, 'localhost');
     assert.equal(options.redirect, 'error');
     if (url === 'http://localhost:5191/') return html('<title>Omni</title>');
-    if (url === 'http://localhost:5192/') return html('<title>Omni</title><script src="/src/main.tsx"></script>');
+    if (url === 'http://localhost:5192/') return html('<title>Omni</title><script src="/src/main.tsx?t=123"></script>');
     throw new Error('No listener');
   });
   assert.equal(await findOmniUrl('unused'), 'http://localhost:5192/');

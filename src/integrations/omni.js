@@ -4,7 +4,8 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseArgs, parseEnv } = require('node:util');
-const { ROOT } = require('../paths');
+const { setTimeout: delay } = require('node:timers/promises');
+const paths = require('../paths');
 const { HUB_URL, pickModel, requireInstalled } = require('../installed');
 const { ensureRunning } = require('../hub-client');
 const { environment } = require('./claude');
@@ -46,7 +47,8 @@ async function findOmniUrl(cwd) {
       const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(750) });
       if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
         const html = await response.text();
-        if (html.includes('<title>Omni</title>') && html.includes('src="/src/main.tsx"')) return url;
+        // Vite appends a timestamp query after a hot reload.
+        if (html.includes('<title>Omni</title>') && /\bsrc=["']\/src\/main\.tsx(?:\?[^"']*)?["']/.test(html)) return url;
       } else {
         await response.body?.cancel();
       }
@@ -61,21 +63,7 @@ async function findOmniUrl(cwd) {
   return matches.find(Boolean) || null;
 }
 
-async function launch(args) {
-  const { values } = parseArgs({
-    args,
-    options: {
-      profile: { type: 'string' },
-      open: { type: 'boolean' },
-      'reuse-only': { type: 'boolean' },
-    },
-  });
-  const cwd = path.join(ROOT, 'plugins', 'omni');
-  if (values['reuse-only'] || (values.open && !values.profile)) {
-    const url = await findOmniUrl(cwd);
-    if (url) { openBrowser(url); return; }
-    if (values['reuse-only']) return;
-  }
+function omniEntry(cwd) {
   const entry = path.join(cwd, 'scripts', 'start.mjs');
   if (!fs.existsSync(entry)) {
     throw new Error('Omni is not initialized. From a SAIAS Git checkout, run "git submodule update --init plugins/omni".');
@@ -83,6 +71,72 @@ async function launch(args) {
   if (!fs.existsSync(path.join(cwd, 'node_modules', 'vite', 'bin', 'vite.js'))) {
     throw new Error('Install Omni dependencies first with "npm ci --prefix plugins/omni".');
   }
+  return entry;
+}
+
+async function desktopUrl(cwd) {
+  fs.mkdirSync(paths.logs, { recursive: true });
+  const logFile = path.join(paths.logs, 'omni-launch.log');
+  const log = message => fs.appendFileSync(logFile, `${new Date().toISOString()} ${message}\n`);
+  log('Omni requested from SAIAS.exe');
+  try {
+    const existing = await findOmniUrl(cwd);
+    if (existing) {
+      log(`Reusing Omni at ${existing}`);
+      return { url: existing, logFile };
+    }
+
+    omniEntry(cwd);
+    const fd = fs.openSync(logFile, 'a');
+    let child;
+    try {
+      child = spawn(process.execPath, [path.join(paths.ROOT, 'src', 'cli.js'), 'omni'], {
+        detached: true, windowsHide: true, stdio: ['ignore', fd, fd],
+      });
+    } finally { fs.closeSync(fd); }
+    let spawnError;
+    child.once('error', error => { spawnError = error; });
+    child.unref();
+    log(`Started Omni (PID ${child.pid ?? 'unavailable'})`);
+    const deadline = Date.now() + 75_000;
+    let ready;
+    while (Date.now() < deadline) {
+      if (spawnError) throw spawnError;
+      if (child.exitCode !== null || child.signalCode) throw new Error('Omni stopped before its page was ready.');
+      const url = await findOmniUrl(cwd);
+      // The launcher stops Vite if its bridge fails during startup.
+      if (url && url === ready && child.exitCode === null && !child.signalCode) {
+        log(`Omni ready at ${url}`);
+        return { url, logFile };
+      }
+      ready = url;
+      await delay(500);
+    }
+    throw new Error('Omni did not start within 75 seconds.');
+  } catch (error) {
+    log(error.message);
+    return { error: error.message, logFile };
+  }
+}
+
+async function launch(args) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      profile: { type: 'string' },
+      open: { type: 'boolean' },
+      'reuse-only': { type: 'boolean' },
+      desktop: { type: 'boolean' },
+    },
+  });
+  const cwd = path.join(paths.ROOT, 'plugins', 'omni');
+  if (values.desktop) { console.log(JSON.stringify(await desktopUrl(cwd))); return; }
+  if (values['reuse-only'] || (values.open && !values.profile)) {
+    const url = await findOmniUrl(cwd);
+    if (url) { openBrowser(url); return; }
+    if (values['reuse-only']) return;
+  }
+  const entry = omniEntry(cwd);
 
   const installed = new Map(requireInstalled().map(m => [m.id, m]));
   await ensureRunning();

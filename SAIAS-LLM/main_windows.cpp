@@ -21,6 +21,7 @@
 #include <array>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -39,6 +40,7 @@ constexpr UINT update_checked = WM_APP + 2;
 constexpr UINT update_finished = WM_APP + 3;
 constexpr UINT tray_message = WM_APP + 4;
 constexpr UINT show_request = WM_APP + 5;
+constexpr UINT omni_ready = WM_APP + 6;
 constexpr int rescan_button = 100;
 constexpr int setup_button = 101;
 constexpr int back_button = 102;
@@ -543,6 +545,7 @@ private:
     HWND add_button(int id, LPCWSTR label, bool visible);
     void show_view(View view);
     void launch_omni();
+    void finish_omni_launch(const saias::cli::Captured& result);
     void launch_code();
     void select_step(std::size_t step);
     void copy_step() const;
@@ -574,7 +577,7 @@ private:
     HWND launch_omni_ = nullptr;
     HWND launch_chat_ = nullptr;
     HWND launch_code_ = nullptr;
-    std::unique_ptr<void, decltype(&CloseHandle)> omni_process_{nullptr, CloseHandle};
+    bool opening_omni_ = false;
     HWND chat_panel_ = nullptr;
     std::array<HWND, step_count> step_buttons_{};
     HWND back_ = nullptr;
@@ -801,6 +804,13 @@ LRESULT Window::handle(UINT message, WPARAM wparam, LPARAM lparam) {
         case WM_MOUSEWHEEL:
             scroll_by(-GET_WHEEL_DELTA_WPARAM(wparam) * 55.0f / WHEEL_DELTA);
             return 0;
+        case omni_ready: {
+            const std::unique_ptr<saias::cli::Captured> result(reinterpret_cast<saias::cli::Captured*>(lparam));
+            if (result) {
+                finish_omni_launch(*result);
+            }
+            return 0;
+        }
         case scan_complete:
             accept_scan();
             return 0;
@@ -946,28 +956,48 @@ void Window::show_view(View view) {
 }
 
 void Window::launch_omni() {
-    if (omni_process_ && WaitForSingleObject(omni_process_.get(), 0) == WAIT_TIMEOUT) {
-        if (const auto reopen = saias::cli::launch(L"omni --reuse-only", false)) {
-            CloseHandle(reopen);
+    if (opening_omni_) {
+        return;
+    }
+    opening_omni_ = true;
+    SetWindowTextW(launch_omni_, L"Opening Omni");
+    std::thread([window = window_] {
+        auto result = std::make_unique<saias::cli::Captured>(saias::cli::run_capture(L"omni --desktop", 90000));
+        if (PostMessageW(window, omni_ready, 0, reinterpret_cast<LPARAM>(result.get()))) {
+            result.release();
         }
+    }).detach();
+}
+
+void Window::finish_omni_launch(const saias::cli::Captured& result) {
+    opening_omni_ = false;
+    SetWindowTextW(launch_omni_, L"Launch Omni");
+    picojson::value reply;
+    if (!result.started || result.exit_code != 0 || !picojson::parse(reply, result.output).empty() ||
+        !reply.is<picojson::object>()) {
+        const auto message = L"SAIAS could not run the Omni launcher.\n" + wide(result.output);
+        MessageBoxW(window_, message.c_str(), L"Omni", MB_OK | MB_ICONERROR);
         return;
     }
-    const auto project = saias::cli::project_folder();
-    const auto omni = project / L"plugins" / L"omni";
-    std::error_code error;
-    if (project.empty() || !std::filesystem::is_regular_file(omni / L"scripts" / L"start.mjs", error)) {
-        MessageBoxW(window_, L"Omni is an optional component. Open SAIAS from a Git checkout with the Omni submodule initialized.",
-            L"Omni", MB_OK | MB_ICONINFORMATION);
+    const auto& log_file = reply.get("logFile");
+    const auto log_path = log_file.is<std::string>() ? wide(log_file.get<std::string>()) : std::wstring{};
+    const auto& error = reply.get("error");
+    if (error.is<std::string>()) {
+        const auto message = wide(error.get<std::string>()) + L"\n\nLog: " + log_path;
+        MessageBoxW(window_, message.c_str(), L"Omni", MB_OK | MB_ICONERROR);
         return;
     }
-    if (!std::filesystem::is_regular_file(omni / L"node_modules" / L"vite" / L"bin" / L"vite.js", error)) {
-        MessageBoxW(window_, L"To set up Omni, run npm ci --prefix plugins/omni in the SAIAS folder, then try again.",
-            L"Omni", MB_OK | MB_ICONINFORMATION);
-        return;
-    }
-    omni_process_.reset(saias::cli::launch(L"omni --open", true, false));
-    if (!omni_process_) {
-        MessageBoxW(window_, L"Windows could not start Omni.", L"Omni", MB_OK | MB_ICONERROR);
+    const auto& address = reply.get("url");
+    const auto url = address.is<std::string>() ? wide(address.get<std::string>()) : std::wstring{};
+    const auto launched = url.starts_with(L"http://localhost:") ? reinterpret_cast<INT_PTR>(
+        ShellExecuteW(window_, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) : 0;
+    std::ofstream log(std::filesystem::path(log_path), std::ios::app);
+    if (launched > 32) {
+        log << "SAIAS.exe handed the Omni URL to the default browser\n";
+    } else {
+        log << "SAIAS.exe could not open the Omni URL (Windows result " << launched << ")\n";
+        const auto message = L"Windows could not open the Omni page.\n" + url + L"\n\nLog: " + log_path;
+        MessageBoxW(window_, message.c_str(), L"Omni", MB_OK | MB_ICONERROR);
     }
 }
 
@@ -1259,7 +1289,7 @@ void Window::paint_launcher(const DRAWITEMSTRUCT& item) const {
         label(L"Your private voice assistant", 14, FW_NORMAL, 0xB7D8BD,
             {x(24), y(48), logo_left - px(12), y(68)});
         block(x(23), y(78), x(153), y(108), 10, hovered ? 0xCAFFAF : accent);
-        label(L"Launch Omni", 13, FW_BOLD, 0x082310, {x(34), y(78), x(124), y(108)});
+        label(opening_omni_ ? L"Opening…" : L"Launch Omni", 13, FW_BOLD, 0x082310, {x(34), y(78), x(124), y(108)});
         arrow(x(127), y(93), 0x082310);
     } else {
         block(x(18), y(16), x(62), y(60), 12, tile);
