@@ -947,8 +947,9 @@ void Window::show_view(View view) {
 
 void Window::launch_omni() {
     if (omni_process_ && WaitForSingleObject(omni_process_.get(), 0) == WAIT_TIMEOUT) {
-        MessageBoxW(window_, L"An Omni session is already running. Use its browser tab or close its console before relaunching.",
-            L"Omni", MB_OK | MB_ICONINFORMATION);
+        if (const auto reopen = saias::cli::launch(L"omni --reuse-only", false)) {
+            CloseHandle(reopen);
+        }
         return;
     }
     const auto project = saias::cli::project_folder();
@@ -964,7 +965,7 @@ void Window::launch_omni() {
             L"Omni", MB_OK | MB_ICONINFORMATION);
         return;
     }
-    omni_process_.reset(saias::cli::launch(L"omni --open", true));
+    omni_process_.reset(saias::cli::launch(L"omni --open", true, false));
     if (!omni_process_) {
         MessageBoxW(window_, L"Windows could not start Omni.", L"Omni", MB_OK | MB_ICONERROR);
     }

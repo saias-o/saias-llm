@@ -3,11 +3,12 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parseArgs } = require('node:util');
+const { parseArgs, parseEnv } = require('node:util');
 const { ROOT } = require('../paths');
 const { HUB_URL, pickModel, requireInstalled } = require('../installed');
 const { ensureRunning } = require('../hub-client');
 const { environment } = require('./claude');
+const { openBrowser } = require('../browser');
 const ui = require('../ui');
 
 // Claude in the cloud, on the user's own Claude Code login, as Omni runs outside SAIAS. Omni lists
@@ -31,15 +32,50 @@ function reducedForOmni(model) {
   return Boolean(context && model.fullContext && context < model.fullContext);
 }
 
+async function findOmniUrl(cwd) {
+  let configured = process.env.PORT;
+  if (configured === undefined) {
+    try { configured = parseEnv(fs.readFileSync(path.join(cwd, '.env.local'), 'utf8')).PORT; }
+    catch { /* the project can run without a local environment file */ }
+  }
+  const port = Number(configured);
+  const first = Number.isInteger(port) && port > 0 && port <= 65535 ? port : 5173;
+  const probe = async candidate => {
+    const url = `http://localhost:${candidate}/`;
+    try {
+      const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(750) });
+      if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+        const html = await response.text();
+        if (html.includes('<title>Omni</title>') && html.includes('src="/src/main.tsx"')) return url;
+      } else {
+        await response.body?.cancel();
+      }
+    } catch { /* the port can belong to something else or have no listener */ }
+    return null;
+  };
+  const preferred = await probe(first);
+  if (preferred) return preferred;
+  // Vite moves to the next free port when its preferred one is taken.
+  const nearby = Array.from({ length: Math.min(26, 65535 - first) }, (_, index) => first + index + 1);
+  const matches = await Promise.all(nearby.map(probe));
+  return matches.find(Boolean) || null;
+}
+
 async function launch(args) {
   const { values } = parseArgs({
     args,
     options: {
       profile: { type: 'string' },
       open: { type: 'boolean' },
+      'reuse-only': { type: 'boolean' },
     },
   });
   const cwd = path.join(ROOT, 'plugins', 'omni');
+  if (values['reuse-only'] || (values.open && !values.profile)) {
+    const url = await findOmniUrl(cwd);
+    if (url) { openBrowser(url); return; }
+    if (values['reuse-only']) return;
+  }
   const entry = path.join(cwd, 'scripts', 'start.mjs');
   if (!fs.existsSync(entry)) {
     throw new Error('Omni is not initialized. From a SAIAS Git checkout, run "git submodule update --init plugins/omni".');
@@ -89,4 +125,4 @@ async function launch(args) {
   });
 }
 
-module.exports = { launch, replaced, reducedForOmni, CLAUDE };
+module.exports = { launch, replaced, reducedForOmni, findOmniUrl, CLAUDE };

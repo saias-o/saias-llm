@@ -90,13 +90,13 @@ Captured run_capture(std::wstring_view arguments, DWORD timeout_ms) {
     return result;
 }
 
-HANDLE launch(std::wstring_view arguments, bool console) {
+HANDLE launch(std::wstring_view arguments, bool console, bool pause_after) {
     const auto project = project_folder();
     if (project.empty()) {
         return nullptr;
     }
     std::wstring command = L"cmd.exe /d /s /c \"\"" + (project / L"saias.cmd").wstring() + L"\" " + std::wstring(arguments)
-        + (console ? L" & echo. & pause\"" : L"\"");
+        + (console && pause_after ? L" & echo. & pause\"" : L"\"");
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION process{};

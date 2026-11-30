@@ -33,6 +33,7 @@ const llama = require('./llama');
 const image = require('./image');
 const placements = require('./placement');
 const clients = require('./clients');
+const { openBrowser } = require('./browser');
 
 // Backends always listen on the loopback address. The hub does too, unless SAIAS_HUB_HOST opens
 // it to the network, which requires SAIAS_API_KEY.
@@ -442,12 +443,6 @@ async function shutdown(code = 0) {
   }
   if (imageJob) await Promise.race([imageJob, delay(1500)]);
   process.exit(code);
-}
-
-function openBrowser(url) {
-  const [cmd, args] = process.platform === 'win32' ? ['cmd.exe', ['/d', '/c', 'start', '', url]]
-    : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
-  spawn(cmd, args, { windowsHide: true, detached: true, stdio: 'ignore' }).unref();
 }
 
 async function alreadyRunning() {

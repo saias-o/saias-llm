@@ -138,3 +138,19 @@ test('Omni gets the short interface for a model SAIAS runs below its full contex
   assert.equal(reducedForOmni({ fullContext: 32768, contexts: { omni: null } }), false); // not served to Omni
   assert.equal(reducedForOmni(undefined), false);
 });
+
+test('the Omni launcher reopens the UI on Vite’s next port without opening another local app', async t => {
+  const { findOmniUrl } = require('../src/integrations/omni');
+  const previous = process.env.PORT;
+  process.env.PORT = '5191';
+  t.after(() => { if (previous === undefined) delete process.env.PORT; else process.env.PORT = previous; });
+  const html = body => new Response(body, { headers: { 'Content-Type': 'text/html' } });
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(new URL(url).hostname, 'localhost');
+    assert.equal(options.redirect, 'error');
+    if (url === 'http://localhost:5191/') return html('<title>Omni</title>');
+    if (url === 'http://localhost:5192/') return html('<title>Omni</title><script src="/src/main.tsx"></script>');
+    throw new Error('No listener');
+  });
+  assert.equal(await findOmniUrl('unused'), 'http://localhost:5192/');
+});
