@@ -7,16 +7,20 @@
 #include "third_party/picojson.h"
 
 #include <windows.h>
+#include <commctrl.h>
 #include <d2d1.h>
 #include <dwrite.h>
 #include <dwmapi.h>
 #include <shellapi.h>
+#include <shlobj.h>
 #include <wrl/client.h>
 
 #include <windowsx.h>
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
+#include <filesystem>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -41,7 +45,7 @@ constexpr int back_button = 102;
 constexpr int next_button = 103;
 constexpr int copy_button = 104;
 constexpr int docs_button = 105;
-constexpr int advisor_button = 106;
+constexpr int hub_button = 106;
 constexpr int chat_button = 107;
 constexpr int update_button = 108;
 constexpr UINT tray_open = 200;
@@ -58,12 +62,21 @@ constexpr auto run_key = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr auto hub_url = L"http://127.0.0.1:8090/";
 constexpr UINT first_step_button = 110;
 constexpr auto step_count = saias::hermes_guide.size();
+constexpr int launch_omni_button = 120;
+constexpr int launch_chat_button = 121;
+constexpr int launch_code_button = 122;
 constexpr float margin = 28;
 constexpr float header_height = 58;
 constexpr float banner_height = 46;
-constexpr float recommendation_top = 126;
+constexpr float launch_top = 78;
+constexpr float omni_height = 124;
+constexpr float launch_height = 76;
+constexpr float launch_gap = 12;
+constexpr float shortcuts_top = launch_top + omni_height + launch_gap;
+constexpr float advisor_viewport_top = shortcuts_top + launch_height + 19;
+constexpr float recommendation_top = advisor_viewport_top + 59;
 constexpr float recommendation_height = 106;
-constexpr float hardware_top = 396;
+constexpr float hardware_top = recommendation_top + 2 * recommendation_height + 58;
 constexpr float hardware_row = 37;
 constexpr float gpu_height = 50;
 constexpr float setup_footer_height = 60;
@@ -90,7 +103,31 @@ constexpr auto color_ref(unsigned rgb) {
 }
 
 enum class Type { body, wrapped, strong, section, model, title, code, count };
-enum class View { advisor, guide, chat };
+enum class View { hub, guide, chat };
+
+float scroll_top(View view) {
+    return view == View::hub ? advisor_viewport_top : (view == View::guide ? setup_body_top : header_height);
+}
+
+LRESULT CALLBACK launcher_hover(HWND button, UINT message, WPARAM wparam, LPARAM lparam,
+                                 UINT_PTR id, DWORD_PTR hovered) {
+    if (message == WM_MOUSEMOVE && !hovered) {
+        TRACKMOUSEEVENT tracking{sizeof(tracking), TME_LEAVE, button, 0};
+        if (TrackMouseEvent(&tracking)) {
+            SetWindowSubclass(button, launcher_hover, id, 1);
+            InvalidateRect(button, nullptr, FALSE);
+        }
+    } else if (message == WM_MOUSELEAVE) {
+        SetWindowSubclass(button, launcher_hover, id, 0);
+        InvalidateRect(button, nullptr, FALSE);
+    } else if (message == WM_SETCURSOR) {
+        SetCursor(LoadCursorW(nullptr, IDC_HAND));
+        return TRUE;
+    } else if (message == WM_NCDESTROY) {
+        RemoveWindowSubclass(button, launcher_hover, id);
+    }
+    return DefSubclassProc(button, message, wparam, lparam);
+}
 
 class Canvas {
 public:
@@ -311,6 +348,47 @@ void start_hub() {
     }
 }
 
+std::filesystem::path shell_folder(int id) {
+    std::array<wchar_t, MAX_PATH> folder{};
+    if (SUCCEEDED(SHGetFolderPathW(nullptr, id, nullptr, SHGFP_TYPE_CURRENT, folder.data()))) {
+        return folder.data();
+    }
+    return {};
+}
+
+std::filesystem::path hermes_shortcut() {
+    for (const auto folder_id : {CSIDL_PROGRAMS, CSIDL_COMMON_PROGRAMS}) {
+        const auto folder = shell_folder(folder_id);
+        if (folder.empty()) {
+            continue;
+        }
+        for (const auto name : {L"Hermes.lnk", L"Hermes Desktop.lnk"}) {
+            const auto shortcut = folder / name;
+            std::error_code error;
+            if (std::filesystem::is_regular_file(shortcut, error)) {
+                return shortcut;
+            }
+        }
+    }
+    return {};
+}
+
+std::filesystem::path hermes_command() {
+    if (const auto* path = _wgetenv(L"PATH"); path && *path) {
+        std::array<wchar_t, 32768> found{};
+        for (const auto name : {L"hermes.exe", L"hermes.cmd", L"hermes.bat"}) {
+            const auto length = SearchPathW(path, name, nullptr, static_cast<DWORD>(found.size()), found.data(), nullptr);
+            if (length && length < found.size()) {
+                return found.data();
+            }
+        }
+    }
+    const auto local = shell_folder(CSIDL_LOCAL_APPDATA);
+    const auto command = local / L"hermes" / L"bin" / L"hermes.exe";
+    std::error_code error;
+    return !local.empty() && std::filesystem::is_regular_file(command, error) ? command : std::filesystem::path{};
+}
+
 struct UpdateInfo {
     bool available = false;
     std::wstring summary;
@@ -464,6 +542,8 @@ private:
     void scroll_by(float distance);
     HWND add_button(int id, LPCWSTR label, bool visible);
     void show_view(View view);
+    void launch_omni();
+    void launch_code();
     void select_step(std::size_t step);
     void copy_step() const;
     void open_step_docs() const;
@@ -472,6 +552,7 @@ private:
     void recommendation(float y, float width, const Pick* pick, bool everyday);
     void hardware(float width);
     void paint_button(const DRAWITEMSTRUCT& item) const;
+    void paint_launcher(const DRAWITEMSTRUCT& item) const;
     void check_updates();
     void accept_update(UpdateInfo info);
     void run_update();
@@ -487,9 +568,13 @@ private:
     HINSTANCE application_;
     HWND window_ = nullptr;
     HWND rescan_ = nullptr;
-    HWND advisor_ = nullptr;
+    HWND hub_ = nullptr;
     HWND setup_ = nullptr;
     HWND chat_ = nullptr;
+    HWND launch_omni_ = nullptr;
+    HWND launch_chat_ = nullptr;
+    HWND launch_code_ = nullptr;
+    std::unique_ptr<void, decltype(&CloseHandle)> omni_process_{nullptr, CloseHandle};
     HWND chat_panel_ = nullptr;
     std::array<HWND, step_count> step_buttons_{};
     HWND back_ = nullptr;
@@ -510,7 +595,7 @@ private:
     float scroll_ = 0;
     float max_scroll_ = 0;
     bool scanning_ = false;
-    View view_ = View::advisor;
+    View view_ = View::hub;
     std::size_t step_ = 0;
     StepLayout step_layout_;
     Scan current_;
@@ -577,17 +662,17 @@ int Window::run() {
     MSG message{};
     while (GetMessageW(&message, nullptr, 0, 0) > 0) {
         if (message.message == WM_KEYDOWN && message.wParam == VK_ESCAPE && view_ == View::guide) {
-            show_view(View::advisor);
+            show_view(View::hub);
             continue;
         }
-        if (message.message == WM_KEYDOWN && message.wParam == VK_F5 && view_ == View::advisor) {
+        if (message.message == WM_KEYDOWN && message.wParam == VK_F5 && view_ == View::hub) {
             scan();
             continue;
         }
         if (message.message == WM_KEYDOWN && view_ != View::chat && (message.wParam == VK_NEXT || message.wParam == VK_PRIOR)) {
             RECT area{};
             GetClientRect(window_, &area);
-            const float fixed_height = (view_ == View::guide ? setup_body_top + setup_footer_height : header_height) + banner();
+            const float fixed_height = scroll_top(view_) + (view_ == View::guide ? setup_footer_height : 0) + banner();
             const float viewport = dips(area.bottom) - fixed_height;
             scroll_by((viewport - 24) * (message.wParam == VK_NEXT ? 1 : -1));
             continue;
@@ -614,10 +699,13 @@ LRESULT Window::handle(UINT message, WPARAM wparam, LPARAM lparam) {
     switch (message) {
         case WM_CREATE:
             dpi_ = GetDpiForWindow(window_);
-            rescan_ = add_button(rescan_button, L"Rescan", true);
-            advisor_ = add_button(advisor_button, L"Advisor", true);
+            hub_ = add_button(hub_button, L"Hub", true);
             setup_ = add_button(setup_button, L"Hermes Setup", true);
             chat_ = add_button(chat_button, L"Chat", true);
+            rescan_ = add_button(rescan_button, L"Rescan", true);
+            launch_omni_ = add_button(launch_omni_button, L"Launch Omni", true);
+            launch_chat_ = add_button(launch_chat_button, L"Open Chat", true);
+            launch_code_ = add_button(launch_code_button, L"Open Code", true);
             for (std::size_t step = 0; step < step_count; ++step) {
                 step_buttons_[step] = add_button(first_step_button + static_cast<int>(step),
                     saias::hermes_guide[step].label.data(), false);
@@ -630,8 +718,12 @@ LRESULT Window::handle(UINT message, WPARAM wparam, LPARAM lparam) {
             docs_ = add_button(docs_button, L"Docs", false);
             next_ = add_button(next_button, L"Next", false);
             update_ = add_button(update_button, L"Update", false);
-            if (!rescan_ || !advisor_ || !setup_ || !chat_ || !back_ || !copy_ || !docs_ || !next_ || !update_) {
+            if (!rescan_ || !hub_ || !setup_ || !chat_ || !launch_omni_ || !launch_chat_ || !launch_code_ ||
+                !back_ || !copy_ || !docs_ || !next_ || !update_) {
                 return -1;
+            }
+            for (const auto button : {launch_omni_, launch_chat_, launch_code_}) {
+                SetWindowSubclass(button, launcher_hover, 0, 0);
             }
             resize();
             return 0;
@@ -673,9 +765,12 @@ LRESULT Window::handle(UINT message, WPARAM wparam, LPARAM lparam) {
                 const UINT id = LOWORD(wparam);
                 switch (id) {
                     case rescan_button: scan(); break;
-                    case advisor_button: show_view(View::advisor); break;
+                    case hub_button: show_view(View::hub); break;
                     case setup_button: show_view(View::guide); break;
                     case chat_button: show_view(View::chat); break;
+                    case launch_omni_button: launch_omni(); break;
+                    case launch_chat_button: show_view(View::chat); break;
+                    case launch_code_button: launch_code(); break;
                     case back_button:
                         if (step_ > 0) {
                             select_step(step_ - 1);
@@ -683,7 +778,7 @@ LRESULT Window::handle(UINT message, WPARAM wparam, LPARAM lparam) {
                         break;
                     case next_button:
                         if (step_ + 1 == step_count) {
-                            show_view(View::advisor);
+                            show_view(View::hub);
                         } else {
                             select_step(step_ + 1);
                         }
@@ -827,7 +922,9 @@ void Window::show_view(View view) {
     view_ = view;
     scroll_ = 0;
     const bool guide = view == View::guide;
-    ShowWindow(rescan_, view == View::advisor ? SW_SHOW : SW_HIDE);
+    for (const auto button : {rescan_, launch_omni_, launch_chat_, launch_code_}) {
+        ShowWindow(button, view == View::hub ? SW_SHOW : SW_HIDE);
+    }
     for (const auto button : step_buttons_) {
         ShowWindow(button, guide ? SW_SHOW : SW_HIDE);
     }
@@ -842,10 +939,55 @@ void Window::show_view(View view) {
     } else {
         resize();
     }
-    for (const auto button : {advisor_, setup_, chat_}) {
+    for (const auto button : {hub_, setup_, chat_}) {
         InvalidateRect(button, nullptr, FALSE);
     }
-    SetFocus(view == View::advisor ? advisor_ : (guide ? setup_ : chat_));
+    SetFocus(view == View::hub ? hub_ : (guide ? setup_ : chat_));
+}
+
+void Window::launch_omni() {
+    if (omni_process_ && WaitForSingleObject(omni_process_.get(), 0) == WAIT_TIMEOUT) {
+        MessageBoxW(window_, L"An Omni session is already running. Use its browser tab or close its console before relaunching.",
+            L"Omni", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    const auto project = saias::cli::project_folder();
+    const auto omni = project / L"plugins" / L"omni";
+    std::error_code error;
+    if (project.empty() || !std::filesystem::is_regular_file(omni / L"scripts" / L"start.mjs", error)) {
+        MessageBoxW(window_, L"Omni is an optional component. Open SAIAS from a Git checkout with the Omni submodule initialized.",
+            L"Omni", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    if (!std::filesystem::is_regular_file(omni / L"node_modules" / L"vite" / L"bin" / L"vite.js", error)) {
+        MessageBoxW(window_, L"To set up Omni, run npm ci --prefix plugins/omni in the SAIAS folder, then try again.",
+            L"Omni", MB_OK | MB_ICONINFORMATION);
+        return;
+    }
+    omni_process_.reset(saias::cli::launch(L"omni --open", true));
+    if (!omni_process_) {
+        MessageBoxW(window_, L"Windows could not start Omni.", L"Omni", MB_OK | MB_ICONERROR);
+    }
+}
+
+void Window::launch_code() {
+    const auto shortcut = hermes_shortcut();
+    if (!shortcut.empty() && reinterpret_cast<INT_PTR>(
+            ShellExecuteW(window_, L"open", shortcut.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32) {
+        std::thread([] { if (!hub_status()) start_hub(); }).detach();
+        return;
+    }
+    const auto command = hermes_command();
+    if (command.empty()) {
+        select_step(0);
+        show_view(View::guide);
+        return;
+    }
+    if (reinterpret_cast<INT_PTR>(ShellExecuteW(window_, L"open", command.c_str(), L"chat", nullptr, SW_SHOWNORMAL)) <= 32) {
+        MessageBoxW(window_, L"Windows could not start Hermes.", L"Code", MB_OK | MB_ICONERROR);
+        return;
+    }
+    std::thread([] { if (!hub_status()) start_hub(); }).detach();
 }
 
 void Window::select_step(std::size_t step) {
@@ -906,10 +1048,10 @@ void Window::resize() {
     GetClientRect(window_, &area);
     if (rescan_) {
         MoveWindow(rescan_, area.right - px(margin + 94), px(13), px(94), px(32), TRUE);
-        const auto nav_right = area.right - px(margin + (view_ == View::advisor ? 104 : 0));
+        const auto nav_right = area.right - px(margin + (view_ == View::hub ? 104 : 0));
         MoveWindow(chat_, nav_right - px(74), px(13), px(74), px(32), TRUE);
         MoveWindow(setup_, nav_right - px(209), px(13), px(126), px(32), TRUE);
-        MoveWindow(advisor_, nav_right - px(301), px(13), px(83), px(32), TRUE);
+        MoveWindow(hub_, nav_right - px(282), px(13), px(64), px(32), TRUE);
         MoveWindow(update_, area.right - px(margin + 120), px(header_height + 7), px(120), px(32), TRUE);
         ShowWindow(update_, update_info_.available ? SW_SHOW : SW_HIDE);
     }
@@ -938,7 +1080,17 @@ void Window::resize() {
         step_layout_.example_height = canvas_.measure(step.example, Type::code, std::max(1.0f, inner - 28)) + 24;
         step_layout_.note_height = canvas_.measure(step.note, Type::wrapped, inner);
         content_bottom = step_layout_.bottom() + margin + banner();
-    } else if (view_ == View::advisor) {
+    } else if (view_ == View::hub) {
+        const float card_width = (dips(area.right) - 2 * margin - launch_gap) / 2;
+        if (card_width > 0) {
+            const float code_left = margin + card_width + launch_gap;
+            const int left = px(margin);
+            const int right = area.right - left;
+            const int shortcuts_y = px(shortcuts_top + banner());
+            MoveWindow(launch_omni_, left, px(launch_top + banner()), right - left, px(omni_height), TRUE);
+            MoveWindow(launch_chat_, left, shortcuts_y, px(margin + card_width) - left, px(launch_height), TRUE);
+            MoveWindow(launch_code_, px(code_left), shortcuts_y, right - px(code_left), px(launch_height), TRUE);
+        }
         const float rows = static_cast<float>(std::max<std::size_t>(current_.hardware.adapters.size(), 1));
         content_bottom = hardware_top + 2 * hardware_row + rows * gpu_height + 61 + banner();
     } else {
@@ -957,6 +1109,10 @@ void Window::scroll_by(float distance) {
 }
 
 void Window::paint_button(const DRAWITEMSTRUCT& item) const {
+    if (item.CtlID == launch_omni_button || item.CtlID == launch_chat_button || item.CtlID == launch_code_button) {
+        paint_launcher(item);
+        return;
+    }
     const auto dc = item.hDC;
     const auto& area = item.rcItem;
     const bool disabled = item.itemState & ODS_DISABLED;
@@ -964,7 +1120,7 @@ void Window::paint_button(const DRAWITEMSTRUCT& item) const {
     const bool focused = item.itemState & ODS_FOCUS;
     const bool step_button = item.CtlID >= first_step_button && item.CtlID < first_step_button + step_count;
     const bool selected_step = step_button && item.CtlID - first_step_button == step_;
-    const bool active_view = (item.CtlID == advisor_button && view_ == View::advisor)
+    const bool active_view = (item.CtlID == hub_button && view_ == View::hub)
         || (item.CtlID == setup_button && view_ == View::guide)
         || (item.CtlID == chat_button && view_ == View::chat);
     const bool accent = selected_step || active_view || item.CtlID == next_button || item.CtlID == update_button;
@@ -1000,13 +1156,147 @@ void Window::paint_button(const DRAWITEMSTRUCT& item) const {
     DeleteObject(font);
 }
 
+void Window::paint_launcher(const DRAWITEMSTRUCT& item) const {
+    const auto dc = item.hDC;
+    const auto& area = item.rcItem;
+    const int saved = SaveDC(dc);
+    const bool omni = item.CtlID == launch_omni_button;
+    const bool code = item.CtlID == launch_code_button;
+    DWORD_PTR hovered = 0;
+    GetWindowSubclass(item.hwndItem, launcher_hover, 0, &hovered);
+    const bool focused = (item.itemState & (ODS_FOCUS | ODS_NOFOCUSRECT)) == ODS_FOCUS;
+    const bool pressed = item.itemState & ODS_SELECTED;
+    const unsigned accent = omni ? 0x58F777 : (code ? 0xD6C7F8 : 0xBBD9F8);
+    const unsigned tile = omni ? 0x58F777 : (code ? 0x302644 : 0x24364B);
+    const unsigned start = omni ? (pressed ? 0x173C22 : 0x102D19) : (code ? 0x211A2C : 0x19232F);
+    const unsigned end = omni ? 0x041109 : (pressed ? tile : (code ? 0x17141D : 0x121820));
+    const unsigned edge = focused || hovered || pressed ? accent : (omni ? 0x366C43 : (code ? 0x443952 : 0x354354));
+    const auto x = [&](float offset) { return area.left + px(offset); };
+    const auto y = [&](float offset) { return area.top + px(offset); };
+
+    const auto brush = static_cast<HBRUSH>(GetStockObject(DC_BRUSH));
+    SelectObject(dc, brush);
+    SelectObject(dc, GetStockObject(DC_PEN));
+    SetDCBrushColor(dc, color_ref(background));
+    FillRect(dc, &area, brush);
+    const auto clip = CreateRoundRectRgn(area.left, area.top, area.right, area.bottom, px(20), px(20));
+    const int before_clip = SaveDC(dc);
+    ExtSelectClipRgn(dc, clip, RGN_AND);
+    DeleteObject(clip);
+    const auto vertex = [](LONG left, LONG top, unsigned rgb) {
+        return TRIVERTEX{left, top, static_cast<COLOR16>((rgb & 0xFF0000) >> 8),
+            static_cast<COLOR16>(rgb & 0xFF00), static_cast<COLOR16>((rgb & 0xFF) << 8), 0};
+    };
+    TRIVERTEX gradient[]{vertex(area.left, area.top, start), vertex(area.right, area.bottom, end)};
+    GRADIENT_RECT blend{0, 1};
+    GradientFill(dc, gradient, 2, &blend, 1, GRADIENT_FILL_RECT_H);
+
+    if (omni) {
+        SelectObject(dc, GetStockObject(NULL_BRUSH));
+        SetDCPenColor(dc, color_ref(0x164124));
+        const int cx = area.right - px(78);
+        for (const auto radius : {66, 87, 111, 139}) {
+            Ellipse(dc, cx - px(radius), y(62 - radius), cx + px(radius), y(62 + radius));
+        }
+    }
+    RestoreDC(dc, before_clip);
+
+    SelectObject(dc, GetStockObject(NULL_BRUSH));
+    SetDCPenColor(dc, color_ref(edge));
+    RoundRect(dc, area.left, area.top, area.right, area.bottom, px(20), px(20));
+    SelectObject(dc, brush);
+    const auto block = [&](int left, int top, int right, int bottom, float radius, unsigned color) {
+        SetDCPenColor(dc, color_ref(color));
+        SetDCBrushColor(dc, color_ref(color));
+        RoundRect(dc, left, top, right, bottom, px(radius), px(radius));
+    };
+    SetBkMode(dc, TRANSPARENT);
+    const auto label = [&](const wchar_t* value, int size, int weight, unsigned color, RECT rect) {
+        const auto font = CreateFontW(-px(static_cast<float>(size)), 0, 0, 0, weight, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        const auto old = SelectObject(dc, font);
+        SetTextColor(dc, color_ref(color));
+        DrawTextW(dc, value, -1, &rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+        SelectObject(dc, old);
+        DeleteObject(font);
+    };
+    const auto arrow = [&](int left, int top, unsigned color) {
+        SetDCPenColor(dc, color_ref(color));
+        const POINT shaft[]{{left, top}, {left + px(12), top}};
+        const POINT tip[]{{left + px(7), top - px(5)}, {left + px(12), top}, {left + px(7), top + px(5)}};
+        Polyline(dc, shaft, static_cast<int>(std::size(shaft)));
+        Polyline(dc, tip, static_cast<int>(std::size(tip)));
+    };
+
+    if (omni) {
+        // Render the colors and triangle geometry of site/assets/img/omni.svg at the current DPI.
+        constexpr float logo_size = 104;
+        constexpr float logo_scale = logo_size / 1024;
+        const int logo_left = area.right - px(130);
+        const auto point = [&](int left, int top) {
+            return POINT{logo_left + px(left * logo_scale), y(10 + top * logo_scale)};
+        };
+        block(logo_left, y(10), logo_left + px(logo_size), y(10 + logo_size), 46, 0x020904);
+        const auto triangle = [&](int top, int right, int bottom, int left, int stroke, unsigned color) {
+            const POINT points[]{point(512, top), point(right, bottom), point(left, bottom)};
+            const auto fill = SelectObject(dc, stroke ? GetStockObject(NULL_BRUSH) : brush);
+            SetDCBrushColor(dc, color_ref(color));
+            const LOGBRUSH ink{BS_SOLID, color_ref(color), 0};
+            const auto pen = ExtCreatePen(PS_GEOMETRIC | PS_SOLID | PS_JOIN_ROUND,
+                std::max(1, px(stroke * logo_scale)), &ink, 0, nullptr);
+            const auto old = SelectObject(dc, pen);
+            Polygon(dc, points, static_cast<int>(std::size(points)));
+            SelectObject(dc, old);
+            DeleteObject(pen);
+            SelectObject(dc, fill);
+        };
+        triangle(218, 818, 748, 206, 28, accent);
+        triangle(315, 741, 711, 283, 8, 0x43BC5A);
+        triangle(401, 666, 668, 358, 12, 0x50DF6B);
+        triangle(492, 588, 624, 436, 0, 0xCAFFAF);
+        label(L"Omni", 30, FW_SEMIBOLD, text, {x(23), y(11), logo_left - px(12), y(48)});
+        label(L"Your private voice assistant", 14, FW_NORMAL, 0xB7D8BD,
+            {x(24), y(48), logo_left - px(12), y(68)});
+        block(x(23), y(78), x(153), y(108), 10, hovered ? 0xCAFFAF : accent);
+        label(L"Launch Omni", 13, FW_BOLD, 0x082310, {x(34), y(78), x(124), y(108)});
+        arrow(x(127), y(93), 0x082310);
+    } else {
+        block(x(18), y(16), x(62), y(60), 12, tile);
+        SetDCPenColor(dc, color_ref(accent));
+        if (code) {
+            const POINT left[]{{x(34), y(33)}, {x(28), y(38)}, {x(34), y(43)}};
+            const POINT right[]{{x(46), y(33)}, {x(52), y(38)}, {x(46), y(43)}};
+            const POINT slash[]{{x(43), y(30)}, {x(37), y(46)}};
+            Polyline(dc, left, static_cast<int>(std::size(left)));
+            Polyline(dc, right, static_cast<int>(std::size(right)));
+            Polyline(dc, slash, static_cast<int>(std::size(slash)));
+        } else {
+            SelectObject(dc, GetStockObject(NULL_BRUSH));
+            RoundRect(dc, x(28), y(29), x(52), y(45), px(7), px(7));
+            const POINT tail[]{{x(32), y(44)}, {x(32), y(49)}, {x(38), y(44)}};
+            Polyline(dc, tail, static_cast<int>(std::size(tail)));
+            SelectObject(dc, brush);
+            for (const auto dot : {34, 39, 44}) {
+                block(x(dot), y(36), x(dot + 2), y(38), 2, accent);
+            }
+        }
+        const int right = area.right - px(16);
+        block(right - px(32), y(22), right, y(54), 9, tile);
+        arrow(right - px(22), y(38), accent);
+        label(code ? L"Code" : L"Chat", 21, FW_SEMIBOLD, text, {x(75), y(12), right - px(44), y(39)});
+        label(code ? L"Coding with Hermes" : L"Talk to your local models", 13, FW_NORMAL, 0xC5CBD3,
+            {x(75), y(39), right - px(44), y(59)});
+    }
+    RestoreDC(dc, saved);
+}
+
 void Window::draw() {
     RECT area{};
     GetClientRect(window_, &area);
     const float width = dips(area.right);
     const float height = dips(area.bottom);
     const float content = width - 2 * margin;
-    const float viewport_top = (view_ == View::guide ? setup_body_top : header_height) + banner();
+    const float viewport_top = scroll_top(view_) + banner();
     const float viewport_bottom = height - (view_ == View::guide ? setup_footer_height : 0);
     if (content < 100 || viewport_bottom < viewport_top) {
         return;
@@ -1016,8 +1306,8 @@ void Window::draw() {
     canvas_.translate(banner() - scroll_);
     if (view_ == View::guide) {
         draw_setup_step(content);
-    } else if (view_ == View::advisor) {
-        canvas_.label(L"Models for this PC", Type::title, bounds(margin, 78, content, 38));
+    } else if (view_ == View::hub) {
+        canvas_.label(L"Models for this PC", Type::title, bounds(margin, advisor_viewport_top + 13, content, 38));
         const auto panel = bounds(margin, recommendation_top, content, 2 * recommendation_height);
         canvas_.fill(panel, surface);
         canvas_.outline(panel, border);
@@ -1043,6 +1333,8 @@ void Window::draw() {
         canvas_.label(L"Hermes Setup", Type::title, bounds(margin, 73 + banner(), content, 38));
         canvas_.fill(bounds(0, viewport_bottom, width, setup_footer_height), header);
         canvas_.rule(0, viewport_bottom, width, border);
+    } else if (view_ == View::hub) {
+        canvas_.rule(margin, viewport_top - 1, content, border);
     }
     if (max_scroll_ > 1) {
         const float track = viewport_bottom - viewport_top - 16;

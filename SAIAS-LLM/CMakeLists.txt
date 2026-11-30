@@ -9,7 +9,7 @@ if(WIN32)
     target_compile_definitions(SAIAS-LLM PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN
         WINVER=0x0A00 _WIN32_WINNT=0x0A00)
     target_link_libraries(SAIAS-LLM PRIVATE d2d1 dwrite dwmapi dxgi dxguid gdi32 user32 advapi32 shell32 winhttp ole32
-        comctl32 comdlg32 crypt32 runtimeobject)
+        comctl32 comdlg32 crypt32 msimg32 runtimeobject)
     include(cmake/Pdfium.cmake)
     include(cmake/WebView2.cmake)
     if(MINGW)

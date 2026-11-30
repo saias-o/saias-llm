@@ -235,7 +235,7 @@ Model updates stay manual. The app checks the published catalog at start and eve
 
 The advisor reads your CPU, installed RAM, GPU and VRAM. It recommends the most capable profile your hardware is expected to run and an everyday profile with a target of 20 generated tokens per second on a short prompt. If no profile is expected to reach that target, it recommends `saias-flash`. These estimates use hardware rules and require no model downloads or benchmarks.
 
-On Windows, open **Hermes Setup** in the advisor for an installation walkthrough and a copyable Hermes configuration for the SAIAS profiles.
+On Windows, **Hub** puts the optional **Omni** assistant above **Chat** and **Code**, followed by the advisor's model recommendations and hardware details. **Chat** opens the built-in SAIAS Chat. **Code** opens Hermes when installed or **Hermes Setup** for the installation walkthrough and provider configuration.
 
 Build with CMake 3.20 or newer and a C++20 compiler. On Windows, with Visual Studio and its C++ desktop workload installed, run the following from the repository root in PowerShell.
 
