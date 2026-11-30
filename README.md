@@ -158,8 +158,12 @@ In Omni's **Settings**, choose any profile served by SAIAS, or **Claude**,
 which answers in the cloud on your own Claude Code login, as Omni does outside
 SAIAS (`opus` by default; set `OMNI_CLAUDE_MODEL` to use another Claude model).
 The browser remembers the choice and uses it from the next message. Use
-`--profile smart` to change the launch default. If `saias-omni` is missing, add it in the SAIAS
-installer or select an installed profile in Settings.
+`--profile smart` to change the launch default. When `saias-omni` is missing,
+the launcher uses an available installed profile. Omni starts with access to
+the Windows user folders and the user's shell when its launch model has at
+least 3.9 billion parameters. A smaller model or one with an unknown size
+starts in read-only mode. Changing models in Settings keeps the permissions
+of the running session.
 When SAIAS runs a profile below its full context because the PC cannot hold
 more, Omni sends that profile the short form of its interface tools (colour,
 reactor, effects): the same tools in under 1,000 tokens instead of about 2,200,

@@ -17,11 +17,17 @@ function installedModels() {
   const catalog = catalogs.installed();
   const state = store.load();
   if (!catalog) return [];
+  const bundled = catalogs.bundled();
   const models = [];
   for (const [id, entry] of Object.entries(state.profiles)) {
     const variant = catalogs.installedVariant(catalog, id, entry);
     if (!variant) continue;
     const model = catalog.models[variant.model];
+    const bundledModel = bundled.models[variant.model];
+    // Older installed catalogs have no parameter count. Reuse it only for the same checkpoint.
+    const checksum = model.files?.model?.sha256;
+    const parameters = model.parameters ?? (checksum && checksum === bundledModel?.files?.model?.sha256
+      ? bundledModel.parameters : undefined);
     const levels = Object.keys(variant.reasoning?.levels || {});
     const full = variant.server['ctx-size'] || model.context;
     models.push({
@@ -31,6 +37,7 @@ function installedModels() {
       modelVersion: catalogs.modelVersion(entry),
       pinned: Boolean(entry.pinned),
       name: model.name,
+      parameters,
       context: forClient(entry.placement).option?.ctx || full,
       // The context of the catalog; a client gets less when this PC cannot hold it all.
       fullContext: full,

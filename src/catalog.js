@@ -54,6 +54,9 @@ function validate(catalog) {
     }
   }
   for (const [id, m] of Object.entries(catalog.models || {})) {
+    if (m.parameters !== undefined && (!Number.isSafeInteger(m.parameters) || m.parameters <= 0)) {
+      problems.push(`${id}: parameters must be a positive integer`);
+    }
     for (const [role, f] of Object.entries(m.files || {})) {
       if (typeof f.name !== 'string' || !f.name || /^[.]{1,2}$|[/\\:]/.test(f.name)) problems.push(`${id}.${role}: invalid file name`);
       if (!f.url || !f.size || !/^[0-9a-f]{64}$/.test(f.sha256 || '')) problems.push(`${id}.${role}: url, size and sha256 are required`);

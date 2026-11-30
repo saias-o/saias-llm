@@ -206,6 +206,7 @@
   "models": {
     "lfm3-1.7b-q4km": {
       "name": "LFM3 1.7B Q4_K_M",
+      "parameters": 1700000000,
       "publisher": "Liquid AI",
       "license": {
         "name": "LFM Open License v1.0",
@@ -226,6 +227,7 @@
     },
     "bonsai2-27b-ptq1": {
       "name": "Ternary Bonsai 2 27B PTQ1_0",
+      "parameters": 27000000000,
       "publisher": "PrismML",
       "license": {
         "name": "Apache-2.0",
@@ -253,6 +255,7 @@
     },
     "inkling2-mini-q4kxl": {
       "name": "Inkling 2 Mini UD-Q4_K_XL",
+      "parameters": 26400000000,
       "publisher": "Thinking Machines Lab (GGUF by Unsloth)",
       "license": {
         "name": "Apache-2.0",
@@ -281,6 +284,7 @@
     },
     "qwen35-4b-q4km": {
       "name": "Qwen3.5 4B Q4_K_M",
+      "parameters": 4000000000,
       "license": {
         "name": "Apache-2.0",
         "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/LICENSE"

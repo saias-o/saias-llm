@@ -15,6 +15,11 @@ const ui = require('../ui');
 // Claude in the cloud, on the user's own Claude Code login, as Omni runs outside SAIAS. Omni lists
 // it in Settings next to the SAIAS profiles; OMNI_CLAUDE_MODEL picks another Claude model.
 const CLAUDE = { id: process.env.OMNI_CLAUDE_MODEL || 'opus', name: 'Claude', vision: true, cloud: true };
+const MIN_FULL_ACCESS_PARAMETERS = 3_900_000_000;
+
+function fullPcMode(model) {
+  return Number.isSafeInteger(model?.parameters) && model.parameters >= MIN_FULL_ACCESS_PARAMETERS;
+}
 
 // The Claude Code variables pointed at the hub, with the values they had before (null when unset),
 // so that Omni can give them back to a session on the Claude entry.
@@ -143,13 +148,19 @@ async function launch(args) {
   const response = await fetch(`${HUB_URL}/v1/models`, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error(`Could not list SAIAS models (HTTP ${response.status}).`);
   const { data } = await response.json();
-  const models = data.filter(({ id, saias }) => id.startsWith('saias-') && saias).map(({ id, saias }) => ({
-    id, profile: saias.profile, name: saias.model, vision: saias.vision, compact: reducedForOmni(installed.get(id)),
-  }));
+  const models = data.filter(({ id, saias }) => id.startsWith('saias-') && saias).map(({ id, saias }) => {
+    const local = installed.get(id);
+    const matches = local?.name === saias.model && local.variant === saias.variant && local.modelVersion === saias.modelVersion;
+    return { id, profile: saias.profile, name: saias.model, vision: saias.vision,
+      compact: reducedForOmni(local), parameters: matches ? local.parameters : undefined };
+  });
   const compact = models.filter(m => m.compact).map(m => m.id);
   if (compact.length) ui.info(`Reduced context on this PC: Omni sends ${compact.join(', ')} the short form of its interface tools.`);
-  const model = values.profile ? pickModel(models, values.profile) : { id: 'saias-omni' };
+  const model = values.profile ? pickModel(models, values.profile) : models.find(m => m.id === 'saias-omni') || pickModel(models);
+  if (!model) throw new Error('No installed SAIAS model is available for Omni.');
+  const fullAccess = fullPcMode(model);
   ui.info(`Omni defaults to ${model.id} through ${HUB_URL}`);
+  ui.info(`Omni PC mode: ${fullAccess ? 'full access' : 'read-only'} (${model.parameters ?? 'unknown'} parameters).`);
   ui.info(`Claude (${CLAUDE.id}, your Claude Code login) stays available in Omni's Settings.`);
   const claudeCode = {
     ...environment(model),
@@ -165,6 +176,8 @@ async function launch(args) {
       OMNI_SAIAS_MODELS: JSON.stringify([...models, CLAUDE]),
       OMNI_CLAUDE_ENV: JSON.stringify(replaced(process.env, claudeCode)),
       OMNI_BRAIN: 'claude',
+      OMNI_ALLOW_WRITES: fullAccess ? '1' : '0',
+      OMNI_SHARE_USER_FOLDERS: fullAccess ? '1' : '0',
       OMNI_EFFORT: process.env.OMNI_EFFORT ?? 'low',
       VITE_BACKEND: 'bridge',
     },
@@ -179,4 +192,4 @@ async function launch(args) {
   });
 }
 
-module.exports = { launch, replaced, reducedForOmni, findOmniUrl, CLAUDE };
+module.exports = { launch, replaced, reducedForOmni, findOmniUrl, fullPcMode, CLAUDE };

@@ -139,6 +139,15 @@ test('Omni gets the short interface for a model SAIAS runs below its full contex
   assert.equal(reducedForOmni(undefined), false);
 });
 
+test('Omni uses full PC mode only when the launch model meets the parameter threshold', () => {
+  const { fullPcMode } = require('../src/integrations/omni');
+  assert.equal(fullPcMode({ parameters: 4_000_000_000 }), true);
+  assert.equal(fullPcMode({ parameters: 3_900_000_000 }), true);
+  assert.equal(fullPcMode({ parameters: 3_899_999_999 }), false);
+  assert.equal(fullPcMode({ parameters: 2_000_000_000 }), false);
+  assert.equal(fullPcMode({ id: 'saias-omni' }), false);
+});
+
 test('the Omni launcher reopens the UI on Vite’s next port without opening another local app', async t => {
   const { findOmniUrl } = require('../src/integrations/omni');
   const previous = process.env.PORT;
