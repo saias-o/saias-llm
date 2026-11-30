@@ -449,7 +449,7 @@ std::wstring thousands(double value) {
     return digits;
 }
 
-// Asks the SAIAS command line which profiles suit this PC; the catalog holds every rule.
+// Asks the SAIAS command line which profiles suit this device; the catalog holds every rule.
 Recommendation recommend() {
     Recommendation result;
     const auto output = saias::cli::run_capture(L"recommend --json", 60000);
@@ -506,7 +506,7 @@ Recommendation recommend() {
         }
     }
     if (!result.most_capable && !result.everyday) {
-        result.problem = L"No SAIAS profile can run on this PC.";
+        result.problem = L"No SAIAS profile can run on this device.";
     }
     return result;
 }
@@ -1338,7 +1338,7 @@ void Window::draw() {
     if (view_ == View::guide) {
         draw_setup_step(content);
     } else if (view_ == View::hub) {
-        canvas_.label(L"Models for this PC", Type::title, bounds(margin, advisor_viewport_top + 13, content, 38));
+        canvas_.label(L"Models for this device", Type::title, bounds(margin, advisor_viewport_top + 13, content, 38));
         const auto panel = bounds(margin, recommendation_top, content, 2 * recommendation_height);
         canvas_.fill(panel, surface);
         canvas_.outline(panel, border);
@@ -1424,8 +1424,8 @@ void Window::recommendation(float y, float width, const Pick* pick, bool everyda
 void Window::hardware(float width) {
     const auto x = margin;
     canvas_.label(L"Hardware", Type::section, bounds(x, hardware_top - 32, width, 24));
-    const auto& pc = current_.hardware;
-    const auto adapter_count = std::max<std::size_t>(pc.adapters.size(), 1);
+    const auto& device = current_.hardware;
+    const auto adapter_count = std::max<std::size_t>(device.adapters.size(), 1);
     const float panel_height = 2 * hardware_row + gpu_height * static_cast<float>(adapter_count);
     const auto panel = bounds(x, hardware_top, width, panel_height);
     canvas_.fill(panel, surface);
@@ -1441,24 +1441,24 @@ void Window::hardware(float width) {
         const float detail_x = x + width - 16 - detail_width;
         const float value_width = detail_x - value_x - 12;
 
-        const auto cores = pc.physical_cores ? std::to_wstring(pc.physical_cores) + L" physical cores" : L"Core count unavailable";
+        const auto cores = device.physical_cores ? std::to_wstring(device.physical_cores) + L" physical cores" : L"Core count unavailable";
         canvas_.label(L"CPU", Type::body, bounds(label_x, hardware_top + 9, 48, 20), muted);
-        canvas_.label(pc.cpu, Type::strong, bounds(value_x, hardware_top + 9, value_width, 22));
+        canvas_.label(device.cpu, Type::strong, bounds(value_x, hardware_top + 9, value_width, 22));
         canvas_.label(cores, Type::body, bounds(detail_x, hardware_top + 9, detail_width, 20),
                       muted, DWRITE_TEXT_ALIGNMENT_TRAILING);
 
         const float ram_top = hardware_top + hardware_row;
         canvas_.rule(x, ram_top, width, border);
         canvas_.label(L"RAM", Type::body, bounds(label_x, ram_top + 9, 48, 20), muted);
-        canvas_.label(saias::gib(pc.ram_gib), Type::strong, bounds(value_x, ram_top + 9, value_width, 22));
+        canvas_.label(saias::gib(device.ram_gib), Type::strong, bounds(value_x, ram_top + 9, value_width, 22));
 
         float row = ram_top + hardware_row;
-        if (pc.adapters.empty()) {
+        if (device.adapters.empty()) {
             canvas_.rule(x, row, width, border);
             canvas_.label(L"GPU", Type::body, bounds(label_x, row + 15, 48, 20), muted);
             canvas_.label(L"No GPU identified", Type::body, bounds(value_x, row + 15, value_width, 22), muted);
         }
-        for (const auto& card : pc.adapters) {
+        for (const auto& card : device.adapters) {
             canvas_.rule(x, row, width, border);
             canvas_.label(L"GPU", Type::body, bounds(label_x, row + 15, 48, 20), muted);
             canvas_.label(card.name, Type::strong, bounds(value_x, row + 15, value_width, 22));

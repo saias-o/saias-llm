@@ -1115,7 +1115,7 @@ void Panel::select_option(bool memory) {
     const auto& selected = memory ? working_settings_.memory : working_settings_.system_prompt;
     SetWindowTextW(options_entry_, selected.c_str());
     SetWindowTextW(options_hint_, memory
-        ? L"Add facts and preferences to include in every chat. They are saved on this PC and take effect on your next message."
+        ? L"Add facts and preferences to include in every chat. They are saved on this device and take effect on your next message."
         : L"Set the instructions sent to the model before the conversation. Leave this empty to use the model's default.");
     set_status(L"");
     InvalidateRect(memory_tab_, nullptr, FALSE);

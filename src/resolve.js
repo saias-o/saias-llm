@@ -47,7 +47,7 @@ function resolveAll(catalog, hw, entries = {}) {
   return Object.keys(catalog.profiles).map(id => resolveSelection(catalog, id, hw, entries[id]));
 }
 
-// Profiles installed by default: every profile this PC can run, slow ones included. They are
+// Profiles installed by default: every profile this device can run, slow ones included. They are
 // flagged as slow, and the advisor (recommend.js) still picks a fast one for everyday use.
 function recommended(catalog, hw, entries) {
   return resolveAll(catalog, hw, entries).filter(r => !r.error).map(r => r.profile);

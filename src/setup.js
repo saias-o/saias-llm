@@ -1,7 +1,7 @@
 'use strict';
 
 // saias setup: the graphical installer. A small server on 127.0.0.1 serves setup.html and runs the
-// same code as "saias install". The advisor (recommend.js) preselects every profile this PC can
+// same code as "saias install". The advisor (recommend.js) preselects every profile this device can
 // run, so only the useful models are downloaded. The page opens in an app window (Edge or Chrome
 // without browser chrome), or in the default browser when neither is found.
 
@@ -133,7 +133,7 @@ function plan(opts) {
   const need = uniqueMissingBytes(profiles.filter(p => p.selected));
   const fresh = !Object.keys(state.profiles).length;
   let suggested = null;
-  // "Fits" keeps KEEP_FREE_BYTES free afterwards: filling the Windows drive breaks the PC.
+  // "Fits" keeps KEEP_FREE_BYTES free afterwards: filling the Windows drive breaks the device.
   // When no drive has that much room, the roomiest one that still fits (1 GB left) is next best.
   const fits = (f, keep) => f.free === null || f.free >= need * 1.1 + keep;
   if (fresh && !process.env.SAIAS_HOME && !fits(folders[0], KEEP_FREE_BYTES)) {
@@ -515,7 +515,7 @@ async function consoleUninstall(opts) {
   const removal = require('./uninstall');
   const p = removal.plan();
   ui.step('SAIAS uninstall');
-  if (!p.items.length) { ui.ok('Nothing of SAIAS is installed on this PC.'); return; }
+  if (!p.items.length) { ui.ok('Nothing of SAIAS is installed on this device.'); return; }
   for (const item of p.items) ui.info(`${item.label}${item.bytes ? ` (${ui.size(item.bytes)})` : ''}: ${item.detail}`);
   if (opts.check) return;
   if (!(await ui.confirm('Remove all of this?', false, opts.yes))) { ui.info('Nothing was removed.'); return; }

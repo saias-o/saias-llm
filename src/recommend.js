@@ -1,6 +1,6 @@
 'use strict';
 
-// What this PC should use: every profile as resolved from the catalog, the most capable one and
+// What this device should use: every profile as resolved from the catalog, the most capable one and
 // the everyday one. Measured speeds (saias bench) win over the catalog's expectations.
 // Shown by "saias recommend" and read by the SAIAS app (--json).
 
@@ -40,7 +40,7 @@ function recommendations(catalog = catalogs.installed() || catalogs.bundled(), h
   const top = available[0];
   const mostCapable = top ? {
     id: top.id,
-    reason: `${top.model} on ${top.cpuOnly ? 'the CPU' : top.runtime}${top.slow ? '; it runs slowly on this PC' : ''}.`,
+    reason: `${top.model} on ${top.cpuOnly ? 'the CPU' : top.runtime}${top.slow ? '; it runs slowly on this device' : ''}.`,
   } : null;
 
   const measured = available.find(p => p.benchmark && p.benchmark.rating !== 'slow');
@@ -51,8 +51,8 @@ function recommendations(catalog = catalogs.installed() || catalogs.bundled(), h
     measured: Boolean(pick.benchmark),
     genTps: pick.benchmark?.genTps ?? null,
     reason: pick.benchmark
-      ? `Measured at ${pick.benchmark.genTps} tokens/s on this PC.`
-      : 'Expected to answer quickly on this PC. Run "saias bench" to measure it.',
+      ? `Measured at ${pick.benchmark.genTps} tokens/s on this device.`
+      : 'Expected to answer quickly on this device. Run "saias bench" to measure it.',
   } : null;
 
   return { catalogVersion: catalog.version, hardware: hw, profiles, mostCapable, everyday };
@@ -61,7 +61,7 @@ function recommendations(catalog = catalogs.installed() || catalogs.bundled(), h
 function run(opts) {
   const r = recommendations();
   if (opts.json) { console.log(JSON.stringify(r)); return; }
-  ui.step(`Profiles for this PC (catalog ${r.catalogVersion})`);
+  ui.step(`Profiles for this device (catalog ${r.catalogVersion})`);
   for (const p of r.profiles) {
     if (!p.available) { ui.info(`${p.id.padEnd(12)} not available: ${p.error}`); continue; }
     const speed = p.benchmark ? `${p.benchmark.genTps} tokens/s (${p.benchmark.rating})` : 'not measured';

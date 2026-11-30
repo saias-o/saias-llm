@@ -479,7 +479,7 @@ function emptyState() {
   h.textContent = 'What can I help with?';
   const p = el('p');
   const model = modelInfo(state.current.data.model);
-  p.textContent = model ? `${model.id}${model.saias?.model ? ` · ${model.saias.model}` : ''} · private, on this PC` : NO_TEXT_MODEL;
+  p.textContent = model ? `${model.id}${model.saias?.model ? ` · ${model.saias.model}` : ''} · private, on this device` : NO_TEXT_MODEL;
   const grid = el('div', 'suggestions');
   for (const [title, rest] of SUGGESTIONS) {
     const b = el('button', 'suggestion');

@@ -339,11 +339,11 @@ const TOOLS = [
   },
   {
     name: 'current_time',
-    description: 'Get the current date, time, UTC offset and IANA timezone from this PC, or convert an ISO 8601 timestamp to another timezone. Always call this before answering questions about today\'s date, the current time, or timezone conversions.',
+    description: 'Get the current date, time, UTC offset and IANA timezone from this device, or convert an ISO 8601 timestamp to another timezone. Always call this before answering questions about today\'s date, the current time, or timezone conversions.',
     inputSchema: {
       type: 'object',
       properties: {
-        timezone: { type: 'string', description: 'Optional IANA timezone name (e.g. "Europe/Paris", "America/New_York", "Asia/Tokyo", "UTC"). Defaults to the PC\'s local timezone.' },
+        timezone: { type: 'string', description: 'Optional IANA timezone name (e.g. "Europe/Paris", "America/New_York", "Asia/Tokyo", "UTC"). Defaults to the device\'s local timezone.' },
         time: { type: 'string', description: 'Optional ISO 8601 date/time string to convert into the target timezone (e.g. "2026-11-26T14:00:00Z"). Defaults to now.' },
       },
     },

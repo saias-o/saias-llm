@@ -45,7 +45,7 @@ function printHardware(hw) {
 }
 
 function describe(r) {
-  return `${r.model.name} (${r.variant.id}${r.variant.slow ? ', slow on this PC' : ''})`;
+  return `${r.model.name} (${r.variant.id}${r.variant.slow ? ', slow on this device' : ''})`;
 }
 
 async function ensureRuntime(state, id, runtime) {
@@ -335,7 +335,7 @@ async function finish(opts) {
   if (!opts.noShortcut) require('./integrations/shortcut').create();
   // Settings > Apps > Installed apps (with Uninstall) and the Start menu.
   if (!opts.noRegister) require('./integrations/windows-entry').register({ exe: require('./app').exe() });
-  if (!opts.noBench && (await ui.confirm('Measure how fast each model runs on this PC now? It loads each model in turn (a few minutes).', true, opts.yes))) {
+  if (!opts.noBench && (await ui.confirm('Measure how fast each model runs on this device now? It loads each model in turn (a few minutes).', true, opts.yes))) {
     await require('./bench').run({});
   }
   ui.step('Done');
@@ -374,7 +374,7 @@ async function checkUpdate() {
       continue;
     }
     if (!entry.pinned && r.modelVersion !== modelVersion(latest.profiles[id])) {
-      result.skipped.push(`${profileName(id)}: ${modelVersion(latest.profiles[id])} is incompatible with this PC; using ${r.modelVersion}.`);
+      result.skipped.push(`${profileName(id)}: ${modelVersion(latest.profiles[id])} is incompatible with this device; using ${r.modelVersion}.`);
     }
     plan.push(r);
     const before = installedVariant(current, id, entry);

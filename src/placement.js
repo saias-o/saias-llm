@@ -1,6 +1,6 @@
 'use strict';
 
-// Where a profile runs on this PC: which GPUs hold the model, and where its vision encoder goes.
+// Where a profile runs on this device: which GPUs hold the model, and where its vision encoder goes.
 //
 // llama.cpp sizes the layers and the context for the memory each GPU has (--fit). SAIAS chooses
 // the devices. Memory alone does not say which GPU is faster: an integrated GPU can report more

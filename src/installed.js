@@ -39,10 +39,10 @@ function installedModels() {
       name: model.name,
       parameters,
       context: forClient(entry.placement).option?.ctx || full,
-      // The context of the catalog; a client gets less when this PC cannot hold it all.
+      // The context of the catalog; a client gets less when this device cannot hold it all.
       fullContext: full,
       contexts: Object.fromEntries(Object.keys(clients.CLIENTS).map(c => {
-        // null: too small a context for that client, or none that keeps its floor runs on this PC.
+        // null: too small a context for that client, or none that keeps its floor runs on this device.
         if (clients.floorFor(c, full) === null || !serves(entry.placement, c)) return [c, null];
         return [c, forClient(entry.placement, c).option?.ctx || full];
       })),

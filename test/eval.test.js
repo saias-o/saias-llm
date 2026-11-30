@@ -81,6 +81,6 @@ test('ratings and advice', () => {
     { model: 'saias-pro', rating: 'slow', genTps: 4, promptTps: { 4096: 150 } },
     { model: 'saias-smart', rating: 'fast', genTps: 30, promptTps: { 4096: 900 } },
   ]);
-  assert.ok(lines.some(l => l.includes('Best interactive choice on this PC: saias-smart')));
+  assert.ok(lines.some(l => l.includes('Best interactive choice on this device: saias-smart')));
   assert.ok(lines.some(l => l.includes('reads prompts at 150')));
 });

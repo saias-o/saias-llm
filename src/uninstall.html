@@ -65,7 +65,7 @@
 <body>
 <header>
   <img src="/icon" alt="">
-  <div><h1>Uninstall SAIAS</h1><div class="sub" id="sub">Remove SAIAS from this PC</div></div>
+  <div><h1>Uninstall SAIAS</h1><div class="sub" id="sub">Remove SAIAS from this device</div></div>
 </header>
 <main>
   <div id="loading" class="center"><div><div class="spinner"></div>Looking for what SAIAS installed…</div></div>
@@ -116,7 +116,7 @@ async function load() {
   items.innerHTML = '';
   if (!plan.items.length) {
     show('done');
-    $('result').append(el('div', 'big ok', '✓'), el('h3', null, 'SAIAS is not installed'), el('p', null, 'There is nothing to remove on this PC.'));
+    $('result').append(el('div', 'big ok', '✓'), el('h3', null, 'SAIAS is not installed'), el('p', null, 'There is nothing to remove on this device.'));
     $('final-log').parentElement.hidden = true;
     $('actions').replaceChildren(button('Close', '', close));
     return;

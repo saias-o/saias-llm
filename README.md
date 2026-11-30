@@ -11,18 +11,18 @@ Stop comparing benchmarks, searching for models, choosing quantizations and conf
 - **Local-first.** Your hardware, your data.
 - **Agentic by design.** Beyond simple conversations, with web search and Hermes Agent built in.
 
-Tools such as Ollama and LM Studio make local models easier to use. SAIAS takes model management off the user's plate entirely: you never need to know what Qwen, Gemma, parameter counts or quantization are. You pick a profile, `saias-flash`, `saias-smart` or `saias-pro`, and SAIAS supplies the right model and runtime for your PC.
+Tools such as Ollama and LM Studio make local models easier to use. SAIAS takes model management off the user's plate entirely: you never need to know what Qwen, Gemma, parameter counts or quantization are. You pick a profile, `saias-flash`, `saias-smart` or `saias-pro`, and SAIAS supplies the right model and runtime for your device.
 
 This repository, saias-llm, contains the installer, the model catalog, the SAIAS hub with Llama Chat and web search, the agent evaluation suite and the SAIAS Windows app.
 
 ## Quick start (Windows)
 
-**Installer.** Run `SAIAS-Setup-<version>.exe`. It installs SAIAS for your user account (no administrator rights), then opens the setup window, which picks, downloads and verifies the models for your PC. SAIAS then lives in the notification area.
+**Installer.** Run `SAIAS-Setup-<version>.exe`. It installs SAIAS for your user account (no administrator rights), then opens the setup window, which picks, downloads and verifies the models for your device. SAIAS then lives in the notification area.
 
 **From the source.**
 
 1. Clone this repository, or download it as a ZIP and extract it.
-2. Run `Install-SAIAS.cmd`. It installs a private copy of Node.js if needed and opens the **setup window**. The advisor reads your hardware and preselects only the profiles this PC can run (on a laptop with 8 GB of RAM and no large NVIDIA GPU: `saias-flash` and `saias-smart`), so nothing it cannot use is downloaded. If the data folder's drive is too small, it suggests another drive. After you accept the licenses, the setup downloads and verifies the runtimes and models, sets up web search, and connects Hermes Agent and the coding tools it finds (OpenCode, Codex, Claude Code). It can also put `saias` on your PATH and create a **SAIAS** desktop shortcut. It downloads the SAIAS app (built by GitHub Actions on the `app` release), adds SAIAS to the Start menu and lists it in **Settings > Apps > Installed apps**. Running it again is safe: verified files are kept and interrupted downloads resume. `Install-SAIAS.cmd --console` runs the same installer in the terminal.
+2. Run `Install-SAIAS.cmd`. It installs a private copy of Node.js if needed and opens the **setup window**. The advisor reads your hardware and preselects only the profiles this device can run (on a laptop with 8 GB of RAM and no large NVIDIA GPU: `saias-flash` and `saias-smart`), so nothing it cannot use is downloaded. If the data folder's drive is too small, it suggests another drive. After you accept the licenses, the setup downloads and verifies the runtimes and models, sets up web search, and connects Hermes Agent and the coding tools it finds (OpenCode, Codex, Claude Code). It can also put `saias` on your PATH and create a **SAIAS** desktop shortcut. It downloads the SAIAS app (built by GitHub Actions on the `app` release), adds SAIAS to the Start menu and lists it in **Settings > Apps > Installed apps**. Running it again is safe: verified files are kept and interrupted downloads resume. `Install-SAIAS.cmd --console` runs the same installer in the terminal.
 3. Open **SAIAS** from the desktop or the Start menu. Its **Chat** view is SAIAS Chat: conversations, web tools, reasoning, a context gauge and attachments, also available in a browser at http://127.0.0.1:8090/saias/chat/. `Start-SAIAS.cmd` opens SAIAS Chat when `saias-image` is installed, otherwise it opens [Llama Chat](http://127.0.0.1:8090/). Hermes and the coding tools use the same server at `http://127.0.0.1:8090`.
 
 **Uninstall.** In **Settings > Apps > Installed apps**, choose SAIAS > Uninstall, or run `Uninstall-SAIAS.cmd`. The uninstall window lists what it removes: the models, runtimes and logs, the conversations (unless you keep them), the app, the shortcuts, the PATH entry and the SAIAS settings in Hermes, Codex and OpenCode (a `.bak-saias-*` copy of each file is kept). The program folder stays, since it holds the code.
@@ -41,7 +41,7 @@ git clone https://github.com/saias-o/saias-llm.git && cd saias-llm
 
 ## Privacy
 
-SAIAS sends no telemetry. It connects to the internet only to download the catalog (GitHub), runtimes and models (GitHub and Hugging Face) and Node.js (nodejs.org), and, when a model uses the web tools, to search engines and the pages it reads. The SAIAS app checks the catalog for updates at start and every six hours. Conversations, settings and models stay on your PC.
+SAIAS sends no telemetry. It connects to the internet only to download the catalog (GitHub), runtimes and models (GitHub and Hugging Face) and Node.js (nodejs.org), and, when a model uses the web tools, to search engines and the pages it reads. The SAIAS app checks the catalog for updates at start and every six hours. Conversations, settings and models stay on your device.
 
 ## How SAIAS compares
 
@@ -67,19 +67,19 @@ SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better 
 | `saias stop` | Stops the hub and its model servers. |
 | `saias claude` | Runs Claude Code on a SAIAS model (`--profile smart`; other options go to Claude Code). |
 | `saias omni` | Starts the optional Omni voice client on a SAIAS model (`--profile smart`, `--open`). |
-| `saias update` | Fetches the latest catalog and installs the newer models it selects for this PC. `--check` only reports. |
+| `saias update` | Fetches the latest catalog and installs the newer models it selects for this device. `--check` only reports. |
 | `saias rollback` | Returns to the models installed before the last update. |
 | `saias versions [profile]` | Lists versions, compatibility and the active choice. Supports `--json`. |
 | `saias use <profile> <version\|latest>` | Selects one version for a profile, or resumes compatible model updates. Supports `--check` and `--yes`. |
 | `saias adopt <folder>` | Registers runtimes and model files already on disk. `--move` moves them into the SAIAS folder (same drive only), `--verify` checks their sha256. |
 | `saias install-image [folder]` | Installs the local image generator for SAIAS Chat on Windows x64. Pass a folder to store its model and runtimes on another drive. |
 | `saias placement [profile] [option] [--for hermes\|omni]` | Lists the measured options (GPUs, context, speed) and the clients using each one, or switches a client to one of them, or back to the automatic choice with `auto`. |
-| `saias tune [profile]` | Measures again where each profile runs fastest on this PC's GPUs, and saves the result. Stops the hub during the measurements. |
+| `saias tune [profile]` | Measures again where each profile runs fastest on this device's GPUs, and saves the result. Stops the hub during the measurements. |
 | `saias status` | Shows the hardware, the installed profiles, their measured speed and the hub state. `--json` for scripts. |
-| `saias recommend` | Shows which profile suits this PC best, from the catalog and measured speeds. `--json` for scripts. |
+| `saias recommend` | Shows which profile suits this device best, from the catalog and measured speeds. `--json` for scripts. |
 | `saias clean` | Deletes files no installed or previous profile uses. |
 | `saias move <folder>` | Moves the models and the rest of the data folder, for example to another drive. |
-| `saias uninstall` | Removes SAIAS from this PC in a window. `--console` runs it in the terminal, with `--check`, `--yes` and `--keep-conversations`. |
+| `saias uninstall` | Removes SAIAS from this device in a window. `--console` runs it in the terminal, with `--check`, `--yes` and `--keep-conversations`. |
 
 ## How SAIAS works
 
@@ -91,7 +91,7 @@ SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better 
 - `models`: model files with sizes, sha256 and licenses, plus what they need from a runtime (for example `ptq1_0` weights);
 - `profiles`: ordered variants, each with hardware requirements (`nvidiaVramGB`, `ramGB`), a model, a runtime, llama-server settings and a reasoning map.
 
-The installer picks the first variant the PC can run, and preselects every profile that has one; variants marked `slow` are labelled as such.
+The installer picks the first variant the device can run, and preselects every profile that has one; variants marked `slow` are labelled as such.
 
 **Placement.** For variants with `"device": "auto"`, the installer measures where each profile runs fastest. Reported memory does not tell which GPU is faster: an integrated GPU can report more shared memory than a dedicated GPU that runs the same model twice as fast. For each GPU alone and all GPUs together, `llama-fit-params` computes how many layers fit without loading the model. Arrangements that offload less than half as many layers as the best one are skipped. SAIAS loads each remaining arrangement, measures a prompt and an answer, and keeps the fastest. For a model with images, it then tries the vision encoder on each GPU, with memory reserved for it, and on the CPU, and adds the time to read one image. An arrangement that crashes is tried once more with 1 GiB more left free on each GPU, then discarded.
 
@@ -114,7 +114,7 @@ The installer picks the first variant the PC can run, and preselects every profi
 | Profile | Model | Runtime | Context | Requirements |
 | --- | --- | --- | ---: | --- |
 | `saias-omni` | Qwen3.5 4B Q4_K_M, images | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | 8 GB RAM |
-| `saias-flash` | LFM3 1.7B Q4_K_M | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | Any PC |
+| `saias-flash` | LFM3 1.7B Q4_K_M | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | Any device |
 | `saias-smart` | Ternary Bonsai 2 27B PTQ1_0, images | PrismML llama.cpp b12128: CUDA, Metal; Vulkan or CPU is slower | 200,000 (65,536 on Vulkan, 16,384 with 8 GB RAM) | NVIDIA GPU with 8 GB VRAM, Apple Silicon with 16 GB, or 8 GB RAM (slow: CPU, weights mapped from disk) |
 | `saias-pro` | Inkling 2 Mini UD-Q4_K_XL, images | llama.cpp b12631: CUDA, Metal | 500,000 (200,000 on Metal) | NVIDIA GPU with 8 GB VRAM and 32 GB RAM, or Apple Silicon with 48 GB |
 
@@ -164,7 +164,7 @@ the Windows user folders and the user's shell when its launch model has at
 least 3.9 billion parameters. A smaller model or one with an unknown size
 starts in read-only mode. Changing models in Settings keeps the permissions
 of the running session.
-When SAIAS runs a profile below its full context because the PC cannot hold
+When SAIAS runs a profile below its full context because the device cannot hold
 more, Omni sends that profile the short form of its interface tools (colour,
 reactor, effects): the same tools in under 1,000 tokens instead of about 2,200,
 so the first answer comes sooner. Claude always gets the full form.
@@ -175,7 +175,7 @@ You can also type a message. Press Ctrl+C in the terminal to stop Omni.
 
 On Windows x64, run `saias install-image` or pass a storage folder with `saias install-image D:\SAIAS-image`. The installer verifies DreamShaper 8 LCM Q5_1 and the stable-diffusion.cpp runtimes. The model takes about 1.69 GB on disk and uses the [CreativeML OpenRAIL-M license](https://huggingface.co/spaces/CompVis/stable-diffusion-license).
 
-In SAIAS Chat, choose **Create image**, enter a prompt, and send it. The chat model can also use **Create image** from its Tools menu when you ask for an image. Prompts stay on the PC. `saias-image` generates 512 × 512 PNGs, with a CPU fallback when Vulkan is unavailable. The generated images stay with the conversation and can be downloaded from the chat.
+In SAIAS Chat, choose **Create image**, enter a prompt, and send it. The chat model can also use **Create image** from its Tools menu when you ask for an image. Prompts stay on the device. `saias-image` generates 512 × 512 PNGs, with a CPU fallback when Vulkan is unavailable. The generated images stay with the conversation and can be downloaded from the chat.
 
 `saias start --open` opens SAIAS Chat when `saias-image` is installed. Text chat is the default. If a text profile is missing, SAIAS Chat shows how to install one and **Create image** remains available.
 
@@ -214,7 +214,7 @@ Other OpenAI-compatible tools (Continue, Cline, Aider, ...) work with the base U
 
 These commands load models, so they take a while; nothing runs them automatically except the optional speed measurement at the end of `saias install`.
 
-**`saias bench`** measures, for each installed profile, the load time, the prompt reading speed (512, 4,096 and 16,384 tokens) and the generation speed (256 tokens), from llama-server's own timings. Results are saved in the installation state, shown by `saias status` with a rating (`fast` from 20 tokens/s, `usable` from 8, otherwise `slow`), and turned into advice such as the best interactive profile for this PC.
+**`saias bench`** measures, for each installed profile, the load time, the prompt reading speed (512, 4,096 and 16,384 tokens) and the generation speed (256 tokens), from llama-server's own timings. Results are saved in the installation state, shown by `saias status` with a rating (`fast` from 20 tokens/s, `usable` from 8, otherwise `slow`), and turned into advice such as the best interactive profile for this device.
 
 **`saias eval`** runs an agent-focused evaluation and saves a JSON report:
 
@@ -265,7 +265,7 @@ Open **Chat** and choose a model and a reasoning setting. If SAIAS is not runnin
 
 - **Attachments** accepts PDFs with every model. The app extracts text locally and uses Windows OCR on scanned pages. Scanned pages require a Windows OCR language. PDFs are limited to 32 MB per file.
 - **Images** accept PNG and JPEG files up to 5 MB on `saias-smart` and `saias-pro`. Earlier images appear as filename references when a conversation switches to `saias-flash`.
-- **Options** has separate **Memory** and **System Prompt** tabs. Saved settings apply to the next message in every conversation on this PC and are stored in `%LOCALAPPDATA%\SAIAS\settings.json`.
+- **Options** has separate **Memory** and **System Prompt** tabs. Saved settings apply to the next message in every conversation on this device and are stored in `%LOCALAPPDATA%\SAIAS\settings.json`.
 
 The Windows CMake build fetches a pinned PDFium runtime and copies `pdfium.dll` next to the executable. Keep those files together for PDF extraction. An offline build can use `-DSAIAS_PDFIUM_DIR=<extracted directory>`. [PDFium downloads](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8165)
 

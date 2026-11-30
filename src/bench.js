@@ -1,6 +1,6 @@
 'use strict';
 
-// saias bench: measures how fast each installed profile really runs on this PC.
+// saias bench: measures how fast each installed profile really runs on this device.
 //   load time         from the hub's load request to "loaded"
 //   prompt speed      tokens/s reading prompts of several sizes (what agents and long chats feel)
 //   generation speed  tokens/s writing a fixed-length answer
@@ -105,7 +105,7 @@ function advice(results) {
     if (p4k && p4k < 200) lines.push(`${r.model} reads prompts at ${p4k} tokens/s: agent tools that send large contexts will wait a long time.`);
   }
   const usable = results.filter(r => !r.error && r.rating !== 'slow');
-  if (usable.length) lines.push(`Best interactive choice on this PC: ${usable[0].model}.`);
+  if (usable.length) lines.push(`Best interactive choice on this device: ${usable[0].model}.`);
   return lines;
 }
 

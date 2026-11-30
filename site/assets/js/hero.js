@@ -61,7 +61,7 @@
     radeon: ready,
     integrated: T('h.even', 'Even your {hw} can run <span class="grad">its own AI.</span>', { hw }),
     unknown: T('h.ready', 'Your {hw} is ready for <span class="grad">its own AI.</span>', { hw: `<span class="hw">${T('h.computer', 'computer')}</span>` }),
-    phone: T('h.phone', 'Your AI lives on <span class="hw">your PC.</span> <span class="grad">And in your pocket.</span>'),
+    phone: T('h.phone', 'Your AI lives on <span class="hw">your device.</span> <span class="grad">And in your pocket.</span>'),
   };
   const lowMem = mem && mem < 8;
   const VERDICT = {
@@ -70,7 +70,7 @@
     radeon: [['Flash', 'ok'], ['Omni', 'ok'], ['Smart', 'maybe', T('v.slower', 'slower')], ['Pro', 'no', T('v.needsnv', 'needs NVIDIA')]],
     integrated: [['Flash', 'ok'], ['Omni', lowMem ? 'maybe' : 'ok', lowMem ? T('v.needs8', 'needs 8 GB') : ''], ['Smart', 'maybe', T('v.slowhere', 'slow here')], ['Pro', 'no', T('v.heavy', 'too heavy')]],
     unknown: [['Flash', 'ok'], ['Omni', 'maybe', T('v.ram8', '8 GB RAM')], ['Smart', 'maybe'], ['Pro', 'maybe']],
-    phone: [['SAIAS', 'ok', T('v.onpc', 'on your PC')], ['Omni', 'ok', T('v.onphone', 'on this phone')]],
+    phone: [['SAIAS', 'ok', T('v.ondevice', 'on your device')], ['Omni', 'ok', T('v.onphone', 'on this phone')]],
   };
   const READ = {
     cpu: threads ? T('r.threads', '{n} threads', { n: threads }) : T('r.notshared', 'not shared by this browser'),

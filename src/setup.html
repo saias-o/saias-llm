@@ -193,7 +193,7 @@
   <img class="mark" src="/icon" alt="">
   <div>
     <h1>SAIAS Setup</h1>
-    <div class="sub" id="subtitle">Local AI models for this PC</div>
+    <div class="sub" id="subtitle">Local AI models for this device</div>
   </div>
   <div class="steps"><span id="s1" class="on">1 · Choose</span><span id="s2">2 · Install</span><span id="s3">3 · Done</span></div>
 </header>
@@ -204,7 +204,7 @@
 
     <div id="choose" hidden>
       <section>
-        <h2>This PC</h2>
+        <h2>This device</h2>
         <div class="panel hw" id="hw"></div>
         <div class="advisor" id="advisor"></div>
       </section>
@@ -345,11 +345,11 @@ function renderHardware() {
   if (a.mostCapable && a.everyday && a.mostCapable.id !== a.everyday.id) {
     lines.push(el('p', {}, 'The advisor found ', el('b', {}, String(plan.profiles.filter(p => p.available).length)), ' compatible models. Most capable: ', el('b', {}, a.mostCapable.id), '. Everyday pick: ', el('b', {}, a.everyday.id), '.'));
   } else if (a.mostCapable) {
-    lines.push(el('p', {}, 'The advisor recommends ', el('b', {}, a.mostCapable.id), ' for this PC.'));
+    lines.push(el('p', {}, 'The advisor recommends ', el('b', {}, a.mostCapable.id), ' for this device.'));
   } else {
-    lines.push(el('p', {}, 'The advisor found no SAIAS model for this PC.'));
+    lines.push(el('p', {}, 'The advisor found no SAIAS model for this device.'));
   }
-  lines.push(el('p', { class: 'why' }, 'Only the models this PC can run are selected, so nothing useless is downloaded. You can change the selection.'));
+  lines.push(el('p', { class: 'why' }, 'Only the models this device can run are selected, so nothing useless is downloaded. You can change the selection.'));
   if (plan.suggestedFolder) {
     const cur = plan.folders[0];
     const alt = plan.folders.find(f => f.path === plan.suggestedFolder);
@@ -368,7 +368,7 @@ function modelCard(p) {
     if (p.required) tags.push(el('span', { class: 'tag req' }, 'Always installed'));
     if (plan.advice.mostCapable?.id === p.id) tags.push(el('span', { class: 'tag rec' }, 'Most capable here'));
     if (plan.advice.everyday?.id === p.id) tags.push(el('span', { class: 'tag rec' }, 'Everyday pick'));
-    if (p.slow) tags.push(el('span', { class: 'tag slow' }, 'Slow on this PC'));
+    if (p.slow) tags.push(el('span', { class: 'tag slow' }, 'Slow on this device'));
   }
   const box = el('input', { type: 'checkbox', 'data-profile': p.profile, 'aria-label': p.id });
   box.checked = p.available && p.selected;
@@ -383,7 +383,7 @@ function modelCard(p) {
     el('div', { class: 'desc' }, p.summary),
     p.available
       ? el('div', { class: 'meta' }, `${p.model}${p.publisher ? ' · ' + p.publisher : ''} · ${tokens(p.context)} context${p.vision ? ' · images' : ''} · ${p.cpuOnly ? 'CPU' : p.runtime}`)
-      : el('div', { class: 'meta' }, 'This PC ' + p.reason.replace(/^needs/, 'would need').replace(/, needs/g, ' and')),
+      : el('div', { class: 'meta' }, 'This device ' + p.reason.replace(/^needs/, 'would need').replace(/, needs/g, ' and')),
     p.note ? el('div', { class: 'note' }, p.note) : null,
   );
   const sync = () => card.classList.toggle('checked', box.checked);
@@ -447,10 +447,10 @@ function renderChoose() {
   $('models').replaceChildren(...ok.map(modelCard));
   $('incompatible').replaceChildren(...no.map(modelCard));
   $('incompatibleBox').hidden = !no.length;
-  $('incompatibleTitle').textContent = `Not compatible with this PC (${no.length})`;
+  $('incompatibleTitle').textContent = `Not compatible with this device (${no.length})`;
 
   $('tools').replaceChildren(...plan.tools.map(t => checkRow('tool-' + t.id, t.name,
-    t.present ? 'Found on this PC: SAIAS models are added to it.' : 'Not found: it is installed first, then connected.', t.present)));
+    t.present ? 'Found on this device: SAIAS models are added to it.' : 'Not found: it is installed first, then connected.', t.present)));
   $('toolsSection').hidden = !plan.tools.length;
 
   const opts = [];
@@ -627,7 +627,7 @@ async function load() {
   try {
     plan = await api('/api/plan');
   } catch (e) {
-    $('loading').replaceChildren(el('div', {}, 'Could not read this PC: ' + e.message));
+    $('loading').replaceChildren(el('div', {}, 'Could not read this device: ' + e.message));
     return;
   }
   show('choose');

@@ -1,6 +1,6 @@
 'use strict';
 
-// saias uninstall: removes what SAIAS installed on this PC.
+// saias uninstall: removes what SAIAS installed on this device.
 //   - stops SAIAS (hub, model servers, the SAIAS app);
 //   - takes the SAIAS entries out of Hermes, Codex and OpenCode (the tools themselves stay);
 //   - removes the desktop and Start menu shortcuts, the PATH entry, the autostart entry and the

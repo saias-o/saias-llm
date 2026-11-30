@@ -59,7 +59,7 @@
       for (let i = 1; i <= text.length; i++) { t.textContent = text.slice(0, i); await wait(speed); }
     };
     const SCRIPT = [
-      [T('o.q1', 'Send the photo I just took to my PC.'), T('o.s1', 'Sending to your PC'), T('o.a1', 'Done. It’s in your Pictures folder.')],
+      [T('o.q1', 'Send the photo I just took to my device.'), T('o.s1', 'Sending to your device'), T('o.a1', 'Done. It’s in your Pictures folder.')],
       [T('o.q2', 'Turn off the living room lights.'), T('o.s2', 'Talking to your home'), T('o.a2', 'Lights off. Anything else?')],
       [T('o.q3', 'Remember that I’m allergic to peanuts.'), T('o.s3', 'Saving to memory'), T('o.a3', 'Noted. I’ll keep it in mind for recipes and restaurants.')],
       [T('o.q4', 'What’s happening in AI this week?'), T('o.s4', 'Searching the web'), T('o.a4', 'Three stories stand out. The sources are on screen.')],

@@ -10,7 +10,7 @@ const HELP = `SAIAS - Self-updating Artificial Intelligence Agent System
 Usage: saias <command> [options]
 
 Setup
-  setup              Graphical installer: the advisor preselects the profiles this PC can run
+  setup              Graphical installer: the advisor preselects the profiles this device can run
                      (--console runs "install" in the terminal instead; same options)
   install            Detect the hardware, install the recommended profiles, connect your tools
                      --profiles flash,smart,pro   choose profiles
@@ -28,21 +28,21 @@ Setup
   move <folder>      Move the models and the rest of the data folder, for example to another drive
   app                Download or update the native SAIAS app for Windows (--open starts it)
   clean              Delete files no profile uses any more (--yes)
-  uninstall          Remove SAIAS from this PC in a window: models, data, shortcuts, tool settings
+  uninstall          Remove SAIAS from this device in a window: models, data, shortcuts, tool settings
                      (--console in the terminal, with --check --yes --keep-conversations)
 
 Run
   start              Start the hub: Llama Chat and the local API on port 8090 (--open)
   stop               Stop the hub and its model servers
   status             Show the installation and the hub state (--json)
-  recommend          Show which profile suits this PC best (--json)
+  recommend          Show which profile suits this device best (--json)
   claude [options]   Run Claude Code on a SAIAS model (--profile smart|pro|flash)
   omni                Run the Omni voice client (defaults to saias-omni; --profile NAME, --open)
 
 Measure
   bench              Measure load time, prompt and generation speed of each profile
                      --profile pro   one profile only     --cold   reload loaded models
-  tune [profile]     Find where each profile runs fastest on this PC's GPUs (measures each arrangement)
+  tune [profile]     Find where each profile runs fastest on this device's GPUs (measures each arrangement)
   placement [profile] [number|auto]
                      List the measured options (GPUs, context, speed), or switch a profile to one
   eval               Agent evaluation: tool calling, coding, long context, instructions

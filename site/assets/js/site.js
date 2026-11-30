@@ -42,9 +42,9 @@
   const os = /win/.test(plat) || /Windows/.test(ua) ? 'windows'
     : /mac|iphone|ipad/.test(plat) || /Mac OS X/.test(ua) ? 'macos'
     : /linux|android|x11/.test(plat) || /Linux/.test(ua) ? 'linux' : 'windows';
-  // On a phone, SAIAS is for "your PC", not for the phone's own OS.
+  // On a phone, SAIAS is for "your device", not for the phone's own OS.
   const mobile = /Android|iPhone|iPad|iPod/.test(ua);
-  const osName = mobile ? T('os.yourpc', 'your PC') : { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os];
+  const osName = mobile ? T('os.yourdevice', 'your device') : { windows: 'Windows', macos: 'macOS', linux: 'Linux' }[os];
   $$('[data-os-label]').forEach((el) => { el.textContent = osName; });
   if (!mobile) $$('[data-os-link]').forEach((el) => { el.href = el.getAttribute('href').split('#')[0] + '#' + os; });
 
@@ -220,7 +220,7 @@
   const term = $('#term');
   if (term) {
     const SCRIPT = [
-      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.pc', 'Your PC')}</span> ${T('term.pcval', 'NVIDIA graphics · 8 GB · 32 GB memory')}`, 600],
+      ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.device', 'Your device')}</span> ${T('term.deviceval', 'NVIDIA graphics · 8 GB · 32 GB memory')}`, 600],
       ['out', `<span class="t-d">◇</span> <span class="t-c lbl">${T('term.picked', 'Picked')}</span> <span class="t-m">Pro</span> · <span class="t-m">Smart</span> · <span class="t-m">Flash</span> · <span class="t-m">Omni</span>`, 800],
       ['out', `<span class="t-p">↓</span> <span class="lbl">Pro</span><span class="bar"><i></i></span><span class="t-g">${T('term.checked', 'checked ✓')}</span>`, 1200],
       ['out', `<span class="t-p">↓</span> <span class="lbl">Smart</span><span class="bar"><i></i></span><span class="t-g">${T('term.checked', 'checked ✓')}</span>`, 1200],
@@ -277,7 +277,7 @@
         pro: ['no', '—'],
       },
       nvidia: {
-        spec: T('m.nvidia', 'A PC with an <b>NVIDIA</b> card (8 GB) and <b>32 GB</b> of memory'),
+        spec: T('m.nvidia', 'A device with an <b>NVIDIA</b> card (8 GB) and <b>32 GB</b> of memory'),
         omni: ['ok', '500'],
         flash: ['ok', '500'],
         smart: ['ok', '400'],
@@ -298,7 +298,7 @@
         pro: ['ok', '400'],
       },
     };
-    const LABEL = { ok: T('p.ok', 'Runs here'), slow: T('p.slow', 'Runs, slowly'), no: T('p.no', 'Too much for this PC') };
+    const LABEL = { ok: T('p.ok', 'Runs here'), slow: T('p.slow', 'Runs, slowly'), no: T('p.no', 'Too much for this device') };
     const pages = (n) => (n === '—' ? n : T('p.pages', '~{n} pages', { n }));
     const spec = $('#machine-spec');
     const apply = (id, first) => {

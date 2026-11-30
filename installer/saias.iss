@@ -1,6 +1,6 @@
 ; SAIAS installer (Inno Setup 6). Build it with scripts\Build-Installer.ps1.
 ; Per-user install, no administrator rights. After the files are copied, Install-SAIAS.cmd opens
-; the graphical setup (src\setup.js) to pick and download the models for this PC.
+; the graphical setup (src\setup.js) to pick and download the models for this device.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -65,7 +65,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
     ValueData: """{app}\SAIAS.exe"" --tray"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-; Model setup in its own window: the advisor preselects the models this PC can run, then the
+; Model setup in its own window: the advisor preselects the models this device can run, then the
 ; licenses, downloads and tools. Its console only shows a log, so it starts minimized.
 Filename: "{cmd}"; Parameters: "/d /c """"{app}\Install-SAIAS.cmd"" --no-shortcut"""; WorkingDir: "{app}"; \
     StatusMsg: "Choosing and downloading the SAIAS models in the setup window..."; Flags: waituntilterminated runminimized

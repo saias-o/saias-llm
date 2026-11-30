@@ -17,7 +17,7 @@ const ui = require('../ui');
 const CLAUDE = { id: process.env.OMNI_CLAUDE_MODEL || 'opus', name: 'Claude', vision: true, cloud: true };
 const MIN_FULL_ACCESS_PARAMETERS = 3_900_000_000;
 
-function fullPcMode(model) {
+function fullDeviceMode(model) {
   return Number.isSafeInteger(model?.parameters) && model.parameters >= MIN_FULL_ACCESS_PARAMETERS;
 }
 
@@ -30,7 +30,7 @@ function replaced(before, after) {
     .map(key => [key, before[key] ?? null]));
 }
 
-// Whether SAIAS runs a model below its full context for Omni, because this PC cannot hold more.
+// Whether SAIAS runs a model below its full context for Omni, because this device cannot hold more.
 // Omni then sends that model the short form of its interface tools (under 1,000 tokens instead of
 // about 2,200), so the first answer does not wait on advice the model has no room for.
 function reducedForOmni(model) {
@@ -155,12 +155,12 @@ async function launch(args) {
       compact: reducedForOmni(local), parameters: matches ? local.parameters : undefined };
   });
   const compact = models.filter(m => m.compact).map(m => m.id);
-  if (compact.length) ui.info(`Reduced context on this PC: Omni sends ${compact.join(', ')} the short form of its interface tools.`);
+  if (compact.length) ui.info(`Reduced context on this device: Omni sends ${compact.join(', ')} the short form of its interface tools.`);
   const model = values.profile ? pickModel(models, values.profile) : models.find(m => m.id === 'saias-omni') || pickModel(models);
   if (!model) throw new Error('No installed SAIAS model is available for Omni.');
-  const fullAccess = fullPcMode(model);
+  const fullAccess = fullDeviceMode(model);
   ui.info(`Omni defaults to ${model.id} through ${HUB_URL}`);
-  ui.info(`Omni PC mode: ${fullAccess ? 'full access' : 'read-only'} (${model.parameters ?? 'unknown'} parameters).`);
+  ui.info(`Omni device mode: ${fullAccess ? 'full access' : 'read-only'} (${model.parameters ?? 'unknown'} parameters).`);
   ui.info(`Claude (${CLAUDE.id}, your Claude Code login) stays available in Omni's Settings.`);
   const claudeCode = {
     ...environment(model),
@@ -193,4 +193,4 @@ async function launch(args) {
   });
 }
 
-module.exports = { launch, replaced, reducedForOmni, findOmniUrl, fullPcMode, CLAUDE };
+module.exports = { launch, replaced, reducedForOmni, findOmniUrl, fullDeviceMode, CLAUDE };

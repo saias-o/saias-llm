@@ -431,7 +431,7 @@
     },
     "flash": {
       "modelVersion": "1.0",
-      "summary": "Fast everyday chat on any PC",
+      "summary": "Fast everyday chat on any device",
       "rank": 1,
       "interactive": true,
       "always": true,
