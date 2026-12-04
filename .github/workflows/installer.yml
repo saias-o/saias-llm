@@ -1,0 +1,76 @@
+# Builds SAIAS-Setup-<version>.exe with scripts/Build-Installer.ps1 and publishes it on the
+# "v<version>" release, marked as the latest release. SAIAS-Setup.exe is the same file under a
+# stable name, so the website can link to releases/latest/download/SAIAS-Setup.exe.
+# Push a tag v<version> matching package.json to publish, or run the workflow by hand.
+name: SAIAS installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installer-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $tag) {
+            throw "Tag $env:GITHUB_REF_NAME does not match package.json version $version."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE) { throw 'Inno Setup could not be installed.' }
+          }
+
+      - name: Build
+        shell: pwsh
+        run: ./scripts/Build-Installer.ps1
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $tag = '${{ steps.version.outputs.tag }}'
+          $setup = "dist/SAIAS-Setup-$version.exe"
+          Copy-Item $setup dist/SAIAS-Setup.exe
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $notes = @"
+          SAIAS $version for Windows x64, built from $env:GITHUB_SHA.
+
+          Run SAIAS-Setup.exe: it installs SAIAS for your user account (no administrator rights), then opens the setup window, which picks, downloads and verifies the models for this device.
+
+          The installer is not code-signed yet, so Windows SmartScreen shows a warning: choose **More info**, then **Run anyway**.
+
+          SHA-256: ``$sha``
+          "@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "SAIAS $version" --notes $notes --target $env:GITHUB_SHA --latest
+          } else {
+            gh release edit $tag --notes $notes --latest
+          }
+          if ($LASTEXITCODE) { throw 'The release could not be created.' }
+          gh release upload $tag $setup dist/SAIAS-Setup.exe --clobber
+          if ($LASTEXITCODE) { throw 'The installer could not be uploaded.' }
