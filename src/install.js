@@ -82,6 +82,15 @@ async function ensureFile(state, spec) {
   return dest;
 }
 
+// Llama Chat runs on a runtime with router mode and the web interface. The runtime of a profile
+// usually has them; when none installed does (saias-smart alone, on the PrismML build), download one.
+async function ensureChatRuntime(state, catalog, platform = `${process.platform}-${process.arch}`) {
+  const ids = catalogs.chatRuntimes(catalog, platform);
+  if (!ids.length || ids.some(id => store.runtimeDir(state, id, catalog.runtimes[id]))) return null;
+  ui.info('Llama Chat needs a llama.cpp build with its web interface:');
+  return ensureRuntime(state, ids[0], catalog.runtimes[ids[0]]);
+}
+
 // Downloads what a resolved profile needs and returns its installed state entry.
 // previous: the profile's current entry, whose placement is kept while it still applies.
 async function installResolution(state, r, previous, pinned = false) {
@@ -311,6 +320,7 @@ async function install(opts) {
   ui.step('Runtimes and models');
   const selection = {};
   for (const r of plan) selection[r.profile] = await installResolution(state, r, state.profiles[r.profile], state.profiles[r.profile]?.pinned);
+  if (plan.length) await ensureChatRuntime(state, catalog, hw.platform);
 
   if (!sameSelection(state.profiles, selection)) snapshotPrevious(state);
   state.profiles = selection;
@@ -421,6 +431,7 @@ async function update(opts) {
   ui.step('Downloads');
   const selection = { ...state.profiles };
   for (const r of plan) selection[r.profile] = await installResolution(state, r, state.profiles[r.profile], state.profiles[r.profile]?.pinned);
+  await ensureChatRuntime(state, latest);
   snapshotPrevious(state);
   state.profiles = selection;
   state.catalogVersion = latest.version;
@@ -653,7 +664,7 @@ async function status(opts) {
   if (opts.json) {
     const models = require('./installed').installedModels();
     console.log(JSON.stringify({ home: paths.home, catalogVersion: state.catalogVersion, profiles: state.profiles, models,
-      image: require('./image').status(), benchmarks: state.benchmarks || {}, hub }, null, 2));
+      image: require('./image').status(), benchmarks: state.benchmarks || {}, hub, health: require('./doctor').lastReport() }, null, 2));
     return;
   }
   printHardware(hardware.detect());
@@ -677,6 +688,18 @@ async function status(opts) {
       ui.info(`${''.padEnd(17)}speed not measured yet: run "saias bench"`);
     }
   }
+  const doctor = require('./doctor');
+  const health = doctor.lastReport();
+  ui.step('Health check');
+  if (!health) ui.info('Not run yet. It runs when SAIAS starts, or with "saias doctor".');
+  else {
+    const open = health.findings.filter(f => f.status === 'problem' && !f.repaired);
+    const repaired = health.findings.filter(f => f.repaired).length;
+    const when = `${health.date.slice(0, 16).replace('T', ' ')}${repaired ? `, ${repaired} repaired` : ''}`;
+    if (open.length) for (const f of open) ui.bad(`${f.text}${f.advice ? ` ${f.advice}` : ''} (checked ${when})`);
+    else ui.ok(`Everything was in order (checked ${when}).`);
+  }
+  if (!doctor.enabled()) ui.info('The automatic check at start is off; "saias doctor --on" turns it back on.');
   ui.step('Hub');
   if (hub) for (const p of hub.profiles) ui.info(`${p.id.padEnd(12)} ${p.status}`);
   else ui.info('Not running. Start it with Start-SAIAS.cmd or "saias start".');
@@ -727,4 +750,6 @@ module.exports = {
   tune: name => store.withLock(() => tune(name)),
   placement: (name, choice, client) => store.withLock(() => choosePlacement(name, choice, client)),
   move: locked(move), adopt: locked(adopt), clean: locked(clean), finish, status, versions, profileName, currentCatalog, missingBytes,
+  // For the doctor, which holds the installation lock itself.
+  ensureRuntime, ensureFile, ensureChatRuntime,
 };

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026.12.04",
+  "version": "2026.12.04.1",
   "runtimes": {
     "saias-b12631-saias1-vulkan-win-x64": {
       "name": "llama.cpp b12631 (SAIAS build with tool-calling fixes), Vulkan",
@@ -1061,6 +1061,8 @@
   },
   "hub": {
     "uiRuntimes": [
+      "saias-b12631-saias1-vulkan-win-x64",
+      "saias-b12631-saias1-cuda12-win-x64",
       "unsloth-b12631-vulkan-win-x64",
       "unsloth-b12631-cuda12-win-x64",
       "unsloth-b12631-vulkan-linux-x64",

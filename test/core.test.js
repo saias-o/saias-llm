@@ -24,6 +24,16 @@ test('catalog validation rejects a runtime that cannot run the model', () => {
   assert.throws(() => catalogs.validate(broken), /lacks "ptq1_0"/);
 });
 
+test('every platform has a runtime for Llama Chat, and a fresh Windows install already has one', () => {
+  const platforms = new Set(Object.values(catalog.profiles).flatMap(p => p.variants.map(v => catalog.runtimes[v.runtime].platform)));
+  for (const platform of platforms) assert.ok(catalogs.chatRuntimes(catalog, platform).length, platform);
+  assert.equal(catalogs.chatRuntimes(catalog, 'win32-x64')[0], 'saias-b12631-saias1-vulkan-win-x64');
+  // The profiles a fresh install picks bring a runtime that serves the chat: no extra download.
+  const device = hw({ ramGB: 48, nvidia: [{ name: 'RTX', vramGB: 12 }] });
+  const runtimes = recommended(catalog, device).map(id => resolveProfile(catalog, id, device).variant.runtime);
+  assert.ok(runtimes.some(id => catalogs.chatRuntimes(catalog, 'win32-x64').includes(id)));
+});
+
 test('variants follow the hardware', () => {
   assert.equal(resolveProfile(catalog, 'smart', hw({ nvidia: [{ name: 'RTX', vramGB: 12 }] })).variant.id, 'smart-cuda');
   assert.equal(resolveProfile(catalog, 'smart', hw()).variant.id, 'smart-vulkan');

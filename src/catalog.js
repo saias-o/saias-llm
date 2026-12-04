@@ -155,8 +155,21 @@ function verifyHistory(before, next) {
   }
 }
 
+// Runtimes that can serve Llama Chat (router mode with the web interface) on a platform such as
+// "win32-x64", preferred first: the catalog's hub.uiRuntimes, then any other runtime that
+// supports both. A profile's own runtime then serves the chat when it can, with no extra download.
+function chatRuntimes(catalog, platform) {
+  const listed = catalog.hub?.uiRuntimes || [];
+  const capable = id => {
+    const runtime = catalog.runtimes[id];
+    if (!runtime || runtime.platform !== platform) return false;
+    return listed.includes(id) || ['router', 'webui'].every(s => runtime.supports?.includes(s));
+  };
+  return [...new Set([...listed, ...Object.keys(catalog.runtimes)])].filter(capable);
+}
+
 function save(catalog) {
   require('./store').writeJson(paths.installedCatalog, catalog);
 }
 
-module.exports = { REASONING_LEVELS, FIRST_MODEL_VERSION, MODEL_VERSION, modelVersion, variantsFor, installedVariant, modelVersions, validate, verifyHistory, bundled, installed, remote, newest, compareVersions, save };
+module.exports = { REASONING_LEVELS, FIRST_MODEL_VERSION, MODEL_VERSION, modelVersion, variantsFor, installedVariant, modelVersions, validate, verifyHistory, bundled, installed, remote, newest, compareVersions, chatRuntimes, save };

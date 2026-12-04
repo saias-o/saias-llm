@@ -22,6 +22,8 @@ The items below are ordered by impact.
 - SAIAS runtime recipe: the three tool-calling patches, verified to reproduce the patched source, and `scripts/Build-Runtime.ps1`.
 - SAIAS runtimes for Windows (CUDA 12 and Vulkan), built by GitHub Actions and published on the `runtime-b12631-saias1` release. Catalog 2026.12.04 points the Windows variants of `saias-flash`, `saias-omni` and `saias-pro` at them.
 - Optional network access for the hub with `SAIAS_HUB_HOST` and a required `SAIAS_API_KEY`.
+- Automatic health check (`src/doctor.js`) before each start: downloads missing or broken runtimes and model files again, gets Llama Chat a runtime, stops leftover model servers, and explains what it cannot fix (busy port, silent NVIDIA driver, low disk space). On by default; `saias doctor --off` turns it off and `saias doctor` runs it by hand.
+- Fixed in catalog 2026.12.04.1: a fresh Windows install had no runtime able to serve Llama Chat, because the list only named the Unsloth builds the profiles no longer use. The installer and the hub now take any installed runtime with router mode and the web interface, and download one when none is installed.
 - CONTRIBUTING, SECURITY, issue templates, privacy statement and comparison in the README.
 - Coding tools connected by `saias connect` (OpenCode, Codex, Hermes) and `saias claude` (Claude Code on the hub's Anthropic Messages API, without changing Claude Code settings). The hub translates `reasoning_effort`, Responses `reasoning.effort` and Anthropic `thinking`. `saias stop`, and an optional PATH entry for `saias`.
 
@@ -104,7 +106,7 @@ What SAIAS could become next. The promise stays the same: a local AI that anyone
 ## Hardware: get even more out of the machine
 
 - **(P1) `saias-auto`.** A router profile: short questions go to Flash, tool use and documents to Smart, hard reasoning or huge context to Pro, images to a vision profile. Users and tools only ever see one name. The rules come from the catalog and from measured speed on this device.
-- **(P1) `saias doctor`.** Diagnoses GPU drivers, free VRAM, disk space, ports in use, antivirus quarantines and broken runtimes, and says how to fix each one in plain words. The app shows the same report.
+- **(P1) Health check, next steps.** The automatic check at start is done (see Done). Still to do: a switch for it and its report in the SAIAS app (the hub's `/saias/status` already carries the report), falling back to the Vulkan or CPU variant when the NVIDIA driver does not answer instead of only advising, and reporting low free VRAM before a model loads.
 - **(P2) Speculative decoding.** Pair a small draft model with Smart or Pro when memory allows; `saias tune` measures whether it is faster on this machine and keeps it only if it is.
 - **(P2) Keep a small model resident.** When memory allows, keep Flash loaded next to the big profile, so quick questions never wait for a model swap.
 - **(P2) Persistent prompt cache.** Save llama.cpp slot state across restarts, so agents with long system prompts (Hermes, Claude Code) do not reprocess them after every start.

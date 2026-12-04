@@ -33,6 +33,7 @@ const llama = require('./llama');
 const image = require('./image');
 const placements = require('./placement');
 const clients = require('./clients');
+const doctor = require('./doctor');
 const { openBrowser } = require('./browser');
 const { COMPACT_INPUT_TOKENS, countInputTokens, hasMedia } = require('./omni-context');
 
@@ -85,8 +86,9 @@ function loadProfiles() {
     if (image.status().ready) return {};
     throw new Error('No installed profile can start. Run "saias install".');
   }
-  const uiRuntimeId = (catalog.hub?.uiRuntimes || []).find(rid => catalog.runtimes[rid] && store.runtimeDir(state, rid, catalog.runtimes[rid]));
-  if (!uiRuntimeId) throw new Error('No installed runtime can serve Llama Chat. Run "saias install".');
+  const uiRuntimeId = catalogs.chatRuntimes(catalog, `${process.platform}-${process.arch}`)
+    .find(rid => store.runtimeDir(state, rid, catalog.runtimes[rid]));
+  if (!uiRuntimeId) throw new Error('No installed runtime can serve Llama Chat. Run "saias doctor" to repair the installation.');
   const uiRuntime = catalog.runtimes[uiRuntimeId];
   return { uiExe: store.binaryPath(store.runtimeDir(state, uiRuntimeId, uiRuntime), uiRuntime) };
 }
@@ -378,9 +380,11 @@ async function handle(req, res) {
   }
   if (await require('./chat-ui').handle(req, res, p, prepareImage)) return;
   if (req.method === 'GET' && p === '/saias/status') {
+    const health = doctor.lastReport();
     return send(res, 200, { port: PORT, exclusive: EXCLUSIVE, profiles: [...profiles.values()].map(x => ({
       id: x.name, status: x.status, model: x.model.name, variant: x.variant.id, modelVersion: x.modelVersion, pinned: x.pinned,
-    })) });
+    })), health: health && { date: health.date, healthy: health.healthy, auto: doctor.enabled(),
+      problems: health.findings.filter(f => f.status === 'problem' && !f.repaired).map(f => [f.text, f.advice].filter(Boolean).join(' ')) } });
   }
   if (!ui) {
     if (p === '/') { res.writeHead(302, { Location: '/saias/chat/' }); res.end(); return; }
@@ -495,6 +499,10 @@ async function start({ open = false } = {}) {
     log(`SAIAS is already running at ${url}`);
     if (open) openBrowser(browserUrl);
     return;
+  }
+  // The health check repairs what it can before the profiles are read. It never stops the start.
+  if (doctor.enabled()) {
+    try { await doctor.run({ auto: true }); } catch (e) { log(`Health check failed: ${e.message}`); }
   }
   const { uiExe } = loadProfiles();
   process.on('SIGINT', () => shutdown());

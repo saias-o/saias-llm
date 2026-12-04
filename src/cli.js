@@ -28,6 +28,10 @@ Setup
   move <folder>      Move the models and the rest of the data folder, for example to another drive
   app                Download or update the native SAIAS app for Windows (--open starts it)
   clean              Delete files no profile uses any more (--yes)
+  doctor             Check the installation and repair what SAIAS can by itself. It also runs
+                     automatically each time SAIAS starts.
+                     --check   report only     --deep   also verify each model file (slow)
+                     --off     stop the automatic check at start     --on   turn it back on
   uninstall          Remove SAIAS from this device in a window: models, data, shortcuts, tool settings
                      (--console in the terminal, with --check --yes --keep-conversations)
 
@@ -53,7 +57,8 @@ Measure
 Environment
   SAIAS_HOME         data folder (default: %LOCALAPPDATA%\\SAIAS on Windows)
   SAIAS_HUB_PORT     hub port (default: 8090)
-  SAIAS_CATALOG_URL  catalog used by "saias update"`;
+  SAIAS_CATALOG_URL  catalog used by "saias update"
+  SAIAS_DOCTOR       0 turns off the automatic health check at start`;
 
 // Accepts --flag, --key value, --key=value and PowerShell-style -Key value.
 function parse(argv) {
@@ -113,6 +118,7 @@ async function main() {
     case 'status': return manage.status(opts);
     case 'recommend': return require('./recommend').run(opts);
     case 'clean': return manage.clean(opts);
+    case 'doctor': return require('./doctor').command(opts);
     case 'help': case '--help': case '-h': console.log(HELP); return;
     default: throw new Error(`Unknown command "${command}". Run "saias help".`);
   }
