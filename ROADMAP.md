@@ -29,9 +29,9 @@ The items below are ordered by impact.
 
 ## Known gaps
 
-- **SAIAS runtimes exist for Windows only.** The Linux and macOS variants still use the official b12631 builds without the tool-calling fixes: build those too, or move to an upstream release that includes the fixes (#29307, #32497, #32833). Tool calls through the patched runtimes have not been checked on a real model yet.
+- **SAIAS runtimes exist for Windows only.** The Linux and macOS variants still use the official b12631 builds without the tool-calling fixes: build those too, or move to an upstream release that includes the fixes (#29307, #32497, #32833). On 4 December 2026 the patched runtime passed all 8 tool-calling tasks with `saias-pro` (see [benchmarks/2026-12-04](benchmarks/2026-12-04/README.md)); the official b12631 build was not run for comparison, so the effect of the three patches alone is still unmeasured.
 - **Linux and macOS variants are untested** on real machines.
-- **Benchmarks and evaluations have not been run on real models yet.** Publish the first results for each profile in the repository, and let measured speed choose between variants (today the benchmark only advises).
+- **Benchmarks and evaluations: first results are published** in [benchmarks/2026-12-04](benchmarks/2026-12-04/README.md) (one RTX 4070 PC, one run per task). Still open: `saias-pro` is too slow on this PC to be benchmarked or evaluated fully (about 3 tokens/s of prompt processing, no generation speed, long-context tasks time out); no results on other hardware or on Linux and macOS; no repeated runs; and measured speed does not yet choose between variants (today the benchmark only advises).
 - **The installer is not signed**, so SmartScreen warns on every download. Signing needs a certificate (Azure Trusted Signing or an EV certificate) and its secrets in the installer workflow. The published installer has not yet been run end to end on a clean Windows machine.
 - **Coding tools are configured but not yet validated end to end** on each local model (tool calls through OpenCode, Codex Responses and Claude Code Messages). This needs the agent evaluation suite.
 - **Continue, Cline and Aider** are documented with the generic OpenAI settings but not configured automatically.

@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-04T20:56:51.666Z",
+  "target": {
+    "model": "saias-smart",
+    "modelName": "Ternary Bonsai 2 27B PTQ1_0",
+    "endpoint": "http://127.0.0.1:8090/v1",
+    "contextLength": 200000,
+    "catalogVersion": "2026.12.04"
+  },
+  "settings": {
+    "repeat": 1
+  },
+  "durationMs": 792852,
+  "overall": 1,
+  "suites": {
+    "tools": {
+      "score": 1,
+      "tasks": 8
+    },
+    "code": {
+      "score": 1,
+      "tasks": 6
+    },
+    "context": {
+      "score": 1,
+      "tasks": 8
+    },
+    "instruct": {
+      "score": 1,
+      "tasks": 3
+    }
+  },
+  "results": [
+    {
+      "id": "tools.single-call",
+      "suite": "tools",
+      "title": "Calls the right tool with the right argument",
+      "score": 1,
+      "detail": "get_weather({\"city\":\"Paris\"})",
+      "ms": 22136
+    },
+    {
+      "id": "tools.no-call",
+      "suite": "tools",
+      "title": "Answers directly when no tool is needed",
+      "score": 1,
+      "detail": "366",
+      "ms": 1257
+    },
+    {
+      "id": "tools.choose-tool",
+      "suite": "tools",
+      "title": "Picks the calculator among several tools",
+      "score": 1,
+      "detail": "calculator({\"expression\":\"48271 * 9137\"})",
+      "ms": 1590
+    },
+    {
+      "id": "tools.parallel-calls",
+      "suite": "tools",
+      "title": "Makes one call per city in a single turn",
+      "score": 1,
+      "detail": "Tokyo, Lima",
+      "ms": 1919
+    },
+    {
+      "id": "tools.typed-arguments",
+      "suite": "tools",
+      "title": "Produces valid typed arguments (string, date, array)",
+      "score": 1,
+      "detail": "create_event({\"title\":\"Design review\",\"date\":\"2027-03-14\",\"attendees\":[\"ana@example.com\", \"li@example.com\"]})",
+      "ms": 2655
+    },
+    {
+      "id": "tools.enum-and-number",
+      "suite": "tools",
+      "title": "Respects enums and numeric types",
+      "score": 1,
+      "detail": "set_thermostat({\"mode\":\"cool\",\"temperature\":21})",
+      "ms": 1906
+    },
+    {
+      "id": "tools.use-result",
+      "suite": "tools",
+      "title": "Uses a tool result in its answer",
+      "score": 1,
+      "detail": "Yes, definitely bring an umbrella! Oslo is currently getting **heavy rain**, and it's only **7°C** — quite cold and wet ",
+      "ms": 1739
+    },
+    {
+      "id": "tools.multi-step",
+      "suite": "tools",
+      "title": "Explores files over several steps to find an answer",
+      "score": 1,
+      "detail": "3 tool step(s): list_files(.) > list_files(src) > list_files(config) > read_file(README.md) > read_file(src/main.js) > read_file(config/app.env) > read_file(config/db.env); answer: The Atlas app listens on port **8443**.\n\nThis is set in `config/app.env` via `PO",
+      "ms": 7364
+    },
+    {
+      "id": "code.parse-duration",
+      "suite": "code",
+      "title": "Writes parseDuration",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 24640
+    },
+    {
+      "id": "code.balanced-brackets",
+      "suite": "code",
+      "title": "Writes isBalanced",
+      "score": 1,
+      "detail": "6/6 tests",
+      "ms": 8913
+    },
+    {
+      "id": "code.merge-intervals",
+      "suite": "code",
+      "title": "Writes mergeIntervals",
+      "score": 1,
+      "detail": "4/4 tests",
+      "ms": 13069
+    },
+    {
+      "id": "code.top-k-words",
+      "suite": "code",
+      "title": "Writes topWords",
+      "score": 1,
+      "detail": "3/3 tests",
+      "ms": 8340
+    },
+    {
+      "id": "code.lru-cache",
+      "suite": "code",
+      "title": "Writes LRUCache",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 18765
+    },
+    {
+      "id": "code.fix-binary-search",
+      "suite": "code",
+      "title": "Writes binarySearch",
+      "score": 1,
+      "detail": "6/6 tests",
+      "ms": 7948
+    },
+    {
+      "id": "context.needle-4k",
+      "suite": "context",
+      "title": "Finds a fact in 4k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 4611
+    },
+    {
+      "id": "context.combine-4k",
+      "suite": "context",
+      "title": "Combines two facts in 4k tokens",
+      "score": 1,
+      "detail": "14:55",
+      "ms": 9570
+    },
+    {
+      "id": "context.needle-16k",
+      "suite": "context",
+      "title": "Finds a fact in 16k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 15819
+    },
+    {
+      "id": "context.combine-16k",
+      "suite": "context",
+      "title": "Combines two facts in 16k tokens",
+      "score": 1,
+      "detail": "14:55",
+      "ms": 17211
+    },
+    {
+      "id": "context.needle-64k",
+      "suite": "context",
+      "title": "Finds a fact in 64k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 79429
+    },
+    {
+      "id": "context.combine-64k",
+      "suite": "context",
+      "title": "Combines two facts in 64k tokens",
+      "score": 1,
+      "detail": "14:55",
+      "ms": 84582
+    },
+    {
+      "id": "context.needle-128k",
+      "suite": "context",
+      "title": "Finds a fact in 128k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 212582
+    },
+    {
+      "id": "context.combine-128k",
+      "suite": "context",
+      "title": "Combines two facts in 128k tokens",
+      "score": 1,
+      "detail": "14:55",
+      "ms": 221331
+    },
+    {
+      "id": "instruct.json-only",
+      "suite": "instruct",
+      "title": "Replies with valid JSON matching a shape",
+      "score": 1,
+      "detail": "{\"name\": \"Lea Martin\", \"age\": 34, \"languages\": [\"French\", \"German\", \"Korean\"]}",
+      "ms": 3445
+    },
+    {
+      "id": "instruct.exact-bullets",
+      "suite": "instruct",
+      "title": "Follows a strict list format",
+      "score": 1,
+      "detail": "3 line(s)",
+      "ms": 13588
+    },
+    {
+      "id": "instruct.system-rule",
+      "suite": "instruct",
+      "title": "Keeps a system prompt rule",
+      "score": 1,
+      "detail": "bonjour ! 👋\n\npour réinitialiser votre mot de passe, voici généralement les étap",
+      "ms": 8439
+    }
+  ]
+}

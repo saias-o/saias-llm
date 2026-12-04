@@ -1,0 +1,284 @@
+{
+  "home": "C:\\Users\\MotionUp\\AppData\\Local\\SAIAS",
+  "catalogVersion": "2026.12.04",
+  "profiles": {
+    "flash": {
+      "variant": "flash-vulkan",
+      "modelVersion": "1.0",
+      "placement": {
+        "signature": "Vulkan0=NVIDIA GeForce RTX 4070=12010",
+        "floors": {
+          "hermes": 200000,
+          "omni": 20000
+        },
+        "settings": "{\"ctx-size\":262144,\"parallel\":1,\"batch-size\":512,\"ubatch-size\":128,\"flash-attn\":\"on\",\"cache-type-k\":\"q8_0\",\"cache-type-v\":\"q8_0\"}",
+        "date": "2026-12-04",
+        "options": [
+          {
+            "devices": [
+              "Vulkan0"
+            ],
+            "fitTarget": [
+              512
+            ],
+            "summary": "NVIDIA GeForce RTX 4070",
+            "layers": "all",
+            "measured": {
+              "promptTps": 4253.8,
+              "genTps": 229.8
+            }
+          }
+        ],
+        "auto": {
+          "default": 0,
+          "hermes": 0,
+          "omni": 0
+        },
+        "choice": {}
+      }
+    },
+    "smart": {
+      "variant": "smart-cuda",
+      "modelVersion": "1.0"
+    },
+    "pro": {
+      "variant": "pro-cuda",
+      "modelVersion": "1.0"
+    },
+    "omni": {
+      "variant": "omni-vulkan",
+      "modelVersion": "1.0",
+      "placement": {
+        "signature": "Vulkan0=NVIDIA GeForce RTX 4070=12010",
+        "floors": {
+          "hermes": 200000,
+          "omni": 20000
+        },
+        "settings": "{\"ctx-size\":262144,\"parallel\":1,\"batch-size\":512,\"ubatch-size\":128,\"flash-attn\":\"on\",\"cache-type-k\":\"q8_0\",\"cache-type-v\":\"q8_0\"}",
+        "date": "2026-12-04",
+        "options": [
+          {
+            "devices": [
+              "Vulkan0"
+            ],
+            "fitTarget": [
+              1410
+            ],
+            "vision": "Vulkan0",
+            "summary": "NVIDIA GeForce RTX 4070, vision on NVIDIA GeForce RTX 4070",
+            "layers": "all",
+            "measured": {
+              "promptTps": 2494.5,
+              "genTps": 106.4,
+              "imageSeconds": 0.5
+            }
+          }
+        ],
+        "auto": {
+          "default": 0,
+          "hermes": 0,
+          "omni": 0
+        },
+        "choice": {}
+      }
+    }
+  },
+  "models": [
+    {
+      "id": "saias-pro",
+      "profile": "pro",
+      "variant": "pro-cuda",
+      "modelVersion": "1.0",
+      "pinned": false,
+      "name": "Inkling 2 Mini UD-Q4_K_XL",
+      "parameters": 26400000000,
+      "context": 500000,
+      "fullContext": 500000,
+      "contexts": {
+        "hermes": 500000,
+        "omni": 500000
+      },
+      "vision": true,
+      "reasoning": true,
+      "rank": 3
+    },
+    {
+      "id": "saias-smart",
+      "profile": "smart",
+      "variant": "smart-cuda",
+      "modelVersion": "1.0",
+      "pinned": false,
+      "name": "Ternary Bonsai 2 27B PTQ1_0",
+      "parameters": 27000000000,
+      "context": 200000,
+      "fullContext": 200000,
+      "contexts": {
+        "hermes": 200000,
+        "omni": 200000
+      },
+      "vision": true,
+      "reasoning": true,
+      "rank": 2
+    },
+    {
+      "id": "saias-flash",
+      "profile": "flash",
+      "variant": "flash-vulkan",
+      "modelVersion": "1.0",
+      "pinned": false,
+      "name": "LFM3 1.7B Q4_K_M",
+      "parameters": 1700000000,
+      "context": 262144,
+      "fullContext": 262144,
+      "contexts": {
+        "hermes": 262144,
+        "omni": 262144
+      },
+      "vision": false,
+      "reasoning": true,
+      "rank": 1
+    },
+    {
+      "id": "saias-omni",
+      "profile": "omni",
+      "variant": "omni-vulkan",
+      "modelVersion": "1.0",
+      "pinned": false,
+      "name": "Qwen3.5 4B Q4_K_M",
+      "parameters": 4000000000,
+      "context": 262144,
+      "fullContext": 262144,
+      "contexts": {
+        "hermes": 262144,
+        "omni": 262144
+      },
+      "vision": true,
+      "reasoning": true,
+      "rank": 0
+    }
+  ],
+  "image": {
+    "supported": true,
+    "ready": false,
+    "model": "DreamShaper 8 LCM Q5_1",
+    "modelVersion": "1.0",
+    "pinned": false
+  },
+  "benchmarks": {
+    "smart": {
+      "variant": "smart-cuda",
+      "modelVersion": "1.0",
+      "date": "2026-12-04T18:11:53.833Z",
+      "loadSeconds": 64.1,
+      "promptTps": {
+        "512": 285.2,
+        "4096": 935.2,
+        "16384": 1058
+      },
+      "genTps": 40.7,
+      "rating": "fast"
+    },
+    "flash": {
+      "variant": "flash-vulkan",
+      "modelVersion": "1.0",
+      "date": "2026-12-04T18:11:53.833Z",
+      "loadSeconds": 15.5,
+      "promptTps": {
+        "512": 1741.6,
+        "4096": 4871.8,
+        "16384": 5534.3
+      },
+      "genTps": 124,
+      "rating": "fast"
+    },
+    "omni": {
+      "variant": "omni-vulkan",
+      "modelVersion": "1.0",
+      "date": "2026-12-04T18:11:53.833Z",
+      "loadSeconds": 58.9,
+      "promptTps": {
+        "512": 860,
+        "4096": 2930,
+        "16384": 3280.8
+      },
+      "genTps": 68.2,
+      "rating": "fast"
+    }
+  },
+  "hub": null,
+  "health": {
+    "date": "2026-12-04T20:43:37.511Z",
+    "auto": true,
+    "deep": false,
+    "seconds": 0.2,
+    "findings": [
+      {
+        "id": "runtime:saias-b12631-saias1-vulkan-win-x64",
+        "status": "ok",
+        "text": "llama.cpp b12631 (SAIAS build with tool-calling fixes), Vulkan starts.",
+        "repairable": false
+      },
+      {
+        "id": "runtime:prism-b12128-cuda12-win-x64",
+        "status": "ok",
+        "text": "llama.cpp b12128 (PrismML fork), CUDA 12.4 starts.",
+        "repairable": false
+      },
+      {
+        "id": "runtime:saias-b12631-saias1-cuda12-win-x64",
+        "status": "ok",
+        "text": "llama.cpp b12631 (SAIAS build with tool-calling fixes), CUDA 12 starts.",
+        "repairable": false
+      },
+      {
+        "id": "file:3793e1e6e226",
+        "status": "ok",
+        "text": "LFM3 1.7B Q4_K_M: LFM3-1.7B-Q4_K_M.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:53107f530aa5",
+        "status": "ok",
+        "text": "Ternary Bonsai 2 27B PTQ1_0: Ternary-Bonsai-2-27B-PTQ1_0.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:6807ede61d57",
+        "status": "ok",
+        "text": "Ternary Bonsai 2 27B PTQ1_0 (mmproj): Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:e62d463c135f",
+        "status": "ok",
+        "text": "Inkling 2 Mini UD-Q4_K_XL: Inkling-2-Mini-UD-Q4_K_XL.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:3bff75ffeb2d",
+        "status": "ok",
+        "text": "Inkling 2 Mini UD-Q4_K_XL (mmproj): mmproj-F16.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:00fe7986ff5f",
+        "status": "ok",
+        "text": "Qwen3.5 4B Q4_K_M: Qwen3.5-4B-Q4_K_M.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "file:cd88edcf8d03",
+        "status": "ok",
+        "text": "Qwen3.5 4B Q4_K_M (mmproj): mmproj-F16.gguf is present.",
+        "repairable": false
+      },
+      {
+        "id": "gpu",
+        "status": "ok",
+        "text": "The NVIDIA driver answers (NVIDIA GeForce RTX 4070).",
+        "repairable": false
+      }
+    ],
+    "healthy": true
+  }
+}

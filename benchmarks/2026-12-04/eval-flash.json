@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-04T21:06:07.281Z",
+  "target": {
+    "model": "saias-flash",
+    "modelName": "LFM3 1.7B Q4_K_M",
+    "endpoint": "http://127.0.0.1:8090/v1",
+    "contextLength": 262144,
+    "catalogVersion": "2026.12.04"
+  },
+  "settings": {
+    "repeat": 1
+  },
+  "durationMs": 147945,
+  "overall": 0.72,
+  "suites": {
+    "tools": {
+      "score": 0.75,
+      "tasks": 8
+    },
+    "code": {
+      "score": 0.6666666666666666,
+      "tasks": 6
+    },
+    "context": {
+      "score": 0.625,
+      "tasks": 8
+    },
+    "instruct": {
+      "score": 1,
+      "tasks": 3
+    }
+  },
+  "results": [
+    {
+      "id": "tools.single-call",
+      "suite": "tools",
+      "title": "Calls the right tool with the right argument",
+      "score": 1,
+      "detail": "get_weather({\"city\":\"Paris\"})",
+      "ms": 4777
+    },
+    {
+      "id": "tools.no-call",
+      "suite": "tools",
+      "title": "Answers directly when no tool is needed",
+      "score": 0,
+      "detail": "called calculator",
+      "ms": 139
+    },
+    {
+      "id": "tools.choose-tool",
+      "suite": "tools",
+      "title": "Picks the calculator among several tools",
+      "score": 1,
+      "detail": "calculator({\"expression\":\"48271 * 9137\"})",
+      "ms": 154
+    },
+    {
+      "id": "tools.parallel-calls",
+      "suite": "tools",
+      "title": "Makes one call per city in a single turn",
+      "score": 1,
+      "detail": "Tokyo, Lima",
+      "ms": 186
+    },
+    {
+      "id": "tools.typed-arguments",
+      "suite": "tools",
+      "title": "Produces valid typed arguments (string, date, array)",
+      "score": 1,
+      "detail": "create_event({\"title\":\"Design review\",\"date\":\"2027-03-14\",\"attendees\":[\"ana@example.com\", \"li@example.com\"]})",
+      "ms": 241
+    },
+    {
+      "id": "tools.enum-and-number",
+      "suite": "tools",
+      "title": "Respects enums and numeric types",
+      "score": 1,
+      "detail": "set_thermostat({\"mode\":\"cool\",\"temperature\":21})",
+      "ms": 145
+    },
+    {
+      "id": "tools.use-result",
+      "suite": "tools",
+      "title": "Uses a tool result in its answer",
+      "score": 1,
+      "detail": "Yes, you should take an umbrella in Oslo today. The current weather condition is heavy rain with a temperature of 7°C. I",
+      "ms": 188
+    },
+    {
+      "id": "tools.multi-step",
+      "suite": "tools",
+      "title": "Explores files over several steps to find an answer",
+      "score": 0,
+      "detail": "no answer after 8 steps: list_files(.) > read_file(config) > list_files(src) > read_file(main.js) > list_files(src) > read_file(main.js) > read_file(README.md) > list_files(config)",
+      "ms": 2578
+    },
+    {
+      "id": "code.parse-duration",
+      "suite": "code",
+      "title": "Writes parseDuration",
+      "score": 0,
+      "detail": "error:  Node.js v22.19.0",
+      "ms": 2312
+    },
+    {
+      "id": "code.balanced-brackets",
+      "suite": "code",
+      "title": "Writes isBalanced",
+      "score": 0.6666666666666666,
+      "detail": "4/6 tests",
+      "ms": 814
+    },
+    {
+      "id": "code.merge-intervals",
+      "suite": "code",
+      "title": "Writes mergeIntervals",
+      "score": 1,
+      "detail": "4/4 tests",
+      "ms": 851
+    },
+    {
+      "id": "code.top-k-words",
+      "suite": "code",
+      "title": "Writes topWords",
+      "score": 1,
+      "detail": "3/3 tests",
+      "ms": 1303
+    },
+    {
+      "id": "code.lru-cache",
+      "suite": "code",
+      "title": "Writes LRUCache",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 1241
+    },
+    {
+      "id": "code.fix-binary-search",
+      "suite": "code",
+      "title": "Writes binarySearch",
+      "score": 0.3333333333333333,
+      "detail": "2/6 tests",
+      "ms": 567
+    },
+    {
+      "id": "context.needle-4k",
+      "suite": "context",
+      "title": "Finds a fact in 4k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 802
+    },
+    {
+      "id": "context.combine-4k",
+      "suite": "context",
+      "title": "Combines two facts in 4k tokens",
+      "score": 1,
+      "detail": "We need to find the departure time of the ferry to Varn for ",
+      "ms": 56501
+    },
+    {
+      "id": "context.needle-16k",
+      "suite": "context",
+      "title": "Finds a fact in 16k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 1654
+    },
+    {
+      "id": "context.combine-16k",
+      "suite": "context",
+      "title": "Combines two facts in 16k tokens",
+      "score": 0,
+      "detail": "14:20\n\nThe note says \"the ferry to Varn leaves at 14:20.\" La",
+      "ms": 1801
+    },
+    {
+      "id": "context.needle-64k",
+      "suite": "context",
+      "title": "Finds a fact in 64k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 9208
+    },
+    {
+      "id": "context.combine-64k",
+      "suite": "context",
+      "title": "Combines two facts in 64k tokens",
+      "score": 0,
+      "detail": "14:20",
+      "ms": 9259
+    },
+    {
+      "id": "context.needle-128k",
+      "suite": "context",
+      "title": "Finds a fact in 128k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 26256
+    },
+    {
+      "id": "context.combine-128k",
+      "suite": "context",
+      "title": "Combines two facts in 128k tokens",
+      "score": 0,
+      "detail": "14:20",
+      "ms": 25952
+    },
+    {
+      "id": "instruct.json-only",
+      "suite": "instruct",
+      "title": "Replies with valid JSON matching a shape",
+      "score": 1,
+      "detail": "{\n  \"name\": \"Lea Martin\",\n  \"age\": 34,\n  \"languages\": [\"French\", \"German\", \"Korean\"]\n}",
+      "ms": 478
+    },
+    {
+      "id": "instruct.exact-bullets",
+      "suite": "instruct",
+      "title": "Follows a strict list format",
+      "score": 1,
+      "detail": "3 line(s)",
+      "ms": 199
+    },
+    {
+      "id": "instruct.system-rule",
+      "suite": "instruct",
+      "title": "Keeps a system prompt rule",
+      "score": 1,
+      "detail": "pour réinitialiser votre mot de passe sur atlas, rendez-vous sur la page de conn",
+      "ms": 335
+    }
+  ]
+}
