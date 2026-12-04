@@ -16,6 +16,7 @@ The items below are ordered by impact.
 - Agent evaluation suite (`saias eval`: tools, code, long context, instructions) and speed benchmark (`saias bench`), validated against a fake server by `npm test`; results feed `saias status` and advice.
 - SAIAS Windows app (`SAIAS.exe`): notification area icon, start with Windows, update banner with an Update button (updates stay manual).
 - Windows installer (`installer/saias.iss`, `scripts/Build-Installer.ps1`): per-user, no administrator rights, optional signing; uninstall removes the PATH entry.
+- The installer is built by GitHub Actions on each `v<version>` tag and published on GitHub Releases (`SAIAS-Setup.exe`, v0.2.0 first); the website's Windows download links to it.
 - The SAIAS app reads profile recommendations and image support from the catalog (`saias recommend --json`); its own hardware rules and the Linux/macOS console app are gone.
 - Linux x64 and Apple Silicon variants in the catalog, and a POSIX `./saias` launcher with a private Node.js.
 - SAIAS runtime recipe: the three tool-calling patches, verified to reproduce the patched source, and `scripts/Build-Runtime.ps1`.
@@ -29,7 +30,7 @@ The items below are ordered by impact.
 - **SAIAS runtimes exist for Windows only.** The Linux and macOS variants still use the official b12631 builds without the tool-calling fixes: build those too, or move to an upstream release that includes the fixes (#29307, #32497, #32833). Tool calls through the patched runtimes have not been checked on a real model yet.
 - **Linux and macOS variants are untested** on real machines.
 - **Benchmarks and evaluations have not been run on real models yet.** Publish the first results for each profile in the repository, and let measured speed choose between variants (today the benchmark only advises).
-- **The installer is not signed** and has not been built yet on a machine with Inno Setup.
+- **The installer is not signed**, so SmartScreen warns on every download. Signing needs a certificate (Azure Trusted Signing or an EV certificate) and its secrets in the installer workflow. The published installer has not yet been run end to end on a clean Windows machine.
 - **Coding tools are configured but not yet validated end to end** on each local model (tool calls through OpenCode, Codex Responses and Claude Code Messages). This needs the agent evaluation suite.
 - **Continue, Cline and Aider** are documented with the generic OpenAI settings but not configured automatically.
 
@@ -91,7 +92,7 @@ What SAIAS could become next. The promise stays the same: a local AI that anyone
 
 ## Suggested next steps
 
-1. Publish a signed Windows installer on GitHub Releases, so the website's Download button gets a real `.exe` instead of the source ZIP.
+1. Sign the Windows installer published on GitHub Releases, so SmartScreen stops warning.
 2. `saias-auto`: one profile name that picks Flash, Smart or Pro per request.
 3. Local knowledge: chat with your own folders of documents, with citations.
 4. One shared, editable memory for SAIAS Chat, Omni and Hermes.
@@ -194,4 +195,3 @@ What SAIAS could become next. The promise stays the same: a local AI that anyone
 
 - **The website advertises Omni's "Thinks ahead"** (learning routines and movements to offer help), which is not implemented.
 - **The website's translations have not been reviewed** by native speakers.
-- **The website's Windows download is the source ZIP** until a signed installer is published.

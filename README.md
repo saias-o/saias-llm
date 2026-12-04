@@ -17,7 +17,7 @@ This repository, saias-llm, contains the installer, the model catalog, the SAIAS
 
 ## Quick start (Windows)
 
-**Installer.** Run `SAIAS-Setup-<version>.exe`. It installs SAIAS for your user account (no administrator rights), then opens the setup window, which picks, downloads and verifies the models for your device. SAIAS then lives in the notification area.
+**Installer.** Download [SAIAS-Setup.exe](https://github.com/saias-o/saias-llm/releases/latest/download/SAIAS-Setup.exe) from the [latest release](https://github.com/saias-o/saias-llm/releases/latest) and run it. It is not code-signed yet, so Windows SmartScreen warns: choose **More info**, then **Run anyway**. It installs SAIAS for your user account (no administrator rights), then opens the setup window, which picks, downloads and verifies the models for your device. SAIAS then lives in the notification area.
 
 **From the source.**
 
@@ -257,7 +257,7 @@ cmake --build build
 ./build/SAIAS
 ```
 
-**Installer.** `scripts\Build-Installer.ps1` builds the app in `build-release` and packages it with [Inno Setup 6](https://jrsoftware.org/isinfo.php) into `dist\SAIAS-Setup-<version>.exe` (version from `package.json`). Set `SAIAS_SIGN_CERT` to a code signing certificate thumbprint to sign the app and the installer with `signtool`; unsigned installers trigger a SmartScreen warning. Uninstalling stops SAIAS and asks before deleting the downloaded models in `%LOCALAPPDATA%\SAIAS` and in the data folder chosen during setup.
+**Installer.** `scripts\Build-Installer.ps1` builds the app in `build-release` and packages it with [Inno Setup 6](https://jrsoftware.org/isinfo.php) into `dist\SAIAS-Setup-<version>.exe` (version from `package.json`). Set `SAIAS_SIGN_CERT` to a code signing certificate thumbprint to sign the app and the installer with `signtool`; unsigned installers trigger a SmartScreen warning. Pushing a tag `v<version>` that matches `package.json` runs the same script on GitHub Actions ([installer.yml](.github/workflows/installer.yml)) and publishes the installer on that release, as `SAIAS-Setup-<version>.exe` and `SAIAS-Setup.exe`. Uninstalling stops SAIAS and asks before deleting the downloaded models in `%LOCALAPPDATA%\SAIAS` and in the data folder chosen during setup.
 
 ### Chat
 
