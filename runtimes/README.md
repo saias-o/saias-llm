@@ -19,8 +19,20 @@ source archive does not ship (`git apply --exclude=docs/*`).
 for the CPU, and replaces those files in the official CUDA and Vulkan archives listed in the
 catalog. Only the server and common libraries change; the GPU backends (`ggml-cuda.dll`,
 `ggml-vulkan.dll`) are the official ones. The script writes the archives and their catalog entries
-to `dist\runtimes`; publish the archives at the `release` URL, add the entries to
-`catalog\catalog.json`, point the variants at them and increase the catalog version.
+to `dist\runtimes`. It stops if a patch does not apply in full.
+
+## Publishing
+
+The [SAIAS runtimes workflow](../.github/workflows/runtime.yml) runs the same script on GitHub
+Actions when `runtimes/` or the script changes, checks that each `llama-server` reports the patched
+build, and publishes the archives with `catalog-runtimes.json` on the `runtime-<name>` release.
+A published release is never rebuilt: the catalog pins its sha256. To publish a new runtime,
+change `name` and `release` in [build.json](build.json), then add the entries of the new release
+to `catalog\catalog.json` under new IDs, point the variants at them and increase the catalog
+version.
+
+`runtime-b12631-saias1` is published, and the Windows CUDA and Vulkan variants use it. Linux and
+macOS still use the official b12631 builds.
 
 When an upstream llama.cpp release includes these fixes, switch the catalog to it and delete the
 patches.

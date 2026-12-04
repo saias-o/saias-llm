@@ -19,13 +19,14 @@ The items below are ordered by impact.
 - The SAIAS app reads profile recommendations and image support from the catalog (`saias recommend --json`); its own hardware rules and the Linux/macOS console app are gone.
 - Linux x64 and Apple Silicon variants in the catalog, and a POSIX `./saias` launcher with a private Node.js.
 - SAIAS runtime recipe: the three tool-calling patches, verified to reproduce the patched source, and `scripts/Build-Runtime.ps1`.
+- SAIAS runtimes for Windows (CUDA 12 and Vulkan), built by GitHub Actions and published on the `runtime-b12631-saias1` release. Catalog 2026.12.04 points the Windows variants of `saias-flash`, `saias-omni` and `saias-pro` at them.
 - Optional network access for the hub with `SAIAS_HUB_HOST` and a required `SAIAS_API_KEY`.
 - CONTRIBUTING, SECURITY, issue templates, privacy statement and comparison in the README.
 - Coding tools connected by `saias connect` (OpenCode, Codex, Hermes) and `saias claude` (Claude Code on the hub's Anthropic Messages API, without changing Claude Code settings). The hub translates `reasoning_effort`, Responses `reasoning.effort` and Anthropic `thinking`. `saias stop`, and an optional PATH entry for `saias`.
 
 ## Known gaps
 
-- **SAIAS runtimes are not built or published yet.** Run `scripts/Build-Runtime.ps1`, publish the archives as a `runtime-b12631-saias1` release and switch the catalog to them, or move to an upstream release that includes the fixes (#29307, #32497, #32833).
+- **SAIAS runtimes exist for Windows only.** The Linux and macOS variants still use the official b12631 builds without the tool-calling fixes: build those too, or move to an upstream release that includes the fixes (#29307, #32497, #32833). Tool calls through the patched runtimes have not been checked on a real model yet.
 - **Linux and macOS variants are untested** on real machines.
 - **Benchmarks and evaluations have not been run on real models yet.** Publish the first results for each profile in the repository, and let measured speed choose between variants (today the benchmark only advises).
 - **The installer is not signed** and has not been built yet on a machine with Inno Setup.

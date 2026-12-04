@@ -1,7 +1,28 @@
 {
   "schema": 1,
-  "version": "2026.11.28.12",
+  "version": "2026.12.04",
   "runtimes": {
+    "saias-b12631-saias1-vulkan-win-x64": {
+      "name": "llama.cpp b12631 (SAIAS build with tool-calling fixes), Vulkan",
+      "platform": "win32-x64",
+      "backend": "vulkan",
+      "build": 12631,
+      "supports": [
+        "inkling",
+        "router",
+        "mcp",
+        "webui"
+      ],
+      "license": "MIT",
+      "binary": "llama-server.exe",
+      "archives": [
+        {
+          "url": "https://github.com/saias-o/saias-llm/releases/download/runtime-b12631-saias1/saias-llama-b12631-saias1-vulkan-win-x64.zip",
+          "size": 28855138,
+          "sha256": "a5259051519cabe41914e941d8229509b2ae62577bdb2e5985a079c005389a56"
+        }
+      ]
+    },
     "unsloth-b12631-vulkan-win-x64": {
       "name": "llama.cpp b12631 (Unsloth build), Vulkan",
       "platform": "win32-x64",
@@ -20,6 +41,27 @@
           "url": "https://github.com/unslothai/llama.cpp/releases/download/b12631-mix-acc0843/app-b12631-mix-acc0843-windows-x64-vulkan.zip",
           "size": 28606121,
           "sha256": "e822862e815ca6f274a16c480f62876306d8a8cf83495000ea9fd395249de4c1"
+        }
+      ]
+    },
+    "saias-b12631-saias1-cuda12-win-x64": {
+      "name": "llama.cpp b12631 (SAIAS build with tool-calling fixes), CUDA 12",
+      "platform": "win32-x64",
+      "backend": "cuda",
+      "build": 12631,
+      "supports": [
+        "inkling",
+        "router",
+        "mcp",
+        "webui"
+      ],
+      "license": "MIT",
+      "binary": "llama-server.exe",
+      "archives": [
+        {
+          "url": "https://github.com/saias-o/saias-llm/releases/download/runtime-b12631-saias1/saias-llama-b12631-saias1-cuda12-win-x64.zip",
+          "size": 471152426,
+          "sha256": "aa14de30ea710cfa7e387295aff3d12c9dd15611fd98c04798fc88085626cb16"
         }
       ]
     },
@@ -319,7 +361,7 @@
         {
           "id": "omni-vulkan",
           "model": "qwen35-4b-q4km",
-          "runtime": "unsloth-b12631-vulkan-win-x64",
+          "runtime": "saias-b12631-saias1-vulkan-win-x64",
           "requires": {
             "ramGB": 8
           },
@@ -439,7 +481,7 @@
         {
           "id": "flash-vulkan",
           "model": "lfm3-1.7b-q4km",
-          "runtime": "unsloth-b12631-vulkan-win-x64",
+          "runtime": "saias-b12631-saias1-vulkan-win-x64",
           "requires": {},
           "device": "auto",
           "server": {
@@ -863,7 +905,7 @@
         {
           "id": "pro-cuda",
           "model": "inkling2-mini-q4kxl",
-          "runtime": "unsloth-b12631-cuda12-win-x64",
+          "runtime": "saias-b12631-saias1-cuda12-win-x64",
           "requires": {
             "nvidiaVramGB": 8,
             "ramGB": 32

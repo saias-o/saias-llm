@@ -105,7 +105,7 @@ The installer picks the first variant the device can run, and preselects every p
 
 **Network access.** The hub listens on `127.0.0.1` only. To use SAIAS from another device, set `SAIAS_HUB_HOST=0.0.0.0` and `SAIAS_API_KEY`; requests from other devices that reach a model or a tool then need `Authorization: Bearer <key>`, and Llama Chat asks for the key in its settings. See [SECURITY.md](SECURITY.md).
 
-**Runtimes.** The published llama.cpp builds lack three chat parser fixes that tool calls need. [runtimes/](runtimes/) keeps them as patches with a script that builds SAIAS runtimes on top of the official archives.
+**Runtimes.** The published llama.cpp builds lack three chat parser fixes that tool calls need. [runtimes/](runtimes/) keeps them as patches; GitHub Actions builds them into SAIAS runtimes on top of the official archives and publishes them on the [`runtime-b12631-saias1`](https://github.com/saias-o/saias-llm/releases/tag/runtime-b12631-saias1) release. The Windows variants of `saias-flash`, `saias-omni` and `saias-pro` use them; Linux and macOS still use the official builds.
 
 **Data folder.** Runtimes, models, logs and the installation state live in `%LOCALAPPDATA%\SAIAS`. The setup window can put them on another drive; `%LOCALAPPDATA%\SAIAS\data-folder.txt` then holds the chosen folder. `SAIAS_HOME` overrides both. Downloads are verified against the catalog sha256 before use.
 
