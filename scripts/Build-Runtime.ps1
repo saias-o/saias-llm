@@ -33,6 +33,8 @@ function Get-Verified($url, $file, $sha256) {
 }
 
 function Invoke-Checked($exe, [string[]]$arguments) {
+    # Tools report progress on stderr; Windows PowerShell would stop on its first line.
+    $ErrorActionPreference = 'Continue'
     & $exe @arguments
     if ($LASTEXITCODE) { throw "$exe failed ($LASTEXITCODE)" }
 }
@@ -45,18 +47,41 @@ if (-not (Test-Path $source)) {
     Get-Verified $spec.source.url $tarball $spec.source.sha256
     Invoke-Checked "$env:SystemRoot\System32\tar.exe" @('-xzf', $tarball, '-C', $work)
     Push-Location $source
+    # The work folder sits inside the SAIAS checkout. Without a ceiling, git apply finds that
+    # repository, treats the patch paths as relative to its root and skips every file while still
+    # exiting 0, which would publish unpatched runtimes.
+    $ceiling = $env:GIT_CEILING_DIRECTORIES
+    $env:GIT_CEILING_DIRECTORIES = $work
     try {
         foreach ($patch in $spec.patches) {
             # The source archives do not ship the docs that some upstream patches also touch.
-            Invoke-Checked git @('apply', '--exclude=docs/*', (Join-Path $root "runtimes\patches\$patch"))
+            # git apply reports on stderr; Windows PowerShell would turn its first line into a
+            # terminating error under ErrorActionPreference Stop.
+            $ErrorActionPreference = 'Continue'
+            $log = & git apply --verbose --exclude=docs/* (Join-Path $root "runtimes\patches\$patch") 2>&1 | ForEach-Object { "$_" }
+            $failed = $LASTEXITCODE
+            $ErrorActionPreference = 'Stop'
+            if ($failed) { $log | Write-Host; throw "git apply failed for $patch" }
+            $skipped = $log | Where-Object { $_ -match "^Skipped patch '(.+)'" -and $Matches[1] -notlike 'docs/*' }
+            if ($skipped) { $skipped | Write-Host; throw "$patch was not applied in full." }
             Write-Host "Applied $patch"
         }
-    } finally { Pop-Location }
+    } catch {
+        # A later run reuses an existing source folder: never leave a half-patched one behind.
+        Set-Location $work
+        Remove-Item $source -Recurse -Force
+        throw
+    } finally {
+        $env:GIT_CEILING_DIRECTORIES = $ceiling
+        Pop-Location
+    }
 }
 
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (-not $vs) { throw 'Visual Studio with the C++ workload was not found.' }
+# VsDevCmd.bat looks for vswhere.exe on PATH.
+$env:PATH = "$(Split-Path $vswhere);$env:PATH"
 $build = Join-Path $work 'build'
 $flags = @(
     '-S', $source, '-B', $build, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
@@ -101,7 +126,8 @@ foreach ($b in $Backend) {
     $item = Get-Item $zip
     $id = "saias-$($spec.name)-$b-win-x64"
     $entries[$id] = [ordered]@{
-        name = "llama.cpp $($spec.build) (SAIAS build with tool-calling fixes), $($base.backend.ToUpper())"
+        # "llama.cpp b12631 (Unsloth build), Vulkan" -> "llama.cpp b12631 (SAIAS build with tool-calling fixes), Vulkan"
+        name = $base.name -replace '\([^)]*\)', '(SAIAS build with tool-calling fixes)'
         platform = $base.platform
         backend = $base.backend
         build = $spec.build

@@ -1,0 +1,75 @@
+# Builds the SAIAS llama.cpp runtimes described in runtimes/build.json (the official b12631 archives
+# with the tool-calling patches) and publishes them on the "runtime-<name>" release.
+# A published runtime is immutable: the catalog pins its sha256, so an existing release is never
+# rebuilt or overwritten. Change "name" in runtimes/build.json to publish a new one.
+name: SAIAS runtimes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'runtimes/**'
+      - 'scripts/Build-Runtime.ps1'
+      - '.github/workflows/runtime.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: runtime-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the release
+        id: release
+        shell: pwsh
+        run: |
+          $spec = Get-Content runtimes/build.json -Raw | ConvertFrom-Json
+          $tag = "runtime-$($spec.name)"
+          if (-not $spec.release.EndsWith("/releases/download/$tag")) { throw "runtimes/build.json release URL does not match $tag." }
+          gh release view $tag *> $null
+          $exists = $LASTEXITCODE -eq 0
+          $global:LASTEXITCODE = 0
+          if ($exists) { Write-Host "$tag is already published; nothing to do." }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "exists=$($exists.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        if: steps.release.outputs.exists == 'false'
+        shell: pwsh
+        run: ./scripts/Build-Runtime.ps1
+
+      - name: Smoke test
+        if: steps.release.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          # The runner has no GPU: this checks that the patched server starts and reports the
+          # expected build with the official backends next to it.
+          $spec = Get-Content runtimes/build.json -Raw | ConvertFrom-Json
+          foreach ($zip in Get-ChildItem dist/runtimes -Filter *.zip) {
+            $dir = Join-Path $env:RUNNER_TEMP $zip.BaseName
+            Expand-Archive $zip.FullName -DestinationPath $dir -Force
+            $version = & (Join-Path $dir 'llama-server.exe') --version 2>&1 | Out-String
+            Write-Host "$($zip.Name): $version"
+            # "version: 1.0.0-dev (build 12631, commit acc0843-saias1)"
+            $expected = "build $($spec.build), commit $($spec.commit))"
+            if ($LASTEXITCODE -or -not $version.Contains($expected)) { throw "$($zip.Name) does not report $expected." }
+          }
+
+      - name: Publish
+        if: steps.release.outputs.exists == 'false'
+        shell: pwsh
+        run: |
+          $tag = '${{ steps.release.outputs.tag }}'
+          $notes = "llama.cpp b12631 with the three chat parser fixes that tool calls need (runtimes/patches), " +
+            "built from $env:GITHUB_SHA. catalog-runtimes.json holds the catalog entries for these archives."
+          gh release create $tag --title "SAIAS runtime $tag" --notes $notes --target $env:GITHUB_SHA --latest=false `
+            (Get-ChildItem dist/runtimes -Filter *.zip).FullName dist/runtimes/catalog-runtimes.json
