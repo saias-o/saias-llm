@@ -802,8 +802,6 @@ kbd { display: inline-grid; place-items: center; min-width: 40px; height: 36px; 
 .update-bar i { display: block; height: 100%; width: 0; background: var(--grad); box-shadow: 0 0 14px rgba(150, 240, 110, 0.6); }
 .in .update-bar i { animation: upd 4.5s var(--ease-io) 0.8s infinite; }
 @keyframes upd { 0% { width: 0; } 70%, 100% { width: 100%; } }
-.update-actions { display: flex; gap: 10px; }
-.update-actions .btn { pointer-events: none; }
 
 /* omni: the assistants it replaces */
 .rivals { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 34px; font: 650 clamp(28px, 4.6vw, 60px)/1.15 var(--sans); letter-spacing: -0.04em; }
