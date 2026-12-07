@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path $PSScriptRoot -Parent
 $spec = Get-Content (Join-Path $root 'runtimes\build.json') -Raw | ConvertFrom-Json
-$catalog = Get-Content (Join-Path $root 'catalog\catalog.json') -Raw | ConvertFrom-Json
+$catalog = Get-Content (Join-Path $root 'catalog\catalog-v2.json') -Raw | ConvertFrom-Json
 $out = Join-Path $root $Out
 $work = Join-Path $out 'work'
 New-Item -ItemType Directory -Force -Path $work | Out-Null
@@ -142,4 +142,4 @@ foreach ($b in $Backend) {
 $snippet = Join-Path $out 'catalog-runtimes.json'
 $entries | ConvertTo-Json -Depth 6 | Set-Content -Path $snippet -Encoding UTF8
 Write-Host "Catalog entries: $snippet"
-Write-Host "Publish the archives at $($spec.release), then add the entries to catalog\catalog.json and point the variants at them."
+Write-Host "Publish the archives at $($spec.release), then add the entries to catalog\catalog-v2.json and point the variants at them."

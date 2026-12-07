@@ -120,7 +120,8 @@ function extractArchives(archiveFiles, dest, binary, downloadDir = paths.downloa
         const entries = fs.readdirSync(root, { withFileTypes: true });
         if (entries.length === 1 && entries[0].isDirectory()) root = path.join(root, entries[0].name);
       }
-      fs.cpSync(root, dest, { recursive: true, force: true });
+      // The runtime's relative library symlinks must still work after staging is removed.
+      fs.cpSync(root, dest, { recursive: true, force: true, verbatimSymlinks: true });
     }
     if (!fs.existsSync(path.join(dest, binary))) throw new Error(`${binary} not found after extraction`);
   } finally {

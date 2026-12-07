@@ -1,8 +1,8 @@
 # SAIAS runtimes
 
-The catalog points each profile at a llama.cpp build. The published b12631 builds miss three chat
-parser fixes that tool calls need, especially with Inkling 2 Mini (`saias-pro`). The fixes are
-merged upstream after b12631 and are kept here as patches:
+The catalog points each profile at a llama.cpp build. Qwen4 in `saias-pro` 2.0 uses the official
+b13045 binaries, which include all three upstream chat parser fixes. These patches describe how
+the earlier SAIAS b12631 Windows builds received the fixes used by profiles such as Inkling 2 Mini (`saias-pro` 1.0).
 
 | Patch | Upstream change |
 | --- | --- |
@@ -28,13 +28,9 @@ Actions when `runtimes/` or the script changes, checks that each `llama-server` 
 build, and publishes the archives with `catalog-runtimes.json` on the `runtime-<name>` release.
 A published release is never rebuilt: the catalog pins its sha256. To publish a new runtime,
 change `name` and `release` in [build.json](build.json), then add the entries of the new release
-to `catalog\catalog.json` under new IDs, point the variants at them and increase the catalog
+to `catalog\catalog-v2.json` under new IDs, point the variants at them and increase the catalog
 version.
 
-`runtime-b12631-saias1` is published, and the Windows CUDA and Vulkan variants use it. Linux and
-macOS still use the official b12631 builds.
-
-When an upstream llama.cpp release includes these fixes, switch the catalog to it and delete the
-patches.
+The archived Pro 1.0 and Windows Flash and Omni variants reference `runtime-b12631-saias1`.
 
 The patches come from the llama.cpp project and are distributed under its MIT license.

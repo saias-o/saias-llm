@@ -8,8 +8,9 @@ const fs = require('node:fs');
 const { isDeepStrictEqual } = require('node:util');
 const paths = require('./paths');
 
-const SCHEMA = 1;
-const DEFAULT_URL = 'https://raw.githubusercontent.com/saias-o/saias-llm/main/catalog/catalog.json';
+const SCHEMA = 2;
+// Published schema 1 clients stay on catalog.json because they cannot pass a GGUF shard to llama.cpp.
+const DEFAULT_URL = 'https://raw.githubusercontent.com/saias-o/saias-llm/main/catalog/catalog-v2.json';
 const REASONING_LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'];
 
 const FIRST_MODEL_VERSION = '1.0';
@@ -32,7 +33,7 @@ function modelVersions(profile) {
 
 function validate(catalog) {
   const problems = [];
-  if (catalog.schema !== SCHEMA) problems.push(`unsupported catalog schema ${catalog.schema} (expected ${SCHEMA})`);
+  if (catalog.schema !== 1 && catalog.schema !== SCHEMA) problems.push(`unsupported catalog schema ${catalog.schema} (expected 1 or ${SCHEMA})`);
   Object.values(catalog.profiles || {}).forEach((profile, index) => {
     // Capability order, higher is more capable. Catalogs written before "rank" existed list
     // their profiles from the least to the most capable.
@@ -57,6 +58,7 @@ function validate(catalog) {
     if (m.parameters !== undefined && (!Number.isSafeInteger(m.parameters) || m.parameters <= 0)) {
       problems.push(`${id}: parameters must be a positive integer`);
     }
+    if (m.files?.shard && catalog.schema === 1) problems.push(`${id}: GGUF shards require catalog schema 2`);
     for (const [role, f] of Object.entries(m.files || {})) {
       if (typeof f.name !== 'string' || !f.name || /^[.]{1,2}$|[/\\:]/.test(f.name)) problems.push(`${id}.${role}: invalid file name`);
       if (!f.url || !f.size || !/^[0-9a-f]{64}$/.test(f.sha256 || '')) problems.push(`${id}.${role}: url, size and sha256 are required`);

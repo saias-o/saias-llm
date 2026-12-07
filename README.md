@@ -84,7 +84,7 @@ SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better 
 
 ## How SAIAS works
 
-**Profiles, not models.** Clients see stable names such as `saias-omni`, `saias-flash`, `saias-smart` and `saias-pro`. The [catalog](catalog/catalog.json) says which model, llama.cpp runtime and server settings each profile uses on which hardware. A new catalog version can replace the model behind a profile, and `saias update` installs it without any change in Llama Chat, Hermes or other clients.
+**Model profiles.** Clients see stable names such as `saias-omni`, `saias-flash`, `saias-smart` and `saias-pro`. The [catalog](catalog/catalog-v2.json) says which model, llama.cpp runtime and server settings each profile uses on which hardware. A new catalog version can replace the model behind a profile, and `saias update` applies the change to that profile. The SAIAS 0.2.1 release uses the [schema 1 feed](catalog/catalog.json). The current launcher uses schema 2 to pass GGUF shards from their checksum directories to llama.cpp.
 
 **Catalog.** It lists:
 
@@ -115,7 +115,7 @@ What it cannot fix gets a plain explanation: the hub port used by another progra
 
 **Network access.** The hub listens on `127.0.0.1` only. To use SAIAS from another device, set `SAIAS_HUB_HOST=0.0.0.0` and `SAIAS_API_KEY`; requests from other devices that reach a model or a tool then need `Authorization: Bearer <key>`, and Llama Chat asks for the key in its settings. See [SECURITY.md](SECURITY.md).
 
-**Runtimes.** The published llama.cpp builds lack three chat parser fixes that tool calls need. [runtimes/](runtimes/) keeps them as patches; GitHub Actions builds them into SAIAS runtimes on top of the official archives and publishes them on the [`runtime-b12631-saias1`](https://github.com/saias-o/saias-llm/releases/tag/runtime-b12631-saias1) release. The Windows variants of `saias-flash`, `saias-omni` and `saias-pro` use them; Linux and macOS still use the official builds.
+**Runtimes.** Qwen4 uses the [official llama.cpp b13045 archives](https://github.com/ggml-org/llama.cpp/releases/tag/b13045), which include the three upstream chat parser fixes. The [SAIAS b12631 builds](runtimes/) provide those fixes for the Windows variants of `saias-flash`, `saias-omni` and the archived `saias-pro` 1.0.
 
 **Data folder.** Runtimes, models, logs and the installation state live in `%LOCALAPPDATA%\SAIAS`. The setup window can put them on another drive; `%LOCALAPPDATA%\SAIAS\data-folder.txt` then holds the chosen folder. `SAIAS_HOME` overrides both. Downloads are verified against the catalog sha256 before use.
 
@@ -126,7 +126,9 @@ What it cannot fix gets a plain explanation: the hub port used by another progra
 | `saias-omni` | Qwen3.5 4B Q4_K_M, images | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | 8 GB RAM |
 | `saias-flash` | LFM3 1.7B Q4_K_M | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | Any device |
 | `saias-smart` | Ternary Bonsai 2 27B PTQ1_0, images | PrismML llama.cpp b12128: CUDA, Metal; Vulkan or CPU is slower | 200,000 (65,536 on Vulkan, 16,384 with 8 GB RAM) | NVIDIA GPU with 8 GB VRAM, Apple Silicon with 16 GB, or 8 GB RAM (slow: CPU, weights mapped from disk) |
-| `saias-pro` | Inkling 2 Mini UD-Q4_K_XL, images | llama.cpp b12631: CUDA, Metal | 500,000 (200,000 on Metal) | NVIDIA GPU with 8 GB VRAM and 32 GB RAM, or Apple Silicon with 48 GB |
+| `saias-pro` 2.0 | Qwen4 35B A3B UD-IQ4_XS, images | llama.cpp b13045, CUDA or Metal | 200,000 | NVIDIA GPU with 12 GB VRAM and 48 GB RAM, or Apple Silicon with 48 GB |
+
+Devices that meet the requirements for Pro 1.0 use Inkling 2 Mini when they cannot run Pro 2.0. Use `saias use saias-pro 1.0` to pin Inkling on a compatible device.
 
 `saias-flash` is fast but small: use it for chat, and `saias-smart` or `saias-pro` for agent and coding work. Flash starts with reasoning off. When a client enables reasoning, Flash budgets 256 tokens for that step. Model licenses are shown, and must be accepted, during installation.
 
@@ -281,7 +283,7 @@ The Windows CMake build fetches a pinned PDFium runtime and copies `pdfium.dll` 
 
 ## Adding or changing a model
 
-1. Add the model to `models` in [catalog/catalog.json](catalog/catalog.json) with pinned URLs (a commit, not `main`), sizes, sha256 values and its license. Hugging Face lists sha256 values in `https://huggingface.co/api/models/<repo>/tree/<revision>`; GitHub lists release asset digests in its releases API.
+1. Add the model to `models` in [catalog/catalog-v2.json](catalog/catalog-v2.json) with URLs pinned to a commit or release, sizes, sha256 values and its license. Hugging Face lists sha256 values in `https://huggingface.co/api/models/<repo>/tree/<revision>`. GitHub lists release asset digests in its releases API.
 2. Add a runtime if it needs one, with `supports` listing the model formats it can run.
 3. Add or change a variant under the profile. Variants are tried in order, so put the fastest one first.
 4. Increase `version` (a date, `YYYY.MM.DD`). Installed copies pick it up with `saias update`.

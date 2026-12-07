@@ -7,7 +7,7 @@ local model themselves. Changes are judged by whether they keep that promise.
 
 | Path | What it is |
 | --- | --- |
-| `catalog/catalog.json` | Runtimes, models and profiles. Most model changes are catalog changes. |
+| `catalog/catalog-v2.json` | Current runtimes, models and profiles. `catalog/catalog.json` is the schema 1 feed for older launchers. |
 | `src/` | The `saias` command line and the hub (Node.js 22, no dependencies). |
 | `src/eval/`, `src/bench.js` | Agent evaluation suite and speed benchmark. |
 | `mcp/saias-web.js` | Web search MCP server. |
@@ -18,10 +18,11 @@ local model themselves. Changes are judged by whether they keep that promise.
 
 ## Proposing a model
 
-Open a "Model proposal" issue, then a pull request that changes `catalog/catalog.json`:
+Follow the repository workflow in `AGENTS.md` when changing `catalog/catalog-v2.json`.
 
 1. Pin every URL to a commit or release, and give each file's size and sha256 (Hugging Face lists
    them at `https://huggingface.co/api/models/<repo>/tree/<revision>`, GitHub in its releases API).
+   For a two-file GGUF, use the `model` and `shard` roles for the first and second parts.
 2. Include the license, and a `note` when it restricts use.
 3. Run `saias eval --endpoint <server> --model <name>` on the candidate and on the current profile,
    and attach both reports. A candidate replaces a profile's model only when it does better on

@@ -14,7 +14,7 @@ const catalog = catalogs.bundled();
 const hw = (extra = {}) => ({ platform: 'win32-x64', ramGB: 16, cpu: 'test', threads: 8, nvidia: [], ...extra });
 
 test('the bundled catalog is valid', () => {
-  assert.equal(catalog.schema, 1);
+  assert.equal(catalog.schema, 2);
   assert.ok(Object.keys(catalog.profiles).length >= 3);
 });
 
@@ -71,6 +71,18 @@ test('server arguments come from the variant', () => {
   }
 });
 
+test('Pro passes the GGUF shards from their separate storage directories', () => {
+  const device = hw({ ramGB: 48, nvidia: [{ name: 'RTX', vramGB: 12 }] });
+  const { model, variant, modelVersion } = resolveProfile(catalog, 'pro', device);
+  assert.equal(modelVersion, '2.0');
+  assert.equal(variant.server['ctx-size'], 200000);
+  const files = Object.fromEntries(Object.entries(model.files).map(([role, spec]) => [role, `/data folder/${spec.sha256}/${spec.name}`]));
+  const args = llama.serverArgs({ alias: 'saias-pro', port: 9000, variant, files });
+  assert.equal(args[args.indexOf('--model') + 1], files.model);
+  assert.equal(args[args.indexOf('--shard') + 1], files.shard);
+  assert.equal(args[args.indexOf('--mmproj') + 1], files.mmproj);
+});
+
 test('reasoning levels are translated for each API', () => {
   const pro = catalog.profiles.pro.variants[0];
   const flash = catalog.profiles.flash.variants[0];
@@ -79,7 +91,8 @@ test('reasoning levels are translated for each API', () => {
   assert.deepEqual(llama.applyReasoning({ reasoning: { effort: 'low' } }, pro).chat_template_kwargs, { reasoning_effort: 'low' });
   assert.deepEqual(llama.applyReasoning({ thinking: { type: 'disabled' } }, flash).chat_template_kwargs, { enable_thinking: false });
   assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'xhigh' }, smart).chat_template_kwargs, { reasoning_effort: 'high' }); // nearest
-  assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'none', chat_template_kwargs: { x: 1 } }, pro).chat_template_kwargs, { reasoning_effort: 'none', x: 1 });
+  assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'none', chat_template_kwargs: { x: 1 } }, pro).chat_template_kwargs,
+    { enable_thinking: false, reasoning_effort: 'off', x: 1 });
   assert.equal(llama.applyReasoning({ messages: [] }, pro).chat_template_kwargs, undefined);
   assert.equal('reasoning_effort' in llama.applyReasoning({ reasoning_effort: 'low' }, pro), false);
   const omni = catalog.profiles.omni.variants[0];

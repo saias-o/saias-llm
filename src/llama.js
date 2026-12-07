@@ -75,12 +75,13 @@ function placementOptions(placement, variant, files) {
 }
 
 // Full llama-server command line for one profile.
-// files: { model, mmproj? } absolute paths; template: absolute path or null.
+// files: { model, shard?, mmproj? } absolute paths; template: absolute path or null.
 // placement: from placement.js (variants with "device": "auto"); device: the older single
 // device choice ("none" = CPU). With neither, llama.cpp uses every GPU and fits on its own.
 function serverArgs({ alias, port, variant, device, placement, files, template }) {
   const options = {
     model: files.model,
+    shard: files.shard,
     mmproj: files.mmproj,
     'chat-template-file': template,
     alias,

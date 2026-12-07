@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "kind": "saias-bench",
+  "date": "2026-12-07T15:37:38.812Z",
+  "results": [
+    {
+      "model": "saias-pro",
+      "profile": "pro",
+      "modelVersion": "2.0",
+      "variant": "pro-cuda",
+      "loadSeconds": 6.7,
+      "promptTps": {
+        "512": 164.5,
+        "4096": 485.5,
+        "16384": 535.9
+      },
+      "genTps": 37.2,
+      "rating": "fast"
+    }
+  ]
+}

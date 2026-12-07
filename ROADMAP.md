@@ -6,7 +6,7 @@ The items below are ordered by impact.
 
 ## Done (catalog 2026.11.26)
 
-- Published model catalog (`catalog/catalog.json`) with stable profile names, hardware-based variants, sha256-verified downloads and model licenses shown at install time.
+- Published model catalogs with stable profile names, hardware-based variants, sha256-verified downloads and model licenses shown at install time. Schema 2 adds support for split GGUF weights.
 - One Node.js CLI, `saias install | start | update | rollback | adopt | status | clean`, replacing the `.cmd` and PowerShell launchers and the `.ini` presets.
 - `saias update` and `saias rollback` with atomic switching and the previous installation kept.
 - Hub rewritten on the profile abstraction: every profile runs the same way on a free port, and OpenAI `reasoning_effort` is translated per model by the catalog. The native app no longer knows ports or model-specific arguments.
@@ -31,7 +31,7 @@ The items below are ordered by impact.
 
 - **SAIAS runtimes exist for Windows only.** The Linux and macOS variants still use the official b12631 builds without the tool-calling fixes: build those too, or move to an upstream release that includes the fixes (#29307, #32497, #32833). On 4 December 2026 the patched runtime passed all 8 tool-calling tasks with `saias-pro` (see [benchmarks/2026-12-04](benchmarks/2026-12-04/README.md)); the official b12631 build was not run for comparison, so the effect of the three patches alone is still unmeasured.
 - **Linux and macOS variants are untested** on real machines.
-- **Benchmarks and evaluations: first results are published** in [benchmarks/2026-12-04](benchmarks/2026-12-04/README.md) (one RTX 4070 PC, one run per task). Still open: `saias-pro` is too slow on this PC to be benchmarked or evaluated fully (about 3 tokens/s of prompt processing, no generation speed, long-context tasks time out); no results on other hardware or on Linux and macOS; no repeated runs; and measured speed does not yet choose between variants (today the benchmark only advises).
+- **Benchmarks and evaluations.** The first [RTX 4070 results](benchmarks/2026-12-04/README.md) recorded timeouts with Pro 1.0. Qwen4 for Pro 2.0 passed 24 of 25 tasks with a 147,456-token window and generated 43.2 tokens/s at a 32,768-token window. The installed Pro 2.0 profile generated 37.2 tokens/s at 200,000 tokens. Published results cover a single Windows PC and one run per task per configuration. [Qwen4 evaluation](benchmarks/2026-12-07/eval-qwen4.json) · [Qwen4 benchmark](benchmarks/2026-12-07/bench-qwen4.json) · [Pro 2.0 benchmark](benchmarks/2026-12-07/bench-pro-200k.json)
 - **The installer is not signed**, so SmartScreen warns on every download. Signing needs a certificate (Azure Trusted Signing or an EV certificate) and its secrets in the installer workflow. The published installer has not yet been run end to end on a clean Windows machine.
 - **Coding tools are configured but not yet validated end to end** on each local model (tool calls through OpenCode, Codex Responses and Claude Code Messages). This needs the agent evaluation suite.
 - **Continue, Cline and Aider** are documented with the generic OpenAI settings but not configured automatically.

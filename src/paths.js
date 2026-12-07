@@ -65,7 +65,7 @@ function setHome(dir) {
 module.exports = {
   ROOT,
   standard,
-  repoCatalog: path.join(ROOT, 'catalog', 'catalog.json'),
+  repoCatalog: path.join(ROOT, 'catalog', 'catalog-v2.json'),
   webMcp: path.join(ROOT, 'mcp', 'saias-web.js'),
   toolsMcp: path.join(ROOT, 'mcp', 'saias-tools.js'),
   setHome,

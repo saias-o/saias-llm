@@ -79,7 +79,7 @@ function parseFit(stdout, stderr = '') {
 // Options of the variant that change how much memory the model needs.
 function fitOptions(variant, files) {
   const s = variant.server;
-  const options = { model: files.model };
+  const options = { model: files.model, shard: files.shard };
   for (const key of ['ctx-size', 'parallel', 'batch-size', 'ubatch-size', 'flash-attn', 'cache-type-k', 'cache-type-v']) {
     if (s[key] !== undefined) options[key] = s[key];
   }
@@ -88,7 +88,7 @@ function fitOptions(variant, files) {
 
 // The variant settings a placement was measured with: it is measured again when they change.
 function settings(variant) {
-  const { model, ...rest } = fitOptions(variant, {});
+  const { model, shard, ...rest } = fitOptions(variant, {});
   return JSON.stringify(rest);
 }
 
@@ -342,7 +342,7 @@ async function plan({ exe, alias, variant, files, template, mmprojBytes, logDir,
     ui.info(`  trying ${label}...`);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const m = await trial({ exe, alias, variant, files: withVision ? files : { model: files.model }, template, placement, logFile });
+        const m = await trial({ exe, alias, variant, files: withVision ? files : { ...files, mmproj: undefined }, template, placement, logFile });
         ui.info(`    ${m.promptTps.toFixed(0)} tokens/s prompt, ${m.genTps.toFixed(1)} tokens/s generation${m.imageSeconds !== undefined ? `, image in ${m.imageSeconds.toFixed(1)} s` : ''}`);
         return { m, placement };
       } catch (e) {

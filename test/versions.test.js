@@ -162,8 +162,20 @@ test('an update installs the profiles a newer catalog adds, not the ones left ou
   assert.equal(store.load().profiles.omni, undefined);
 });
 
-test('the bundled model catalogs label the existing models 1.0', () => {
-  for (const p of Object.values(catalogs.bundled().profiles)) assert.deepEqual(catalogs.modelVersions(p), ['1.0']);
+test('Pro 2.0 preserves the legacy feed and keeps Inkling available', () => {
+  const legacy = catalogs.validate(require('../catalog/catalog.json'));
+  const current = catalogs.bundled();
+  assert.equal(legacy.schema, 1);
+  assert.deepEqual(catalogs.modelVersions(legacy.profiles.pro), ['1.0']);
+  catalogs.verifyHistory(legacy, current);
+  for (const [id, profile] of Object.entries(current.profiles)) {
+    assert.deepEqual(catalogs.modelVersions(profile), id === 'pro' ? ['2.0', '1.0'] : ['1.0']);
+  }
+  assert.throws(() => catalogs.validate({ ...current, schema: 1 }), /GGUF shards require catalog schema 2/);
+  const smallerGpu = { ...hw, nvidia: [{ name: 'RTX', vramGB: 8 }] };
+  const supportedGpu = { ...hw, ramGB: 48, nvidia: [{ name: 'RTX', vramGB: 12 }] };
+  assert.equal(resolveSelection(current, 'pro', smallerGpu).model.name, legacy.models['inkling2-mini-q4kxl'].name);
+  assert.equal(resolveSelection(current, 'pro', supportedGpu, { pinned: true, modelVersion: '1.0' }).modelVersion, '1.0');
   const [image] = require('../src/image').versions();
   assert.equal(image.version, '1.0');
   assert.equal(image.profile, 'saias-image');
