@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-07T15:39:54.098Z",
+  "target": {
+    "model": "saias-pro",
+    "modelName": "Qwen4 35B A3B UD-IQ4_XS",
+    "endpoint": "http://127.0.0.1:19953/v1",
+    "contextLength": 200000,
+    "catalogVersion": "2026.12.07"
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "temperature": 0,
+    "max_tokens": 4096,
+    "repeat": 1
+  },
+  "durationMs": 135167,
+  "overall": 1,
+  "suites": {
+    "tools": {
+      "score": 1,
+      "tasks": 8
+    },
+    "code": {
+      "score": 1,
+      "tasks": 6
+    },
+    "instruct": {
+      "score": 1,
+      "tasks": 3
+    }
+  },
+  "results": [
+    {
+      "id": "tools.single-call",
+      "suite": "tools",
+      "title": "Calls the right tool with the right argument",
+      "score": 1,
+      "detail": "get_weather({\"city\":\"Paris\"})",
+      "ms": 3219
+    },
+    {
+      "id": "tools.no-call",
+      "suite": "tools",
+      "title": "Answers directly when no tool is needed",
+      "score": 1,
+      "detail": "366",
+      "ms": 2195
+    },
+    {
+      "id": "tools.choose-tool",
+      "suite": "tools",
+      "title": "Picks the calculator among several tools",
+      "score": 1,
+      "detail": "calculator({\"expression\":\"48271 * 9137\"})",
+      "ms": 3310
+    },
+    {
+      "id": "tools.parallel-calls",
+      "suite": "tools",
+      "title": "Makes one call per city in a single turn",
+      "score": 1,
+      "detail": "Tokyo, Lima",
+      "ms": 3481
+    },
+    {
+      "id": "tools.typed-arguments",
+      "suite": "tools",
+      "title": "Produces valid typed arguments (string, date, array)",
+      "score": 1,
+      "detail": "create_event({\"title\":\"Design review\",\"date\":\"2027-03-14\",\"attendees\":[\"ana@example.com\", \"li@example.com\"]})",
+      "ms": 4904
+    },
+    {
+      "id": "tools.enum-and-number",
+      "suite": "tools",
+      "title": "Respects enums and numeric types",
+      "score": 1,
+      "detail": "set_thermostat({\"mode\":\"cool\",\"temperature\":21})",
+      "ms": 3758
+    },
+    {
+      "id": "tools.use-result",
+      "suite": "tools",
+      "title": "Uses a tool result in its answer",
+      "score": 1,
+      "detail": "Yes — definitely take an umbrella! 🌧️\n\nIt's currently **heavy rain** in Oslo, with a temperature of **7°C**. I'd also s",
+      "ms": 3222
+    },
+    {
+      "id": "tools.multi-step",
+      "suite": "tools",
+      "title": "Explores files over several steps to find an answer",
+      "score": 1,
+      "detail": "3 tool step(s): list_files() > list_files(src) > list_files(config) > read_file(src/main.js) > read_file(config/app.env); answer: The Atlas app listens on port **8443**, as set in `config/app.env` (`PORT=8443`)",
+      "ms": 10193
+    },
+    {
+      "id": "code.parse-duration",
+      "suite": "code",
+      "title": "Writes parseDuration",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 41417
+    },
+    {
+      "id": "code.balanced-brackets",
+      "suite": "code",
+      "title": "Writes isBalanced",
+      "score": 1,
+      "detail": "6/6 tests",
+      "ms": 4710
+    },
+    {
+      "id": "code.merge-intervals",
+      "suite": "code",
+      "title": "Writes mergeIntervals",
+      "score": 1,
+      "detail": "4/4 tests",
+      "ms": 12127
+    },
+    {
+      "id": "code.top-k-words",
+      "suite": "code",
+      "title": "Writes topWords",
+      "score": 1,
+      "detail": "3/3 tests",
+      "ms": 8936
+    },
+    {
+      "id": "code.lru-cache",
+      "suite": "code",
+      "title": "Writes LRUCache",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 11557
+    },
+    {
+      "id": "code.fix-binary-search",
+      "suite": "code",
+      "title": "Writes binarySearch",
+      "score": 1,
+      "detail": "6/6 tests",
+      "ms": 5903
+    },
+    {
+      "id": "instruct.json-only",
+      "suite": "instruct",
+      "title": "Replies with valid JSON matching a shape",
+      "score": 1,
+      "detail": "{\"name\": \"Lea Martin\", \"age\": 34, \"languages\": [\"French\", \"German\", \"Korean\"]}",
+      "ms": 2888
+    },
+    {
+      "id": "instruct.exact-bullets",
+      "suite": "instruct",
+      "title": "Follows a strict list format",
+      "score": 1,
+      "detail": "3 line(s)",
+      "ms": 3456
+    },
+    {
+      "id": "instruct.system-rule",
+      "suite": "instruct",
+      "title": "Keeps a system prompt rule",
+      "score": 1,
+      "detail": "bonjour ! je vais vous aider avec votre réinitialisation de mot de passe.\n\n**pro",
+      "ms": 9885
+    }
+  ]
+}

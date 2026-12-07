@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-07T15:47:05.579Z",
+  "target": {
+    "model": "saias-pro",
+    "modelName": "Qwen4 35B A3B UD-IQ4_XS",
+    "endpoint": "http://127.0.0.1:19953/v1",
+    "contextLength": 200000,
+    "catalogVersion": "2026.12.07"
+  },
+  "settings": {
+    "reasoning_effort": "low",
+    "temperature": 0,
+    "max_tokens": 4096,
+    "repeat": 1
+  },
+  "durationMs": 431365,
+  "overall": 1,
+  "suites": {
+    "context": {
+      "score": 1,
+      "tasks": 3
+    }
+  },
+  "results": [
+    {
+      "id": "context.needle-16k",
+      "suite": "context",
+      "title": "Finds a fact in 16k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 33336
+    },
+    {
+      "id": "context.combine-64k",
+      "suite": "context",
+      "title": "Combines two facts in 64k tokens",
+      "score": 1,
+      "detail": "**14:55**",
+      "ms": 132793
+    },
+    {
+      "id": "context.needle-128k",
+      "suite": "context",
+      "title": "Finds a fact in 128k tokens",
+      "score": 1,
+      "detail": "7391-KX",
+      "ms": 265235
+    }
+  ]
+}
