@@ -186,3 +186,34 @@ test('the Omni launcher reopens the UI on Vite’s next port without opening ano
   });
   assert.equal(await findOmniUrl('unused'), 'http://localhost:5192/');
 });
+
+test('an NVIDIA card the driver cannot reach is reported with the fix (Linux)', () => {
+  const { nvidiaIssue } = require('../src/hardware');
+  const attrs = { '0000:01:00.0': { vendor: '0x10de\n', class: '0x030000\n' }, '0000:00:02.0': { vendor: '0x8086\n', class: '0x030000\n' } };
+  const sys = (output, extra = {}) => ({
+    platform: 'linux',
+    listDevices: () => Object.keys(attrs),
+    readAttr: (dev, name) => attrs[dev][name],
+    nvidiaSmi: () => ({ output }),
+    ...extra,
+  });
+  const mismatch = nvidiaIssue([], sys('Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 580.159\n'));
+  assert.equal(mismatch.reason, 'driver-mismatch');
+  assert.match(mismatch.advice, /Restart/);
+  assert.equal(nvidiaIssue([], sys('', { nvidiaSmi: () => ({ missing: true, output: '' }) })).reason, 'no-driver');
+  assert.equal(nvidiaIssue([], sys('NVIDIA-SMI has failed\n')).reason, 'no-answer');
+  // A working card, another OS, or no NVIDIA device: nothing to report.
+  assert.equal(nvidiaIssue([{ name: 'RTX', vramGB: 12 }], sys('')), null);
+  assert.equal(nvidiaIssue([], sys('', { platform: 'win32' })), null);
+  assert.equal(nvidiaIssue([], sys('', { listDevices: () => ['0000:00:02.0'] })), null);
+});
+
+test('a recent Hermes is edited through its own runtime, which has hermes_yaml', () => {
+  const { parseRuntimeCommand } = require('../src/integrations/hermes');
+  const code = "import os, sys, runpy; os.environ.pop('PYTHONHOME', None); sys.path.insert(0, '/home/ana/.hermes/hermes-agent'); "
+    + "sys._hermes_pin_default_home = True; import hermes_bootstrap; runpy.run_module('hermes_cli.main', run_name='__main__', alter_sys=True)";
+  assert.deepEqual(parseRuntimeCommand(JSON.stringify(['/home/ana/.hermes/tools/python/bin/python3', '-I', '-c', code]) + '\n'),
+    { exe: '/home/ana/.hermes/tools/python/bin/python3', root: '/home/ana/.hermes/hermes-agent' });
+  assert.equal(parseRuntimeCommand('usage: hermes [-h]'), null);
+  assert.equal(parseRuntimeCommand(JSON.stringify(['/usr/bin/python3', '-c', 'print(1)'])), null);
+});

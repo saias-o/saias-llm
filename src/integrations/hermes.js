@@ -19,7 +19,10 @@ const MIN_CONTEXT = clients.CLIENTS.hermes.contextFloor;
 
 const MERGE = String.raw`
 import datetime, json, os, shutil, sys
-import yaml
+try:
+    import yaml
+except ImportError:  # recent Hermes ships its own ruamel-based module instead of PyYAML
+    import hermes_yaml as yaml
 
 path = sys.argv[1]
 spec = json.loads(sys.argv[2])
@@ -43,7 +46,10 @@ with open(path, "w", encoding="utf-8") as f:
 // Uninstall: removes what MERGE added; the default model too when it is a SAIAS one.
 const REMOVE = String.raw`
 import datetime, os, shutil, sys
-import yaml
+try:
+    import yaml
+except ImportError:  # recent Hermes ships its own ruamel-based module instead of PyYAML
+    import hermes_yaml as yaml
 
 path = sys.argv[1]
 if not os.path.exists(path):
@@ -71,10 +77,22 @@ if changed:
 print("removed" if changed else "unchanged")
 `;
 
-// A Python that can edit the YAML config, as { exe, env }: Hermes' own (it ships PyYAML) first.
+// A Python that can edit the YAML config, as { exe, args, env }: the script and its arguments
+// follow args. Hermes' own first.
 function hermesPython(hermes) {
   const candidates = [];
-  const add = (exe, sitePackages) => exe && candidates.push({ exe, env: sitePackages ? { PYTHONPATH: sitePackages } : {} });
+  const add = (exe, sitePackages) => exe && candidates.push({ exe, args: [], env: sitePackages ? { PYTHONPATH: sitePackages } : {} });
+  // Recent Hermes (Linux and macOS installer) runs from a managed Python and loads its packages in
+  // hermes_bootstrap; "hermes --print-runtime-command" names both. It ships hermes_yaml, not PyYAML.
+  const runtime = hermesRuntime(hermes);
+  if (runtime) {
+    candidates.push({
+      exe: runtime.exe,
+      args: ['-I', '-c', `import runpy, sys; sys.path.insert(0, ${JSON.stringify(runtime.root)}); import hermes_bootstrap; `
+        + "sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"],
+      env: {},
+    });
+  }
   const venv = process.platform === 'win32' ? ['hermes-agent', 'venv', 'Scripts', 'python.exe'] : ['hermes-agent', 'venv', 'bin', 'python'];
   add(path.join(path.dirname(path.dirname(hermes)), ...venv));
   // Hermes Desktop: hermes.cmd starts a bundled Python, and the agent's packages are in
@@ -87,13 +105,38 @@ function hermesPython(hermes) {
   } catch { /* not a script */ }
   add(which('python3'));
   add(which('python'));
-  const works = c => fs.existsSync(c.exe) && spawnSync(c.exe, ['-c', 'import yaml'],
-    { stdio: 'ignore', windowsHide: true, timeout: 20000, env: { ...process.env, ...c.env } }).status === 0;
-  return candidates.find(works) || null;
+  const probe = path.join(require('node:os').tmpdir(), `saias-hermes-probe-${process.pid}.py`);
+  fs.writeFileSync(probe, 'try:\n    import yaml\nexcept ImportError:\n    import hermes_yaml\n');
+  try {
+    const works = c => fs.existsSync(c.exe) && spawnSync(c.exe, [...c.args, probe],
+      { stdio: 'ignore', windowsHide: true, timeout: 20000, env: { ...process.env, ...c.env } }).status === 0;
+    return candidates.find(works) || null;
+  } finally {
+    fs.rmSync(probe, { force: true });
+  }
+}
+
+// { exe, root } from "hermes --print-runtime-command", or null for a Hermes without it.
+function hermesRuntime(hermes) {
+  try {
+    const out = runShim(hermes, ['--print-runtime-command'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], timeout: 20000 });
+    return parseRuntimeCommand(out);
+  } catch {
+    return null;
+  }
+}
+
+function parseRuntimeCommand(out) {
+  let command;
+  try { command = JSON.parse(String(out).trim().split(/\r?\n/).pop()); } catch { return null; }
+  if (!Array.isArray(command) || typeof command[0] !== 'string') return null;
+  const code = command[command.indexOf('-c') + 1];
+  const root = typeof code === 'string' && code.match(/sys\.path\.insert\(0,\s*(['"])(.+?)\1\)/);
+  return root && /\bhermes_bootstrap\b/.test(code) ? { exe: command[0], root: root[2] } : null;
 }
 
 function runPython(python, args, options = {}) {
-  return execFileSync(python.exe, args, { windowsHide: true, ...options, env: { ...process.env, ...python.env } });
+  return execFileSync(python.exe, [...python.args, ...args], { windowsHide: true, ...options, env: { ...process.env, ...python.env } });
 }
 
 function installHermes() {
@@ -185,4 +228,4 @@ function remove() {
   }
 }
 
-module.exports = { id: 'hermes', name: 'Hermes Agent', detect, configure, remove, configured, agentModels, MIN_CONTEXT };
+module.exports = { id: 'hermes', name: 'Hermes Agent', detect, configure, remove, configured, agentModels, parseRuntimeCommand, MIN_CONTEXT };

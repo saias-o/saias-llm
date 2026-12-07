@@ -62,6 +62,7 @@ function run(opts) {
   const r = recommendations();
   if (opts.json) { console.log(JSON.stringify(r)); return; }
   ui.step(`Profiles for this device (catalog ${r.catalogVersion})`);
+  if (r.hardware.nvidiaIssue) ui.bad(`${r.hardware.nvidiaIssue.text} ${r.hardware.nvidiaIssue.advice}`);
   for (const p of r.profiles) {
     if (!p.available) { ui.info(`${p.id.padEnd(12)} not available: ${p.error}`); continue; }
     const speed = p.benchmark ? `${p.benchmark.genTps} tokens/s (${p.benchmark.rating})` : 'not measured';

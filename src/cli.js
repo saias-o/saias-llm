@@ -61,6 +61,10 @@ Environment
   SAIAS_DOCTOR       0 turns off the automatic health check at start`;
 
 // Accepts --flag, --key value, --key=value and PowerShell-style -Key value.
+// Options that take a value, so that "--profile pro" works like "--profile=pro" (see the help).
+const VALUE_OPTIONS = new Set(['profiles', 'for', 'profile', 'suite', 'task', 'repeat', 'endpoint', 'model', 'context',
+  'reasoning', 'out', 'temperature', 'maxTokens']);
+
 function parse(argv) {
   const opts = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -68,7 +72,7 @@ function parse(argv) {
     if (!m) { opts._.push(argv[i]); continue; }
     const key = m[1].toLowerCase().replace(/-([a-z])/g, (_, c) => c.toUpperCase());
     if (m[2] !== undefined) opts[key] = m[2];
-    else if ((key === 'profiles' || key === 'for') && argv[i + 1] && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
+    else if (VALUE_OPTIONS.has(key) && argv[i + 1] !== undefined && !argv[i + 1].startsWith('-')) opts[key] = argv[++i];
     else opts[key] = true;
   }
   return opts;

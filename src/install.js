@@ -41,7 +41,10 @@ function printHardware(hw) {
   ui.step('Hardware');
   ui.info(`${hw.platform}, ${hw.cpu}, ${hw.threads} threads, ${hw.ramGB} GB RAM`);
   if (hw.nvidia.length) for (const g of hw.nvidia) ui.info(`NVIDIA ${g.name}, ${g.vramGB} GB VRAM`);
-  else ui.info('No NVIDIA GPU detected (other GPUs are used through Vulkan)');
+  else if (hw.nvidiaIssue) {
+    ui.bad(hw.nvidiaIssue.text);
+    ui.info(`${hw.nvidiaIssue.advice} Until then, SAIAS uses Vulkan or the CPU.`);
+  } else ui.info('No NVIDIA GPU detected (other GPUs are used through Vulkan)');
 }
 
 function describe(r) {
@@ -349,7 +352,9 @@ async function finish(opts) {
     await require('./bench').run({});
   }
   ui.step('Done');
-  ui.info(require('./app').exe()
+  // Start-SAIAS.cmd and the desktop shortcut exist only on Windows.
+  if (process.platform !== 'win32') ui.info('Start SAIAS: "saias start --open".');
+  else ui.info(require('./app').exe()
     ? 'Open SAIAS from the desktop shortcut. Start-SAIAS.cmd or "saias start --open" opens the chat in your browser.'
     : 'Start SAIAS: Start-SAIAS.cmd, the SAIAS desktop shortcut, or "saias start --open".');
   ui.info('Llama Chat: http://127.0.0.1:8090/   API for Hermes and other tools: http://127.0.0.1:8090/v1');
@@ -702,7 +707,7 @@ async function status(opts) {
   if (!doctor.enabled()) ui.info('The automatic check at start is off; "saias doctor --on" turns it back on.');
   ui.step('Hub');
   if (hub) for (const p of hub.profiles) ui.info(`${p.id.padEnd(12)} ${p.status}`);
-  else ui.info('Not running. Start it with Start-SAIAS.cmd or "saias start".');
+  else ui.info(process.platform === 'win32' ? 'Not running. Start it with Start-SAIAS.cmd or "saias start".' : 'Not running. Start it with "saias start".');
 }
 
 function referenced(state) {
