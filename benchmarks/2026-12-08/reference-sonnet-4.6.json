@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-08T17:38:03.701Z",
+  "target": {
+    "model": "claude-sonnet-4-6",
+    "modelName": "Claude Sonnet 4.6 (cloud reference)"
+  },
+  "settings": {
+    "repeat": 1
+  },
+  "durationMs": 780000,
+  "overall": 0.9722222222222222,
+  "seconds": 780,
+  "suites": {
+    "code-hard": {
+      "score": 0.8333333333333334,
+      "tasks": 6,
+      "seconds": 629.1
+    },
+    "science": {
+      "score": 1,
+      "tasks": 5,
+      "seconds": 60.1
+    },
+    "knowledge": {
+      "score": 1,
+      "tasks": 25,
+      "seconds": 90.8
+    }
+  },
+  "intelligence": {
+    "score": 89.3,
+    "quality": 92.9,
+    "speed": 84.7
+  },
+  "results": [
+    {
+      "id": "code-hard.exact-calc",
+      "suite": "code-hard",
+      "title": "Writes evaluate (demanding)",
+      "score": 1,
+      "detail": "16/16 tests",
+      "ms": 449371
+    },
+    {
+      "id": "code-hard.next-cron",
+      "suite": "code-hard",
+      "title": "Writes nextCron (demanding)",
+      "score": 1,
+      "detail": "9/9 tests",
+      "ms": 13659
+    },
+    {
+      "id": "code-hard.list-schedule",
+      "suite": "code-hard",
+      "title": "Writes makespan (demanding)",
+      "score": 1,
+      "detail": "8/8 tests",
+      "ms": 47813
+    },
+    {
+      "id": "code-hard.regex-engine",
+      "suite": "code-hard",
+      "title": "Writes fullMatch (demanding)",
+      "score": 1,
+      "detail": "17/17 tests",
+      "ms": 100709
+    },
+    {
+      "id": "code-hard.fix-merge",
+      "suite": "code-hard",
+      "title": "Writes mergeSorted (demanding)",
+      "score": 0,
+      "detail": "error: no output (killed by the time limit?)",
+      "ms": 7292,
+      "answer": "```javascript\nfunction mergeSorted(lists) {\n  const heap = [];\n  const less = (a, b) => a.value < b.value || (a.value === b.value && a.list < b.list);\n  const push = (item) => {\n    heap.push(item);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (less(heap[p], heap[i])) break;\n      [heap[p], heap[i]] = [heap[i], heap[p]];\n      i = p;\n    }\n  };\n  const pop = () => {\n    const top = heap[0];\n    heap[0] = heap.pop();\n    let i = 0;\n    for (;;) {\n      const l = 2 * i + 1, r = l + 1;\n      let m = i;\n      if (l < heap.length && less(heap[l], heap[m])) m = l;\n      if (r < heap.length && less(heap[r], heap[m])) m = r;  // Bug fix: was heap[l], should be heap[m]\n      if (m === i) break;\n      [heap[m], heap[i]] = [heap[i], heap[m]];\n      i = m;\n    }\n    return top;\n  };\n  // Bug fix: do not modify input (list.shift() mutates); use index instead\n  lists.forEach((list, k) => { if (list.length) push({ value: list[0], list: k, index: 0 }); });\n  const out = [];\n  while (heap.length) {\n    const { value, list, index } = pop();\n    out.push(value);\n    // Bug fix: next index is index + 1, and use that to access the value\n    const nextIndex = index + 1;\n    if (nextIndex < lists[list].length) push({ value: lists[list][nextIndex], list, index: nextIndex });\n  }\n  return out;\n}\n```\n"
+    },
+    {
+      "id": "code-hard.sudoku",
+      "suite": "code-hard",
+      "title": "Writes solveSudoku (demanding)",
+      "score": 1,
+      "detail": "4/4 tests",
+      "ms": 10261
+    },
+    {
+      "id": "science.titration-ph",
+      "suite": "science",
+      "title": "Solves titration-ph",
+      "score": 1,
+      "detail": "8.72 (expected 8.72)",
+      "ms": 5554
+    },
+    {
+      "id": "science.x-linked",
+      "suite": "science",
+      "title": "Solves x-linked",
+      "score": 1,
+      "detail": "0.54 (expected 0.54)",
+      "ms": 11102
+    },
+    {
+      "id": "science.hohmann",
+      "suite": "science",
+      "title": "Solves hohmann",
+      "score": 1,
+      "detail": "3.86 (expected 3.857)",
+      "ms": 15047
+    },
+    {
+      "id": "science.dissociation",
+      "suite": "science",
+      "title": "Solves dissociation",
+      "score": 1,
+      "detail": "0.32 (expected 0.3195)",
+      "ms": 6773
+    },
+    {
+      "id": "science.inclusion-exclusion",
+      "suite": "science",
+      "title": "Solves inclusion-exclusion",
+      "score": 1,
+      "detail": "36763 (expected 36763)",
+      "ms": 21579
+    },
+    {
+      "id": "knowledge.kircholm-year",
+      "suite": "knowledge",
+      "title": "In which year did Polish-Lithuanian hussars rout a much larg",
+      "score": 1,
+      "detail": "1605 (expected 1605)",
+      "ms": 29738
+    },
+    {
+      "id": "knowledge.kircholm-commander",
+      "suite": "knowledge",
+      "title": "Who commanded the Polish-Lithuanian army at the Battle of Ki",
+      "score": 1,
+      "detail": "jan karol chodkiewicz (expected Jan Karol Chodkiewicz)",
+      "ms": 2639
+    },
+    {
+      "id": "knowledge.irene-son",
+      "suite": "knowledge",
+      "title": "Which Byzantine emperor was blinded in 797 on the orders of ",
+      "score": 1,
+      "detail": "constantine vi (expected Constantine VI)",
+      "ms": 2460
+    },
+    {
+      "id": "knowledge.angkor-wat",
+      "suite": "knowledge",
+      "title": "Which Khmer king began the construction of Angkor Wat?",
+      "score": 1,
+      "detail": "suryavarman ii (expected Suryavarman II)",
+      "ms": 1832
+    },
+    {
+      "id": "knowledge.taginae",
+      "suite": "knowledge",
+      "title": "Which Byzantine general defeated the Ostrogothic king Totila",
+      "score": 1,
+      "detail": "narses (expected Narses)",
+      "ms": 1780
+    },
+    {
+      "id": "knowledge.raichur",
+      "suite": "knowledge",
+      "title": "Which Vijayanagara emperor won the Battle of Raichur in 1520",
+      "score": 1,
+      "detail": "krishnadevaraya (expected Krishnadevaraya)",
+      "ms": 2332
+    },
+    {
+      "id": "knowledge.legnica",
+      "suite": "knowledge",
+      "title": "Which Polish duke was killed at the Battle of Legnica agains",
+      "score": 1,
+      "detail": "henry ii the pious (expected Henry II the Pious)",
+      "ms": 3278
+    },
+    {
+      "id": "knowledge.oliva",
+      "suite": "knowledge",
+      "title": "Which 1660 treaty ended the war between Sweden and the Polis",
+      "score": 1,
+      "detail": "treaty of oliva (expected The Treaty of Oliva)",
+      "ms": 3052
+    },
+    {
+      "id": "knowledge.magdala",
+      "suite": "knowledge",
+      "title": "Which Ethiopian emperor died at Magdala in 1868 as a British",
+      "score": 1,
+      "detail": "tewodros ii (expected Tewodros II)",
+      "ms": 2704
+    },
+    {
+      "id": "knowledge.sicilian-vespers",
+      "suite": "knowledge",
+      "title": "Against which king was the Sicilian Vespers revolt of 1282 d",
+      "score": 1,
+      "detail": "charles i of anjou (expected Charles I of Anjou)",
+      "ms": 1950
+    },
+    {
+      "id": "knowledge.kss-bound",
+      "suite": "knowledge",
+      "title": "What is the common name of the conjectured lower bound eta/s",
+      "score": 1,
+      "detail": "kss bound (expected The KSS bound (Kovtun-Son-Starinets))",
+      "ms": 3822
+    },
+    {
+      "id": "knowledge.lsm",
+      "suite": "knowledge",
+      "title": "Which theorem states that a translation-invariant spin chain",
+      "score": 1,
+      "detail": "lieb-schultz-mattis theorem (expected The Lieb-Schultz-Mattis theorem)",
+      "ms": 2604
+    },
+    {
+      "id": "knowledge.fermion-doubling",
+      "suite": "knowledge",
+      "title": "Which no-go theorem shows that a local, hermitian, translati",
+      "score": 1,
+      "detail": "nielsen-ninomiya theorem (expected The Nielsen-Ninomiya theorem)",
+      "ms": 2643
+    },
+    {
+      "id": "knowledge.fflo",
+      "suite": "knowledge",
+      "title": "What is the name of the superconducting state with Cooper pa",
+      "score": 1,
+      "detail": "fflo state (fulde-ferrell-larkin-ovchinn (expected The FFLO state (Fulde-Ferrell-Larkin-Ovchinnikov))",
+      "ms": 3376
+    },
+    {
+      "id": "knowledge.he3-abm",
+      "suite": "knowledge",
+      "title": "Which superfluid phase of helium-3 is described by the Ander",
+      "score": 1,
+      "detail": "helium-3 a phase (expected The A phase)",
+      "ms": 2126
+    },
+    {
+      "id": "knowledge.ising-nu",
+      "suite": "knowledge",
+      "title": "What is the correlation-length critical exponent nu of the t",
+      "score": 1,
+      "detail": "0.63 (expected 0.63)",
+      "ms": 2554
+    },
+    {
+      "id": "knowledge.magic-angle",
+      "suite": "knowledge",
+      "title": "At about what twist angle, in degrees, does twisted bilayer ",
+      "score": 1,
+      "detail": "1.1 (expected 1.1)",
+      "ms": 2253
+    },
+    {
+      "id": "knowledge.neeman",
+      "suite": "knowledge",
+      "title": "Which physicist proposed the SU(3) \"eightfold way\" classific",
+      "score": 1,
+      "detail": "yuval ne'eman (expected Yuval Ne'eman)",
+      "ms": 2519
+    },
+    {
+      "id": "knowledge.luttinger",
+      "suite": "knowledge",
+      "title": "What is the name of the model of interacting one-dimensional",
+      "score": 1,
+      "detail": "luttinger liquid (expected The Tomonaga-Luttinger liquid)",
+      "ms": 3441
+    },
+    {
+      "id": "knowledge.monster-rep",
+      "suite": "knowledge",
+      "title": "What is the dimension of the smallest non-trivial complex ir",
+      "score": 1,
+      "detail": "196883 (expected 196883)",
+      "ms": 1870
+    },
+    {
+      "id": "knowledge.heegner",
+      "suite": "knowledge",
+      "title": "How many Heegner numbers are there (square-free d such that ",
+      "score": 1,
+      "detail": "9 (expected 9)",
+      "ms": 2636
+    },
+    {
+      "id": "knowledge.puerto-rico-trench",
+      "suite": "knowledge",
+      "title": "What is the name of the deepest point of the Puerto Rico Tre",
+      "score": 1,
+      "detail": "milwaukee deep (expected The Milwaukee Deep (or Brownson Deep))",
+      "ms": 2343
+    },
+    {
+      "id": "knowledge.perey",
+      "suite": "knowledge",
+      "title": "Which chemical element did Marguerite Perey discover in 1939",
+      "score": 1,
+      "detail": "francium (expected Francium)",
+      "ms": 1807
+    },
+    {
+      "id": "knowledge.no-mito-genome",
+      "suite": "knowledge",
+      "title": "Which genus contains the parasite reported in 2020 as the fi",
+      "score": 1,
+      "detail": "henneguya (expected Henneguya)",
+      "ms": 2934
+    },
+    {
+      "id": "knowledge.pre-rodinia",
+      "suite": "knowledge",
+      "title": "What is the name of the supercontinent that is thought to ha",
+      "score": 1,
+      "detail": "columbia (nuna) (expected Columbia (Nuna))",
+      "ms": 2145
+    }
+  ],
+  "note": "Cloud reference. Claude Sonnet 4.6 answered the 36 code-hard, science and knowledge prompts in one Claude Code session, without tools (no code execution, no web), in 13 minutes in all; answers scored with the SAIAS graders. Per-task times are estimated from the answer files timestamps: each task gets the time since the previous file, and the first task also gets the reading and thinking time before it. All 36 prompts were in the same context, unlike saias eval, which sends them one by one."
+}
