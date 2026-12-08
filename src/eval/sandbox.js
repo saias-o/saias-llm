@@ -17,6 +17,14 @@ function extractCode(text) {
   return chosen ? chosen[2] : String(text);
 }
 
+// The line of Node.js error output that says what went wrong ("TypeError: ..."), not the
+// "Node.js v26" footer that ends every crash report.
+function errorLine(text) {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^Node\.js v\d/.test(l));
+  const named = lines.filter(l => /^\w*(Error|Exception)\b/.test(l)).pop();
+  return (named || lines.pop() || 'no output (killed by the time limit?)').slice(0, 200);
+}
+
 // tests: [{ args: [...], expected }] for a function, or a "script" string run after the code
 // that must print a JSON array of booleans.
 function runTests(code, { entry, tests, script }, timeoutMs = 10000) {
@@ -44,11 +52,11 @@ console.log(JSON.stringify(__results));`;
         resolve({ passed: results.filter(Boolean).length, total: results.length, error: null });
       } catch {
         const total = tests ? tests.length : 1;
-        resolve({ passed: 0, total, error: (err || out || 'no output').trim().split(/\r?\n/).slice(-2).join(' ').slice(0, 200) });
+        resolve({ passed: 0, total, error: errorLine(err || out) });
       }
     });
     child.stdin.end(source);
   });
 }
 
-module.exports = { extractCode, runTests };
+module.exports = { extractCode, runTests, errorLine };

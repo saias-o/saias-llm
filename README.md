@@ -61,10 +61,11 @@ SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better 
 | Command | What it does |
 | --- | --- |
 | `saias setup` | Opens the setup window (an Edge or Chrome app window, else the default browser). `--console` runs `saias install` instead. |
-| `saias install` | Detects the hardware, installs the recommended profiles and connects your tools. Options: `--profiles flash,smart,pro`, `--yes`, `--check`, `--no-tools`, `--no-path`, `--no-shortcut`. |
+| `saias install` | Detects the hardware, installs the recommended profiles and connects your tools. Options: `--profiles flash,smart,pro` adds these profiles to the installed ones (`--only` installs exactly them and removes the others), `--yes`, `--check`, `--no-tools`, `--no-path`, `--no-shortcut`. |
 | `saias connect [tool...]` | Points `hermes`, `opencode`, `codex` or `claude` at SAIAS; without names, every detected tool. |
 | `saias start` | Starts the hub. `--open` opens SAIAS Chat when the image generator is installed, otherwise Llama Chat. |
 | `saias stop` | Stops the hub and its model servers. |
+| `saias restart` | Stops the hub and starts it again in the background. Run it after `install`, `update`, `use` or `rollback` so the hub serves the new models and settings. |
 | `saias claude` | Runs Claude Code on a SAIAS model (`--profile smart`; other options go to Claude Code). |
 | `saias omni` | Starts the optional Omni voice client on a SAIAS model (`--profile smart`, `--open`). |
 | `saias update` | Fetches the latest catalog and installs the newer models it selects for this device. `--check` only reports. |
@@ -131,7 +132,7 @@ What it cannot fix gets a plain explanation: the hub port used by another progra
 
 Devices that meet the requirements for Pro 1.0 use Inkling 2 Mini when they cannot run Pro 2.0. Use `saias use saias-pro 1.0` to pin Inkling on a compatible device.
 
-`saias-flash` is fast but small: use it for chat, and `saias-smart` or `saias-pro` for agent and coding work. Flash starts with reasoning off. When a client enables reasoning, Flash budgets 256 tokens for that step. Model licenses are shown, and must be accepted, during installation.
+`saias-flash` is fast but small: use it for chat, and `saias-smart` or `saias-pro` for agent and coding work. Flash starts with reasoning off. When a client enables reasoning, Flash budgets 256 tokens for that step. `saias-pro-low-ram` caps reasoning at 4,096 tokens, because it generates about 10 tokens/s with its experts in RAM. Model licenses are shown, and must be accepted, during installation.
 
 ## Model versions
 
@@ -221,7 +222,7 @@ Other OpenAI-compatible tools (Continue, Cline, Aider, ...) work with the base U
 
 ## Hermes
 
-`saias install` installs Hermes Agent with the official installer if it is missing. It adds a `saias` provider for `http://127.0.0.1:8090/client/hermes/v1` and the `saias-web` MCP server to the Hermes `config.yaml`, after saving a `.bak-saias-*` copy, and can make SAIAS the default model. Hermes only gets the models that can keep at least 200,000 tokens of context, since an agent turn carries tools, skills and history, and the hub runs them with the placement measured for Hermes. Switch models in a chat with `/model custom:saias:saias-flash`, `/model custom:saias:saias-smart` or `/model custom:saias:saias-pro`.
+`saias install` installs Hermes Agent with the official installer if it is missing. It adds a `saias` provider for `http://127.0.0.1:8090/client/hermes/v1` and the `saias-web` MCP server to the Hermes `config.yaml`, after saving a `.bak-saias-*` copy, and can make SAIAS the default model. A SAIAS model that is already the default stays the default while it is installed. Hermes only gets the models that can keep at least 200,000 tokens of context, since an agent turn carries tools, skills and history, and the hub runs them with the placement measured for Hermes. Switch models in a chat with `/model custom:saias:saias-flash`, `/model custom:saias:saias-smart` or `/model custom:saias:saias-pro`.
 
 ## Evaluation and benchmarks
 
@@ -237,10 +238,13 @@ These commands load models, so they take a while; nothing runs them automaticall
 | `code` | Writing or fixing JavaScript functions, checked by hidden tests that run in a separate Node.js process with the permission model and a time limit. |
 | `context` | Finding and combining facts hidden at different depths of 4k to 128k-token inputs; sizes beyond the model's context are skipped. |
 | `instruct` | Strict JSON output, exact list formats and system prompt rules. |
+| `code-hard` | Opt-in. Short but demanding JavaScript: exact rational arithmetic, cron schedules, list scheduling, a regex engine without RegExp, a heap with bugs to fix, hard sudoku. |
+| `science` | Opt-in. Five hard multi-step problems (orbital mechanics, acid-base and gas equilibria, genetics, number theory), scored with a tolerance. |
+| `knowledge` | Opt-in. A quiz of specialist facts (obscure history, physics beyond school, niche science) that small models rarely know. |
 
-`--endpoint URL --model NAME` evaluates any OpenAI-compatible server, which is how a candidate model is compared with the current profile before it enters the catalog. `--repeat 3` averages runs, `--reasoning medium` sets the reasoning level, `--list` shows the tasks.
+`--endpoint URL --model NAME` evaluates any OpenAI-compatible server, which is how a candidate model is compared with the current profile before it enters the catalog. `--repeat 3` averages runs, `--reasoning medium` sets the reasoning level, `--list` shows the tasks. The opt-in suites run with `--suite code-hard,science,knowledge` or `--suite all`. `--timeout 1800` sets the seconds allowed per request; long prompts already get more time than short ones. Every report records the time of each task, suite and run next to the scores, since a model that is right in an hour is not the same as one that is right in a minute; `saias eval --compare a.json b.json` prints both side by side. Reports also get an **intelligence score** from 0 to 100: quality × (0.75 + 0.25 × speed). Quality is the mean of the suite scores weighted by how demanding they are (`code-hard` 3; `tools`, `science` and `knowledge` 2; the others 1). Speed compares the mean time per task with a target per suite (near-instant answers that even fast cloud models rarely reach on average: 2 s for a quiz question, 15 s for a science problem, 30 s for hard code, so 100 stays a ceiling) on a log scale: 1 at the target, 0.5 at ten times slower, 0 at a hundred times slower. A fast but wrong model scores 0, and slowness can take at most a quarter of the score. `--compare` computes it on the suites all reports share.
 
-`npm test` checks the suites, the benchmark and the core logic against a fake server, without loading any model.
+`saias test` (or `npm test` with Node.js 22+) checks the suites, the benchmark and the core logic against a fake server, without loading any model.
 
 ## SAIAS app (Windows)
 
@@ -297,7 +301,7 @@ The site follows the browser's language, with English as the default: Mandarin C
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): model proposals come with `saias eval` reports, and `npm test` runs without any model.
+See [CONTRIBUTING.md](CONTRIBUTING.md): model proposals come with `saias eval` reports, and `saias test` runs without any model.
 
 ## License
 

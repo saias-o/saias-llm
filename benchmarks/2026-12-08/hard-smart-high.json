@@ -1,0 +1,349 @@
+{
+  "schema": 1,
+  "kind": "saias-eval",
+  "date": "2026-12-08T10:09:17.149Z",
+  "target": {
+    "model": "saias-smart",
+    "modelName": "Ternary Bonsai 2 27B PTQ1_0",
+    "endpoint": "http://127.0.0.1:8090/v1",
+    "contextLength": 200000,
+    "catalogVersion": "2026.12.08.2"
+  },
+  "settings": {
+    "reasoning_effort": "high",
+    "repeat": 1
+  },
+  "durationMs": 2891922,
+  "overall": 0.5277777777777778,
+  "seconds": 2891.9,
+  "suites": {
+    "code-hard": {
+      "score": 0.16666666666666666,
+      "tasks": 6,
+      "seconds": 1184.7
+    },
+    "science": {
+      "score": 0.6,
+      "tasks": 5,
+      "seconds": 497.6
+    },
+    "knowledge": {
+      "score": 0.6,
+      "tasks": 25,
+      "seconds": 1209.6
+    }
+  },
+  "intelligence": {
+    "score": 36.3,
+    "quality": 41.4,
+    "speed": 51
+  },
+  "results": [
+    {
+      "id": "code-hard.exact-calc",
+      "suite": "code-hard",
+      "title": "Writes evaluate (demanding)",
+      "score": 0,
+      "detail": "0/16 tests",
+      "ms": 197709,
+      "answer": ""
+    },
+    {
+      "id": "code-hard.next-cron",
+      "suite": "code-hard",
+      "title": "Writes nextCron (demanding)",
+      "score": 0,
+      "detail": "0/9 tests",
+      "ms": 198003,
+      "answer": ""
+    },
+    {
+      "id": "code-hard.list-schedule",
+      "suite": "code-hard",
+      "title": "Writes makespan (demanding)",
+      "score": 0,
+      "detail": "0/8 tests",
+      "ms": 197908,
+      "answer": ""
+    },
+    {
+      "id": "code-hard.regex-engine",
+      "suite": "code-hard",
+      "title": "Writes fullMatch (demanding)",
+      "score": 0,
+      "detail": "0/17 tests",
+      "ms": 198049,
+      "answer": ""
+    },
+    {
+      "id": "code-hard.fix-merge",
+      "suite": "code-hard",
+      "title": "Writes mergeSorted (demanding)",
+      "score": 1,
+      "detail": "7/7 tests",
+      "ms": 195236
+    },
+    {
+      "id": "code-hard.sudoku",
+      "suite": "code-hard",
+      "title": "Writes solveSudoku (demanding)",
+      "score": 0,
+      "detail": "0/4 tests",
+      "ms": 197813,
+      "answer": ""
+    },
+    {
+      "id": "science.titration-ph",
+      "suite": "science",
+      "title": "Solves titration-ph",
+      "score": 1,
+      "detail": "8.72 (expected 8.72)",
+      "ms": 16219
+    },
+    {
+      "id": "science.x-linked",
+      "suite": "science",
+      "title": "Solves x-linked",
+      "score": 1,
+      "detail": "0.54 (expected 0.54)",
+      "ms": 33874
+    },
+    {
+      "id": "science.hohmann",
+      "suite": "science",
+      "title": "Solves hohmann",
+      "score": 0,
+      "detail": "null (expected 3.857)",
+      "ms": 199133,
+      "answer": ""
+    },
+    {
+      "id": "science.dissociation",
+      "suite": "science",
+      "title": "Solves dissociation",
+      "score": 1,
+      "detail": "0.32 (expected 0.3195)",
+      "ms": 48524
+    },
+    {
+      "id": "science.inclusion-exclusion",
+      "suite": "science",
+      "title": "Solves inclusion-exclusion",
+      "score": 0,
+      "detail": "null (expected 36763)",
+      "ms": 199880,
+      "answer": ""
+    },
+    {
+      "id": "knowledge.kircholm-year",
+      "suite": "knowledge",
+      "title": "In which year did Polish-Lithuanian hussars rout a much larg",
+      "score": 0,
+      "detail": "1656 (expected 1605)",
+      "ms": 24143,
+      "answer": "The Battle of Kircholm took place in 1656.\n\nAnswer: 1656"
+    },
+    {
+      "id": "knowledge.kircholm-commander",
+      "suite": "knowledge",
+      "title": "Who commanded the Polish-Lithuanian army at the Battle of Ki",
+      "score": 0,
+      "detail": "stephen bathory (expected Jan Karol Chodkiewicz)",
+      "ms": 21751,
+      "answer": "Answer: Stephen Báthory"
+    },
+    {
+      "id": "knowledge.irene-son",
+      "suite": "knowledge",
+      "title": "Which Byzantine emperor was blinded in 797 on the orders of ",
+      "score": 0,
+      "detail": "constantine iv (expected Constantine VI)",
+      "ms": 87165,
+      "answer": "Constantine IV was the Byzantine emperor blinded in 797 on Irene’s orders.\nAnswer: Constantine IV"
+    },
+    {
+      "id": "knowledge.angkor-wat",
+      "suite": "knowledge",
+      "title": "Which Khmer king began the construction of Angkor Wat?",
+      "score": 1,
+      "detail": "suryavarman ii (expected Suryavarman II)",
+      "ms": 2322
+    },
+    {
+      "id": "knowledge.taginae",
+      "suite": "knowledge",
+      "title": "Which Byzantine general defeated the Ostrogothic king Totila",
+      "score": 0,
+      "detail": "belisarius (expected Narses)",
+      "ms": 2681,
+      "answer": "Answer: Belisarius"
+    },
+    {
+      "id": "knowledge.raichur",
+      "suite": "knowledge",
+      "title": "Which Vijayanagara emperor won the Battle of Raichur in 1520",
+      "score": 1,
+      "detail": "krishnadevaraya (expected Krishnadevaraya)",
+      "ms": 4042
+    },
+    {
+      "id": "knowledge.legnica",
+      "suite": "knowledge",
+      "title": "Which Polish duke was killed at the Battle of Legnica agains",
+      "score": 0,
+      "detail": "bolesław i the brave (expected Henry II the Pious)",
+      "ms": 3841,
+      "answer": "The Polish duke killed at the Battle of Legnica in 1241 was Bolesław I the Brave.\n\nAnswer: Bolesław I the Brave"
+    },
+    {
+      "id": "knowledge.oliva",
+      "suite": "knowledge",
+      "title": "Which 1660 treaty ended the war between Sweden and the Polis",
+      "score": 1,
+      "detail": "treaty of oliva (expected The Treaty of Oliva)",
+      "ms": 3697
+    },
+    {
+      "id": "knowledge.magdala",
+      "suite": "knowledge",
+      "title": "Which Ethiopian emperor died at Magdala in 1868 as a British",
+      "score": 1,
+      "detail": "tewodros ii (expected Tewodros II)",
+      "ms": 3056
+    },
+    {
+      "id": "knowledge.sicilian-vespers",
+      "suite": "knowledge",
+      "title": "Against which king was the Sicilian Vespers revolt of 1282 d",
+      "score": 1,
+      "detail": "charles i of anjou (expected Charles I of Anjou)",
+      "ms": 5691
+    },
+    {
+      "id": "knowledge.kss-bound",
+      "suite": "knowledge",
+      "title": "What is the common name of the conjectured lower bound eta/s",
+      "score": 1,
+      "detail": "kss bound (expected The KSS bound (Kovtun-Son-Starinets))",
+      "ms": 5958
+    },
+    {
+      "id": "knowledge.lsm",
+      "suite": "knowledge",
+      "title": "Which theorem states that a translation-invariant spin chain",
+      "score": 1,
+      "detail": "lieb-schultz-mattis theorem (expected The Lieb-Schultz-Mattis theorem)",
+      "ms": 5258
+    },
+    {
+      "id": "knowledge.fermion-doubling",
+      "suite": "knowledge",
+      "title": "Which no-go theorem shows that a local, hermitian, translati",
+      "score": 1,
+      "detail": "nielsen-ninomiya theorem (expected The Nielsen-Ninomiya theorem)",
+      "ms": 4810
+    },
+    {
+      "id": "knowledge.fflo",
+      "suite": "knowledge",
+      "title": "What is the name of the superconducting state with Cooper pa",
+      "score": 0,
+      "detail": "fermi condensate (expected The FFLO state (Fulde-Ferrell-Larkin-Ovchinnikov))",
+      "ms": 152679,
+      "answer": "It is commonly called a Fermi condensate.\n\nAnswer: Fermi condensate"
+    },
+    {
+      "id": "knowledge.he3-abm",
+      "suite": "knowledge",
+      "title": "Which superfluid phase of helium-3 is described by the Ander",
+      "score": 0,
+      "detail": "c phase (expected The A phase)",
+      "ms": 338168,
+      "answer": "The Anderson–Brinkman–Morel (ABM) state corresponds to the C phase of superfluid helium-3.\n\nAnswer: C phase"
+    },
+    {
+      "id": "knowledge.ising-nu",
+      "suite": "knowledge",
+      "title": "What is the correlation-length critical exponent nu of the t",
+      "score": 1,
+      "detail": "0.63 (expected 0.63)",
+      "ms": 2665
+    },
+    {
+      "id": "knowledge.magic-angle",
+      "suite": "knowledge",
+      "title": "At about what twist angle, in degrees, does twisted bilayer ",
+      "score": 1,
+      "detail": "1.1 degrees (expected 1.1)",
+      "ms": 2647
+    },
+    {
+      "id": "knowledge.neeman",
+      "suite": "knowledge",
+      "title": "Which physicist proposed the SU(3) \"eightfold way\" classific",
+      "score": 1,
+      "detail": "yuval ne’eman (expected Yuval Ne'eman)",
+      "ms": 4867
+    },
+    {
+      "id": "knowledge.luttinger",
+      "suite": "knowledge",
+      "title": "What is the name of the model of interacting one-dimensional",
+      "score": 1,
+      "detail": "luttinger liquid (expected The Tomonaga-Luttinger liquid)",
+      "ms": 12564
+    },
+    {
+      "id": "knowledge.monster-rep",
+      "suite": "knowledge",
+      "title": "What is the dimension of the smallest non-trivial complex ir",
+      "score": 1,
+      "detail": "196,883 (expected 196883)",
+      "ms": 27016
+    },
+    {
+      "id": "knowledge.heegner",
+      "suite": "knowledge",
+      "title": "How many Heegner numbers are there (square-free d such that ",
+      "score": 1,
+      "detail": "9 (expected 9)",
+      "ms": 353274
+    },
+    {
+      "id": "knowledge.puerto-rico-trench",
+      "suite": "knowledge",
+      "title": "What is the name of the deepest point of the Puerto Rico Tre",
+      "score": 0,
+      "detail": "mott (expected The Milwaukee Deep (or Brownson Deep))",
+      "ms": 10350,
+      "answer": "Answer: Mott"
+    },
+    {
+      "id": "knowledge.perey",
+      "suite": "knowledge",
+      "title": "Which chemical element did Marguerite Perey discover in 1939",
+      "score": 0,
+      "detail": "einsteinium (expected Francium)",
+      "ms": 8046,
+      "answer": "Marguerite Perey discovered einsteinium in 1939.\n\nAnswer: Einsteinium"
+    },
+    {
+      "id": "knowledge.no-mito-genome",
+      "suite": "knowledge",
+      "title": "Which genus contains the parasite reported in 2020 as the fi",
+      "score": 0,
+      "detail": "paranema (expected Henneguya)",
+      "ms": 95624,
+      "answer": "Answer: Paranema"
+    },
+    {
+      "id": "knowledge.pre-rodinia",
+      "suite": "knowledge",
+      "title": "What is the name of the supercontinent that is thought to ha",
+      "score": 1,
+      "detail": "columbia (nuna) (expected Columbia (Nuna))",
+      "ms": 27259
+    }
+  ],
+  "note": "Merged from two runs on 2026-12-08 (code-hard and science, then the hard knowledge quiz)."
+}

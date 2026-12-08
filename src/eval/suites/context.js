@@ -33,6 +33,10 @@ function haystack(tokens, needles, seed) {
 
 const SIZES = [4000, 16000, 64000, 128000];
 
+// A slow device reads about 50 prompt tokens/s (experts in RAM, CPU only): give long prompts the
+// time to be read, plus 5 minutes to answer, and never less than the usual 10 minutes.
+const readingTime = tokens => Math.max(10 * 60 * 1000, (tokens / 50 + 300) * 1000);
+
 function tasks() {
   const list = [];
   for (const tokens of SIZES) {
@@ -41,6 +45,7 @@ function tasks() {
       id: `context.needle-${label}`,
       title: `Finds a fact in ${label} tokens`,
       tokens,
+      timeoutMs: readingTime(tokens),
       request: () => ({
         messages: [{
           role: 'user',
@@ -57,6 +62,7 @@ function tasks() {
       id: `context.combine-${label}`,
       title: `Combines two facts in ${label} tokens`,
       tokens,
+      timeoutMs: readingTime(tokens),
       request: () => ({
         messages: [{
           role: 'user',
