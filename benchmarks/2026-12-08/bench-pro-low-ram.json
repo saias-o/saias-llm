@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "kind": "saias-bench",
+  "date": "2026-12-08T01:12:48.755Z",
+  "results": [
+    {
+      "model": "saias-pro-low-ram",
+      "profile": "pro-low-ram",
+      "modelVersion": "1.0",
+      "variant": "pro-low-ram-cuda-linux",
+      "loadSeconds": 5,
+      "promptTps": {
+        "512": 91.2,
+        "4096": 151.6,
+        "16384": 190.3
+      },
+      "genTps": 8.8,
+      "rating": "usable"
+    }
+  ]
+}

@@ -49,8 +49,17 @@ function resolveAll(catalog, hw, entries = {}) {
 
 // Profiles installed by default: every profile this device can run, slow ones included. They are
 // flagged as slow, and the advisor (recommend.js) still picks a fast one for everyday use.
+// A profile with "fallbackFor" stands in for another one on smaller devices: it is only
+// recommended when that profile cannot run here, so no device downloads both.
 function recommended(catalog, hw, entries) {
-  return resolveAll(catalog, hw, entries).filter(r => !r.error).map(r => r.profile);
+  const runnable = resolveAll(catalog, hw, entries).filter(r => !r.error).map(r => r.profile);
+  return runnable.filter(id => !runnable.includes(catalog.profiles[id].fallbackFor));
+}
+
+// True when the profile this one stands in for ("fallbackFor") runs on this device.
+function fallbackNotNeeded(catalog, id, hw, entries = {}) {
+  const target = catalog.profiles[id]?.fallbackFor;
+  return Boolean(target && catalog.profiles[target] && !resolveSelection(catalog, target, hw, entries[target]).error);
 }
 
 // Every file a resolved profile needs, runtimes first.
@@ -62,4 +71,4 @@ function filesFor(resolution) {
   };
 }
 
-module.exports = { resolveProfile, resolveSelection, resolveAll, recommended, filesFor };
+module.exports = { resolveProfile, resolveSelection, resolveAll, recommended, fallbackNotNeeded, filesFor };

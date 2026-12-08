@@ -11,7 +11,7 @@ const llama = require('./llama');
 const store = require('./store');
 const ui = require('./ui');
 const { downloadFile, extractArchives, hashFile } = require('./download');
-const { resolveProfile, resolveSelection, resolveAll, recommended, filesFor } = require('./resolve');
+const { resolveProfile, resolveSelection, resolveAll, recommended, fallbackNotNeeded, filesFor } = require('./resolve');
 const { modelVersion, installedVariant, modelVersions, variantsFor } = catalogs;
 const { hubRunning, HUB_URL } = require('./installed');
 const placement = require('./placement');
@@ -404,6 +404,8 @@ async function checkUpdate() {
   // A profile the user left out when it was offered is not in this list.
   for (const id of Object.keys(latest.profiles)) {
     if (state.profiles[id] || current.profiles[id]) continue;
+    // A fresh install leaves out a stand-in whose full profile runs here; so does the update.
+    if (fallbackNotNeeded(latest, id, hw, state.profiles)) continue;
     const r = resolveSelection(latest, id, hw, undefined);
     if (r.error) { result.skipped.push(`${profileName(id)}: ${r.error}; not added.`); continue; }
     plan.push(r);

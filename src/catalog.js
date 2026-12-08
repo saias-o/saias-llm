@@ -41,6 +41,9 @@ function validate(catalog) {
   });
   for (const [pid, profile] of Object.entries(catalog.profiles || {})) {
     if (!/^[a-z][a-z0-9-]*$/.test(pid)) problems.push(`profile "${pid}": invalid name`);
+    if (profile.fallbackFor !== undefined && (profile.fallbackFor === pid || !catalog.profiles[profile.fallbackFor])) {
+      problems.push(`profile "${pid}": fallbackFor must name another profile`);
+    }
     const version = profile.modelVersion === undefined ? FIRST_MODEL_VERSION : profile.modelVersion;
     const history = Object.keys(profile.previousVersions || {});
     if (typeof version !== 'string' || !MODEL_VERSION.test(version)

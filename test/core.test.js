@@ -57,6 +57,35 @@ test('variants follow the hardware', () => {
   assert.match(resolveProfile(catalog, 'flash', hw({ platform: 'freebsd-x64' })).error, /not available on freebsd-x64/);
 });
 
+test('a stand-in profile is recommended only where its full profile cannot run', () => {
+  const { fallbackNotNeeded } = require('../src/resolve');
+  const standIns = Object.entries(catalog.profiles).filter(([, p]) => p.fallbackFor);
+  assert.ok(standIns.length, 'the catalog has a stand-in profile');
+  for (const [id, profile] of standIns) {
+    const full = profile.fallbackFor;
+    for (const platform of ['win32-x64', 'linux-x64']) {
+      // 32 GB of RAM (reported as 31) and a 12 GB NVIDIA GPU: the stand-in, not the full profile.
+      const smaller = hw({ platform, ramGB: 31, nvidia: [{ name: 'RTX', vramGB: 12 }] });
+      assert.ok(resolveProfile(catalog, full, smaller).error);
+      assert.ok(recommended(catalog, smaller).includes(id));
+      assert.equal(fallbackNotNeeded(catalog, id, smaller), false);
+      // Where the full profile runs, the stand-in stays installable but is not recommended.
+      const larger = hw({ platform, ramGB: 64, nvidia: [{ name: 'RTX', vramGB: 12 }] });
+      assert.ok(!resolveProfile(catalog, id, larger).error);
+      assert.ok(recommended(catalog, larger).includes(full));
+      assert.ok(!recommended(catalog, larger).includes(id));
+      assert.equal(fallbackNotNeeded(catalog, id, larger), true);
+    }
+    // The stand-in keeps the full profile's context.
+    const variant = resolveProfile(catalog, id, hw({ ramGB: 31, nvidia: [{ name: 'RTX', vramGB: 12 }] })).variant;
+    const fullVariant = resolveProfile(catalog, full, hw({ ramGB: 64, nvidia: [{ name: 'RTX', vramGB: 12 }] })).variant;
+    assert.equal(variant.server['ctx-size'], fullVariant.server['ctx-size']);
+  }
+  const broken = JSON.parse(JSON.stringify(catalog));
+  broken.profiles[standIns[0][0]].fallbackFor = 'missing';
+  assert.throws(() => catalogs.validate(broken), /fallbackFor must name another profile/);
+});
+
 test('server arguments come from the variant', () => {
   const variant = catalog.profiles.flash.variants[0];
   const args = llama.serverArgs({ alias: 'saias-flash', port: 9000, variant, device: 'none', files: { model: 'm.gguf' }, template: null });

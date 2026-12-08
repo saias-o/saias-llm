@@ -84,7 +84,7 @@ SAIAS builds on the same llama.cpp engine. Ollama, LM Studio and Jan are better 
 
 ## How SAIAS works
 
-**Model profiles.** Clients see stable names such as `saias-omni`, `saias-flash`, `saias-smart` and `saias-pro`. The [catalog](catalog/catalog-v2.json) says which model, llama.cpp runtime and server settings each profile uses on which hardware. A new catalog version can replace the model behind a profile, and `saias update` applies the change to that profile. The SAIAS 0.2.1 release uses the [schema 1 feed](catalog/catalog.json). The current launcher uses schema 2 to pass GGUF shards from their checksum directories to llama.cpp.
+**Model profiles.** Clients see stable names such as `saias-omni`, `saias-flash`, `saias-smart`, `saias-pro` and `saias-pro-low-ram`. The [catalog](catalog/catalog-v2.json) says which model, llama.cpp runtime and server settings each profile uses on which hardware. A new catalog version can replace the model behind a profile, and `saias update` applies the change to that profile. The SAIAS 0.2.1 release uses the [schema 1 feed](catalog/catalog.json). The current launcher uses schema 2 to pass GGUF shards from their checksum directories to llama.cpp.
 
 **Catalog.** It lists:
 
@@ -127,6 +127,7 @@ What it cannot fix gets a plain explanation: the hub port used by another progra
 | `saias-flash` | LFM3 1.7B Q4_K_M | llama.cpp b12631: Vulkan or CPU, Metal on macOS | 262,144 | Any device |
 | `saias-smart` | Ternary Bonsai 2 27B PTQ1_0, images | PrismML llama.cpp b12128: CUDA, Metal; Vulkan or CPU is slower | 200,000 (65,536 on Vulkan, 16,384 with 8 GB RAM) | NVIDIA GPU with 8 GB VRAM, Apple Silicon with 16 GB, or 8 GB RAM (slow: CPU, weights mapped from disk) |
 | `saias-pro` 2.0 | Qwen4 35B A3B UD-IQ4_XS, images | llama.cpp b13045, CUDA or Metal | 200,000 | NVIDIA GPU with 12 GB VRAM and 48 GB RAM, or Apple Silicon with 48 GB |
+| `saias-pro-low-ram` | Qwen4 35B A3B UD-Q3_K_XL, images | llama.cpp b13045, CUDA | 200,000 | NVIDIA GPU with 12 GB VRAM and 24 GB RAM. Offered only where `saias-pro` cannot run |
 
 Devices that meet the requirements for Pro 1.0 use Inkling 2 Mini when they cannot run Pro 2.0. Use `saias use saias-pro 1.0` to pin Inkling on a compatible device.
 
