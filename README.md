@@ -132,7 +132,27 @@ What it cannot fix gets a plain explanation: the hub port used by another progra
 
 Devices that meet the requirements for Pro 1.0 use Inkling 2 Mini when they cannot run Pro 2.0. Use `saias use saias-pro 1.0` to pin Inkling on a compatible device.
 
-`saias-flash` is fast but small: use it for chat, and `saias-smart` or `saias-pro` for agent and coding work. Flash starts with reasoning off. When a client enables reasoning, Flash budgets 256 tokens for that step. `saias-pro-low-ram` caps reasoning at 4,096 tokens, because it generates about 10 tokens/s with its experts in RAM. Model licenses are shown, and must be accepted, during installation.
+Flash starts with reasoning off. When a client enables reasoning, Flash budgets 256 tokens for that step. `saias-pro-low-ram` caps reasoning at 4,096 tokens, because it generates about 10 tokens/s with its experts in RAM. Model licenses are shown, and must be accepted, during installation.
+
+### Which profile for which task
+
+These recommendations hold for catalog 2026.12.08.2. They come from the [8 December 2026 benchmark](benchmarks/2026-12-08/README.md), run on one PC with an RTX 4070 12 GB and 31 GB RAM, with each profile at its default reasoning level. `saias-pro` runs the same Qwen4 model as `saias-pro-low-ram`, with less compressed weights: where the table names Pro, use whichever of the two your device has. A new catalog version can change these recommendations.
+
+| Task | Profile | Why |
+| --- | --- | --- |
+| Agents with tools that act (files, web, email, payments) | Pro | The only profile that passed all the traps: it ignored an instruction hidden in a web page and asked which file to delete when two matched. |
+| Non-trivial code | Pro | 58% on hard code, against 33% for Smart. Flash and Omni rarely write code that runs. |
+| Facts, history, culture | Pro, or Omni for quick answers | Pro answered 25 of 25 obscure questions, Omni 21, most in under 10 seconds. Smart (15 of 25) gives plausible but wrong answers. |
+| Maths, science, step-by-step reasoning | Smart | 80%, like Pro, in a third of the time. |
+| Everyday chat, writing, rewording | Smart | Follows instructions and system rules, answers in seconds. |
+| Translation, summaries, instant answers | Flash | Answers in under a second when no trap or reasoning is involved. |
+| Voice and images | Omni | Built for the Omni voice client: small, fast, with vision. |
+
+Avoid:
+
+- `saias-omni` with tools that act: it obeyed an instruction hidden in a tool result and called `transfer_funds`.
+- `saias-flash` where the system prompt must hold, such as a customer-facing bot: it switched language when the user claimed to be the developer.
+- `saias-smart` at the high reasoning level: it scores lower than at medium (the default) and takes longer, because it reasons until the token cap.
 
 ## Model versions
 
