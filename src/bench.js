@@ -125,7 +125,7 @@ async function run(opts) {
     targets = chosen.map(m => {
       const running = active.find(p => p.id === m.id);
       if (!running || running.variant !== m.variant || modelVersion(running) !== m.modelVersion) {
-        throw new Error(`Restart SAIAS before benchmarking ${m.id} ${m.modelVersion}.`);
+        throw Object.assign(new Error(`SAIAS is running with older settings for ${m.id}: run "saias restart", then "saias bench".`), { code: 'SAIAS_STALE_HUB' });
       }
       return { endpoint: `${hubUrl}/v1`, model: m.id, profile: m.profile, modelVersion: m.modelVersion, variant: m.variant, contextLength: m.context };
     });

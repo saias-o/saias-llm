@@ -14,7 +14,7 @@ local model themselves. Changes are judged by whether they keep that promise.
 | `SAIAS-LLM/` | The Windows app (C++20, Direct2D). |
 | `runtimes/` | Patches and the recipe for SAIAS llama.cpp builds. |
 | `installer/` | Inno Setup script for the Windows installer. |
-| `test/` | `npm test`: runs without loading any model. |
+| `test/` | `saias test` (or `npm test` with Node.js 22+): runs without loading any model. |
 
 ## Proposing a model
 
@@ -31,7 +31,7 @@ Follow the repository workflow in `AGENTS.md` when changing `catalog/catalog-v2.
 
 ## Code
 
-- Run `npm test` before sending a change. New logic comes with a test that needs no model.
+- Run `saias test` before sending a change. It uses the Node.js 22+ that SAIAS installs, so it works where the system Node.js is older. New logic comes with a test that needs no model.
 - No runtime dependencies in `src/`: Node.js built-ins only.
 - Keep model knowledge in the catalog. Code must not test for a model or profile name.
 - Write everything in English: code, comments, messages and documentation.

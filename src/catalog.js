@@ -91,8 +91,13 @@ function validateVariants(variants, catalog, problems) {
     if (v.reasoning?.enforceBudget && (!Number.isSafeInteger(budget) || budget < 1)) {
       problems.push(`${v.id}: an enforced reasoning budget must be a positive integer`);
     }
-    for (const level of Object.keys(v.reasoning?.levels || {})) {
+    for (const [level, kwargs] of Object.entries(v.reasoning?.levels || {})) {
       if (!REASONING_LEVELS.includes(level)) problems.push(`${v.id}: unknown reasoning level "${level}"`);
+      // A chat template rejects efforts it does not know (HTTP 500 for every request at that level).
+      const effort = kwargs?.reasoning_effort;
+      if (model?.reasoningEfforts && effort !== undefined && !model.reasoningEfforts.includes(effort)) {
+        problems.push(`${v.id}: level "${level}" sends reasoning_effort "${effort}", which ${v.model} does not accept (${model.reasoningEfforts.join(', ')})`);
+      }
     }
   }
 }

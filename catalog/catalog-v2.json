@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "version": "2026.12.08",
+  "version": "2026.12.08.2",
   "runtimes": {
     "saias-b12631-saias1-vulkan-win-x64": {
       "name": "llama.cpp b12631 (SAIAS build with tool-calling fixes), Vulkan",
@@ -353,6 +353,11 @@
       ],
       "vision": true,
       "context": 200000,
+      "reasoningEfforts": [
+        "low",
+        "medium",
+        "xhigh"
+      ],
       "files": {
         "model": {
           "name": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
@@ -435,6 +440,12 @@
       ],
       "vision": true,
       "context": 1048576,
+      "reasoningEfforts": [
+        "off",
+        "low",
+        "high",
+        "xhigh"
+      ],
       "files": {
         "model": {
           "name": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
@@ -469,6 +480,12 @@
       ],
       "vision": true,
       "context": 1048576,
+      "reasoningEfforts": [
+        "off",
+        "low",
+        "high",
+        "xhigh"
+      ],
       "files": {
         "model": {
           "name": "Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
@@ -773,7 +790,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -816,7 +833,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -857,7 +874,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           },
@@ -900,7 +917,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -942,7 +959,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -986,7 +1003,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -1030,7 +1047,7 @@
                 "reasoning_effort": "medium"
               },
               "high": {
-                "reasoning_effort": "high"
+                "reasoning_effort": "xhigh"
               }
             }
           }
@@ -1070,6 +1087,7 @@
             "batch-size": 2048,
             "ubatch-size": 1024,
             "jinja": true,
+            "reasoning-budget": 4096,
             "temp": 1,
             "top-p": 0.95,
             "top-k": 20,
@@ -1097,7 +1115,8 @@
               "xhigh": {
                 "reasoning_effort": "xhigh"
               }
-            }
+            },
+            "enforceBudget": true
           }
         },
         {
@@ -1126,6 +1145,7 @@
             "batch-size": 2048,
             "ubatch-size": 1024,
             "jinja": true,
+            "reasoning-budget": 4096,
             "temp": 1,
             "top-p": 0.95,
             "top-k": 20,
@@ -1153,7 +1173,8 @@
               "xhigh": {
                 "reasoning_effort": "xhigh"
               }
-            }
+            },
+            "enforceBudget": true
           }
         }
       ]

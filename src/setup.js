@@ -375,7 +375,8 @@ async function run(opts) {
         paths.setHome(choice.home);
         ui.ok(`Data folder: ${paths.home}`);
       }
-      await manage.install({ profiles: profiles.join(','), yes: true });
+      // The window sends every checked profile: an unchecked one is removed.
+      await manage.install({ profiles: profiles.join(','), only: true, yes: true });
       const tools = (choice.tools || []).filter(id => /^[a-z]+$/.test(id));
       await manage.finish({
         yes: true,

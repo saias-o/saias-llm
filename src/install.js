@@ -260,10 +260,18 @@ function sameSelection(a, b) {
 }
 
 function parseProfiles(value, catalog) {
-  const ids = String(value || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  const ids = String(value || '').toLowerCase().split(/[\s,;]+/).filter(Boolean).map(id => id.replace(/^saias-/, ''));
   const unknown = ids.filter(id => !catalog.profiles[id]);
   if (unknown.length) throw new Error(`Unknown profile: ${unknown.join(', ')}. Available: ${Object.keys(catalog.profiles).join(', ')}`);
   return ids;
+}
+
+// Profiles named with --profiles are added to the installed ones; --only installs exactly those
+// and removes the others. Profiles marked "always" are always kept.
+function chooseProfiles(named, installed, catalog, only = false) {
+  const chosen = only ? [...named] : [...new Set([...installed, ...named])];
+  for (const [id, p] of Object.entries(catalog.profiles)) if (p.always && !chosen.includes(id)) chosen.unshift(id);
+  return chosen;
 }
 
 // ---------------------------------------------------------------- install
@@ -288,9 +296,13 @@ async function install(opts) {
 
   const installed = Object.keys(state.profiles).filter(id => catalog.profiles[id]);
   const defaults = [...new Set([...rec, ...installed])];
-  let chosen = opts.profiles ? parseProfiles(opts.profiles, catalog)
+  if (opts.only && !opts.profiles) throw new Error('--only needs --profiles, for example: saias install --profiles smart --only');
+  const named = opts.profiles ? parseProfiles(opts.profiles, catalog)
     : parseProfiles(await ui.ask(`Profiles to install, comma-separated (Enter = ${defaults.join(',')}):`, defaults.join(','), opts.yes || opts.check), catalog);
-  for (const [id, p] of Object.entries(catalog.profiles)) if (p.always && !chosen.includes(id)) chosen.unshift(id);
+  // The question above already lists the installed profiles: what the user types is the full list.
+  const chosen = chooseProfiles(named, opts.profiles ? installed : [], catalog, Boolean(opts.only));
+  const removed = installed.filter(id => !chosen.includes(id));
+  if (removed.length) ui.info(`Removing: ${removed.map(profileName).join(', ')} (its files stay until "saias clean")`);
   const plan = [];
   for (const id of chosen) {
     const r = resolveSelection(catalog, id, hw, state.profiles[id]);
@@ -349,7 +361,12 @@ async function finish(opts) {
   // Settings > Apps > Installed apps (with Uninstall) and the Start menu.
   if (!opts.noRegister) require('./integrations/windows-entry').register({ exe: require('./app').exe() });
   if (!opts.noBench && (await ui.confirm('Measure how fast each model runs on this device now? It loads each model in turn (a few minutes).', true, opts.yes))) {
-    await require('./bench').run({});
+    // A hub started before this install still serves the previous models. Restarting it here
+    // would cut off whoever is using it, so the benchmark waits for "saias restart".
+    try { await require('./bench').run({}); } catch (e) {
+      if (e.code !== 'SAIAS_STALE_HUB') throw e;
+      ui.todo(`Benchmark skipped: ${e.message}`);
+    }
   }
   ui.step('Done');
   // Start-SAIAS.cmd and the desktop shortcut exist only on Windows.
@@ -444,7 +461,7 @@ async function update(opts) {
   state.catalogVersion = latest.version;
   catalogs.save(latest);
   store.save(state);
-  ui.ok(`Updated to catalog ${latest.version}. Restart SAIAS to use the new models. "saias rollback" returns to ${current.version}.`);
+  ui.ok(`Updated to catalog ${latest.version}. Run "saias restart" to use the new models. "saias rollback" returns to ${current.version}.`);
 }
 
 function rollback() {
@@ -458,7 +475,7 @@ function rollback() {
   state.catalogVersion = state.previous.catalogVersion;
   state.previous = current;
   store.save(state);
-  ui.ok(`Returned to catalog ${state.catalogVersion}. Restart SAIAS to apply it. Run "saias rollback" again to undo.`);
+  ui.ok(`Returned to catalog ${state.catalogVersion}. Run "saias restart" to apply it. Run "saias rollback" again to undo.`);
 }
 
 // ---------------------------------------------------------------- model versions
@@ -530,7 +547,7 @@ async function use(name, value, opts) {
     state.profiles[id] = await installResolution(state, r, entry, pinned);
   }
   store.save(state);
-  ui.ok(`Version preference saved. Restart SAIAS to use ${profileName(id)} ${r.modelVersion}.`);
+  ui.ok(`Version preference saved. Run "saias restart" to use ${profileName(id)} ${r.modelVersion}.`);
 }
 
 // ---------------------------------------------------------------- adopt
@@ -659,7 +676,7 @@ async function move(target) {
   require('./image').rebaseFolder(rebase);
   paths.setHome(to);
   store.save(state);
-  ui.ok(`SAIAS now uses ${to}. Restart SAIAS if it was open.`);
+  ui.ok(`SAIAS now uses ${to}. Run "saias restart" if it was open.`);
 }
 
 // ---------------------------------------------------------------- status and clean
@@ -757,6 +774,7 @@ module.exports = {
   tune: name => store.withLock(() => tune(name)),
   placement: (name, choice, client) => store.withLock(() => choosePlacement(name, choice, client)),
   move: locked(move), adopt: locked(adopt), clean: locked(clean), finish, status, versions, profileName, currentCatalog, missingBytes,
+  chooseProfiles,
   // For the doctor, which holds the installation lock itself.
   ensureRuntime, ensureFile, ensureChatRuntime,
 };

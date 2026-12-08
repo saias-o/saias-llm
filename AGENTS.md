@@ -12,3 +12,10 @@
 ## Omni compact context
 
 - Each model request in Omni compact mode must contain at most 10,000 input tokens, including system instructions, tool schemas, history, tool results and the current message. Bound the total before sending it to the model.
+
+## Working on SAIAS
+
+- Run the tests with `./saias test` (`saias.cmd test` on Windows). It needs no model and uses the Node.js 22+ that SAIAS installs; the system `node` may be older.
+- `saias install --profiles a,b` adds profiles to the installed ones; `--only` replaces the selection. Use `--check` first to see what would be downloaded.
+- After `install`, `update`, `use` or `rollback`, run `saias restart`: a running hub keeps serving the previous models until then.
+- `saias eval` and `saias bench` load models and can take hours on slow devices. Run them in the background, one at a time: the hub serves one model at a time.

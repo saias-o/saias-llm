@@ -86,6 +86,25 @@ test('a stand-in profile is recommended only where its full profile cannot run',
   assert.throws(() => catalogs.validate(broken), /fallbackFor must name another profile/);
 });
 
+test('install --profiles adds to the installed profiles; --only replaces them', () => {
+  const { chooseProfiles } = require('../src/install');
+  const always = Object.keys(catalog.profiles).filter(id => catalog.profiles[id].always);
+  const added = chooseProfiles(['smart'], ['pro-low-ram'], catalog);
+  assert.ok(added.includes('pro-low-ram') && added.includes('smart'));
+  const only = chooseProfiles(['smart'], ['pro-low-ram'], catalog, true);
+  assert.ok(!only.includes('pro-low-ram') && only.includes('smart'));
+  for (const id of always) assert.ok(only.includes(id), `${id} is always installed`);
+});
+
+test('reasoning levels only send efforts the model template accepts', () => {
+  const [id, model] = Object.entries(catalog.models).find(([, m]) => m.reasoningEfforts);
+  const broken = JSON.parse(JSON.stringify(catalog));
+  const variant = Object.values(broken.profiles).flatMap(p => p.variants).find(v => v.model === id);
+  variant.reasoning.levels.high = { reasoning_effort: 'not-an-effort' };
+  assert.ok(!model.reasoningEfforts.includes('not-an-effort'));
+  assert.throws(() => catalogs.validate(broken), /does not accept/);
+});
+
 test('server arguments come from the variant', () => {
   const variant = catalog.profiles.flash.variants[0];
   const args = llama.serverArgs({ alias: 'saias-flash', port: 9000, variant, device: 'none', files: { model: 'm.gguf' }, template: null });
@@ -119,7 +138,8 @@ test('reasoning levels are translated for each API', () => {
   assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'high' }, pro).chat_template_kwargs, { reasoning_effort: 'high' });
   assert.deepEqual(llama.applyReasoning({ reasoning: { effort: 'low' } }, pro).chat_template_kwargs, { reasoning_effort: 'low' });
   assert.deepEqual(llama.applyReasoning({ thinking: { type: 'disabled' } }, flash).chat_template_kwargs, { enable_thinking: false });
-  assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'xhigh' }, smart).chat_template_kwargs, { reasoning_effort: 'high' }); // nearest
+  // Nearest SAIAS level ("high"), which sends the strongest effort the Bonsai template accepts.
+  assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'xhigh' }, smart).chat_template_kwargs, { reasoning_effort: 'xhigh' });
   assert.deepEqual(llama.applyReasoning({ reasoning_effort: 'none', chat_template_kwargs: { x: 1 } }, pro).chat_template_kwargs,
     { enable_thinking: false, reasoning_effort: 'off', x: 1 });
   assert.equal(llama.applyReasoning({ messages: [] }, pro).chat_template_kwargs, undefined);

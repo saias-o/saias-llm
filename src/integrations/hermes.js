@@ -37,10 +37,14 @@ cfg["providers"] = providers
 servers = cfg.get("mcp_servers") or {}
 servers["saias-web"] = spec["mcp"]
 cfg["mcp_servers"] = servers
-if spec.get("default"):
+current = cfg.get("model") if isinstance(cfg.get("model"), dict) else {}
+# A SAIAS model the user already uses by default stays the default while it is installed.
+kept = current.get("provider") == "custom:saias" and current.get("default") in spec["provider"]["models"]
+if spec.get("default") and not kept:
     cfg["model"] = {"provider": "custom:saias", "default": spec["default"]}
 with open(path, "w", encoding="utf-8") as f:
     yaml.safe_dump(cfg, f, sort_keys=True, allow_unicode=True, default_flow_style=False)
+print(json.dumps({"default": (cfg.get("model") or {}).get("default") if isinstance(cfg.get("model"), dict) else None, "kept": kept}))
 `;
 
 // Uninstall: removes what MERGE added; the default model too when it is a SAIAS one.
@@ -189,14 +193,17 @@ async function configure({ models: installed, yes, refresh = false }) {
   const script = path.join(paths.home, 'hermes-merge.py');
   fs.mkdirSync(paths.home, { recursive: true });
   fs.writeFileSync(script, MERGE);
+  let merged = {};
   try {
-    runPython(python, [script, configPath, JSON.stringify(spec)], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = String(runPython(python, [script, configPath, JSON.stringify(spec)], { stdio: ['ignore', 'pipe', 'pipe'] }));
+    try { merged = JSON.parse(out.trim().split(/\r?\n/).pop()); } catch { /* an older merge script printed nothing */ }
   } catch (e) {
     ui.bad(`Hermes configuration failed: ${String(e.stderr || e.message).trim()}`);
     return;
   }
   ui.ok(`SAIAS provider (${HUB}) and web search added to ${configPath} (backup: .bak-saias-*)`);
-  if (setDefault) ui.ok(`Default Hermes model: custom:saias / ${defaultModel}`);
+  if (merged.kept) ui.ok(`Default Hermes model unchanged: custom:saias / ${merged.default}`);
+  else if (setDefault) ui.ok(`Default Hermes model: custom:saias / ${defaultModel}`);
 }
 
 function hermesConfigPath(hermes) {
